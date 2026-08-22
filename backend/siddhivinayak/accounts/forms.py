@@ -1,0 +1,88 @@
+from django import forms
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.utils.translation import gettext_lazy as _
+from .models import User, Address
+
+
+class SignupForm(UserCreationForm):
+    """Registration form with phone number."""
+
+    email = forms.EmailField(
+        label=_('Email'), required=True,
+        widget=forms.EmailInput(attrs={
+            'class': 'form-control', 'placeholder': _('Email address')
+        })
+    )
+    phone = forms.CharField(
+        label=_('Phone Number'), max_length=15, required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control', 'placeholder': _('Mobile number')
+        })
+    )
+
+    class Meta:
+        model = User
+        fields = ('username', 'email', 'phone', 'first_name', 'last_name', 'password1', 'password2')
+        widgets = {
+            'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Username')}),
+            'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('First name')}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Last name')}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['password1'].widget.attrs.update({
+            'class': 'form-control', 'placeholder': _('Password')
+        })
+        self.fields['password2'].widget.attrs.update({
+            'class': 'form-control', 'placeholder': _('Confirm password')
+        })
+
+
+class LoginForm(AuthenticationForm):
+    """Styled login form."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['username'].widget.attrs.update({
+            'class': 'form-control', 'placeholder': _('Username or Email')
+        })
+        self.fields['password'].widget.attrs.update({
+            'class': 'form-control', 'placeholder': _('Password')
+        })
+
+
+class ProfileForm(forms.ModelForm):
+    """Edit profile details."""
+
+    class Meta:
+        model = User
+        fields = ('first_name', 'last_name', 'email', 'phone', 'preferred_language')
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control'}),
+            'preferred_language': forms.Select(attrs={'class': 'form-select'}),
+        }
+
+
+class AddressForm(forms.ModelForm):
+    """Add / edit shipping address."""
+
+    class Meta:
+        model = Address
+        fields = (
+            'full_name', 'phone', 'address_line_1', 'address_line_2',
+            'city', 'state', 'pincode', 'is_default',
+        )
+        widgets = {
+            'full_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Full name')}),
+            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Phone number')}),
+            'address_line_1': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('House no., Street')}),
+            'address_line_2': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Landmark, Area (optional)')}),
+            'city': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('City')}),
+            'state': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('State')}),
+            'pincode': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Pincode')}),
+            'is_default': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }

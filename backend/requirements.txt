@@ -1,0 +1,13 @@
+Django>=5.1,<5.2
+Pillow>=10.0
+django-modeltranslation>=0.19
+django-import-export>=4.0
+django-storages[s3]>=1.14
+boto3>=1.35
+razorpay>=1.4
+requests>=2.31
+python-decouple>=3.8
+dj-database-url>=2.1
+gunicorn>=22.0
+psycopg2-binary>=2.9
+whitenoise>=6.5

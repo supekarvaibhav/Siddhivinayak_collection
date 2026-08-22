@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Shopping Cart" %}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4">{% trans "Your Cart" %}</h2>
+
+    {% if cart|length > 0 %}
+    <div class="row g-5">
+        <div class="col-lg-8">
+            {% for item in cart %}
+            <div class="cart-item">
+                <div class="cart-item-image">
+                    {% if item.product.primary_image %}
+                    <img src="{{ item.product.primary_image.image.url }}" alt="{{ item.product.name }}">
+                    {% else %}
+                    <div class="w-100 h-100 bg-light d-flex align-items-center justify-content-center">
+                        <i class="bi bi-image text-muted"></i>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ item.product.get_absolute_url }}" class="text-dark text-decoration-none fw-bold" style="font-family: 'Outfit', sans-serif;">
+                            {{ item.product.name }}
+                        </a>
+                        <form action="{% url 'cart:remove' %}" method="POST" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="variant_id" value="{{ item.variant.id }}">
+                            <button type="submit" class="btn text-danger p-0" title="{% trans 'Remove' %}"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                    <p class="text-muted small mb-2">{% trans "Variant:" %} {{ item.variant.size }} / {{ item.variant.color }}</p>
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <!-- Update quantity form -->
+                        <form action="{% url 'cart:update' %}" method="POST" class="d-flex align-items-center">
+                            {% csrf_token %}
+                            <input type="hidden" name="variant_id" value="{{ item.variant.id }}">
+                            <div class="quantity-input border rounded d-flex align-items-center" style="transform: scale(0.9); transform-origin: left;">
+                                <button type="button" class="btn btn-sm border-0 bg-transparent" data-action="minus"><i class="bi bi-dash"></i></button>
+                                <input type="number" name="quantity" class="form-control form-control-sm border-0 text-center bg-transparent" style="width: 40px;" value="{{ item.quantity }}" min="1" max="{{ item.variant.stock }}">
+                                <button type="button" class="btn btn-sm border-0 bg-transparent" data-action="plus"><i class="bi bi-plus"></i></button>
+                            </div>
+                            <button type="submit" class="btn btn-sm btn-link text-decoration-none ms-2">{% trans "Update" %}</button>
+                        </form>
+                        
+                        <div class="text-end">
+                            <div class="fw-bold fs-5">₹{{ item.total_price }}</div>
+                            <div class="text-muted small">₹{{ item.price }} {% trans "each" %}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="cart-summary">
+                <h5 class="fw-bold mb-4">{% trans "Order Summary" %}</h5>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">{% trans "Subtotal" %}</span>
+                    <span class="fw-bold">₹{{ cart.total_price }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">{% trans "Shipping" %}</span>
+                    <span class="text-success fw-bold">{% trans "Calculated at checkout" %}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="fw-bold fs-5">{% trans "Total" %}</span>
+                    <span class="fw-bold fs-5 text-brand">₹{{ cart.total_price }}</span>
+                </div>
+                
+                <a href="{% url 'orders:checkout' %}" class="btn btn-brand w-100 btn-lg">{% trans "Proceed to Checkout" %}</a>
+                
+                <div class="mt-4 text-center text-muted small">
+                    <i class="bi bi-shield-lock me-1"></i> {% trans "Secure Checkout" %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <div class="empty-state">
+            <i class="bi bi-cart-x text-muted" style="font-size: 5rem;"></i>
+            <h3 class="mt-4">{% trans "Your cart is empty" %}</h3>
+            <p class="text-muted">{% trans "Looks like you haven't added anything to your cart yet." %}</p>
+            <a href="{% url 'catalog:home' %}" class="btn btn-brand px-5 mt-3">{% trans "Continue Shopping" %}</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

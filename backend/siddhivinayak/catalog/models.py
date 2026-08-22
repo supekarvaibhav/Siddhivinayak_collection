@@ -1,0 +1,338 @@
+"""
+Catalog models — the heart of the store.
+
+Category supports nested hierarchy (e.g. Mens > Ethnic Wear > Kurtas).
+Product has scheduled sale pricing (WooCommerce-style).
+ProductVariant holds size/color/stock combinations.
+"""
+from django.db import models
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
+
+
+class Category(models.Model):
+    """
+    Hierarchical product category.
+    Root categories: Kids, Mens, Womens.
+    Sub-categories: e.g. Mens > Shirts, Kids > Boys > T-Shirts.
+    """
+
+    name = models.CharField(_('name'), max_length=200)
+    slug = models.SlugField(_('slug'), max_length=220, unique=True)
+    parent = models.ForeignKey(
+        'self', on_delete=models.CASCADE,
+        null=True, blank=True,
+        related_name='children',
+        verbose_name=_('parent category'),
+        help_text=_('Leave empty for root categories (Kids, Mens, Womens).')
+    )
+    image = models.ImageField(
+        _('category image'), upload_to='categories/', blank=True,
+        help_text=_('Optional thumbnail shown on the homepage and category listing.')
+    )
+    description = models.TextField(_('description'), blank=True)
+    is_active = models.BooleanField(_('active'), default=True)
+    display_order = models.PositiveIntegerField(_('display order'), default=0)
+
+    class Meta:
+        verbose_name = _('category')
+        verbose_name_plural = _('categories')
+        ordering = ['display_order', 'name']
+
+    def __str__(self):
+        if self.parent:
+            return f'{self.parent} > {self.name}'
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse('catalog:category', kwargs={'slug': self.slug})
+
+    @property
+    def ancestors(self):
+        """Return list of ancestor categories for breadcrumbs."""
+        ancestors = []
+        current = self.parent
+        while current:
+            ancestors.insert(0, current)
+            current = current.parent
+        return ancestors
+
+    def get_all_products(self):
+        """Return products from this category and all descendants."""
+        categories = [self]
+        children = list(self.children.filter(is_active=True))
+        while children:
+            child = children.pop(0)
+            categories.append(child)
+            children.extend(list(child.children.filter(is_active=True)))
+        return Product.objects.filter(
+            category__in=categories, is_active=True
+        )
+
+
+class Product(models.Model):
+    """
+    A product listing (e.g. "Men's Cotton Kurta").
+    Variants (size/color combos) live in ProductVariant.
+    Sale pricing is scheduled: sale_price displays only between sale_start and sale_end.
+    """
+
+    name = models.CharField(_('name'), max_length=300)
+    slug = models.SlugField(_('slug'), max_length=320, unique=True)
+    description = models.TextField(
+        _('description'), blank=True,
+        help_text=_('Detailed product description. Supports plain text.')
+    )
+    category = models.ForeignKey(
+        Category, on_delete=models.CASCADE,
+        related_name='products', verbose_name=_('category')
+    )
+    base_price = models.DecimalField(
+        _('base price (₹)'), max_digits=10, decimal_places=2,
+        help_text=_('Regular selling price in INR.')
+    )
+
+    # Scheduled sale pricing (WooCommerce-style)
+    sale_price = models.DecimalField(
+        _('sale price (₹)'), max_digits=10, decimal_places=2,
+        null=True, blank=True,
+        help_text=_('Discounted price. Leave blank if not on sale.')
+    )
+    sale_start = models.DateTimeField(
+        _('sale starts'), null=True, blank=True,
+        help_text=_('Sale begins at this date/time. Leave blank for immediate start.')
+    )
+    sale_end = models.DateTimeField(
+        _('sale ends'), null=True, blank=True,
+        help_text=_('Sale ends at this date/time. Leave blank for no end date.')
+    )
+
+    is_active = models.BooleanField(_('active'), default=True)
+    is_featured = models.BooleanField(
+        _('featured'), default=False,
+        help_text=_('Show on homepage featured section.')
+    )
+    is_new_arrival = models.BooleanField(
+        _('new arrival'), default=True,
+        help_text=_('Show in new arrivals section.')
+    )
+
+    created_at = models.DateTimeField(_('created'), auto_now_add=True)
+    updated_at = models.DateTimeField(_('updated'), auto_now=True)
+
+    class Meta:
+        verbose_name = _('product')
+        verbose_name_plural = _('products')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.name)
+        super().save(*args, **kwargs)
+
+    def get_absolute_url(self):
+        return reverse('catalog:product_detail', kwargs={'slug': self.slug})
+
+    @property
+    def is_on_sale(self):
+        """Check if the product is currently on sale."""
+        if not self.sale_price:
+            return False
+        now = timezone.now()
+        if self.sale_start and now < self.sale_start:
+            return False
+        if self.sale_end and now > self.sale_end:
+            return False
+        return True
+
+    @property
+    def effective_price(self):
+        """Return sale price if on sale, otherwise base price."""
+        if self.is_on_sale:
+            return self.sale_price
+        return self.base_price
+
+    @property
+    def discount_percent(self):
+        """Calculate discount percentage for display badges."""
+        if self.is_on_sale and self.base_price > 0:
+            discount = ((self.base_price - self.sale_price) / self.base_price) * 100
+            return int(round(discount))
+        return 0
+
+    @property
+    def primary_image(self):
+        """Return the primary product image or first available."""
+        img = self.images.filter(is_primary=True).first()
+        if not img:
+            img = self.images.first()
+        return img
+
+    @property
+    def in_stock(self):
+        """True if any variant has stock > 0."""
+        return self.variants.filter(stock__gt=0).exists()
+
+    @property
+    def available_sizes(self):
+        """Return distinct sizes with stock."""
+        return (
+            self.variants.filter(stock__gt=0)
+            .values_list('size', flat=True)
+            .distinct()
+            .order_by('size')
+        )
+
+    @property
+    def available_colors(self):
+        """Return distinct colors with stock."""
+        return (
+            self.variants.filter(stock__gt=0)
+            .values('color', 'color_code')
+            .distinct()
+        )
+
+
+class ProductVariant(models.Model):
+    """
+    A specific size/color combination of a product.
+    Each variant tracks its own stock count and optional price override.
+    """
+
+    SIZE_CHOICES = [
+        ('XS', 'XS'),
+        ('S', 'S'),
+        ('M', 'M'),
+        ('L', 'L'),
+        ('XL', 'XL'),
+        ('XXL', 'XXL'),
+        ('3XL', '3XL'),
+        # Kids sizes
+        ('0-6M', '0-6 Months'),
+        ('6-12M', '6-12 Months'),
+        ('1-2Y', '1-2 Years'),
+        ('2-3Y', '2-3 Years'),
+        ('3-4Y', '3-4 Years'),
+        ('4-5Y', '4-5 Years'),
+        ('5-6Y', '5-6 Years'),
+        ('6-7Y', '6-7 Years'),
+        ('7-8Y', '7-8 Years'),
+        ('8-10Y', '8-10 Years'),
+        ('10-12Y', '10-12 Years'),
+        ('12-14Y', '12-14 Years'),
+        ('FREE', 'Free Size'),
+    ]
+
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE,
+        related_name='variants', verbose_name=_('product')
+    )
+    size = models.CharField(
+        _('size'), max_length=10, choices=SIZE_CHOICES,
+        help_text=_('Select the size for this variant.')
+    )
+    color = models.CharField(
+        _('color name'), max_length=50,
+        help_text=_('e.g. Red, Navy Blue, Maroon')
+    )
+    color_code = models.CharField(
+        _('color hex code'), max_length=7, blank=True,
+        help_text=_('Hex code for the color swatch, e.g. #FF0000')
+    )
+    stock = models.PositiveIntegerField(
+        _('stock quantity'), default=0,
+        help_text=_('Number of items available.')
+    )
+    price_override = models.DecimalField(
+        _('price override (₹)'), max_digits=10, decimal_places=2,
+        null=True, blank=True,
+        help_text=_('If set, this price is used instead of the product base price.')
+    )
+    sku = models.CharField(
+        _('SKU'), max_length=100, unique=True,
+        help_text=_('Unique stock keeping unit code.')
+    )
+
+    class Meta:
+        verbose_name = _('product variant')
+        verbose_name_plural = _('product variants')
+        ordering = ['size', 'color']
+        unique_together = ('product', 'size', 'color')
+
+    def __str__(self):
+        return f'{self.product.name} — {self.size} / {self.color}'
+
+    @property
+    def effective_price(self):
+        """Variant-level price: override > product effective price."""
+        if self.price_override is not None:
+            return self.price_override
+        return self.product.effective_price
+
+    @property
+    def in_stock(self):
+        return self.stock > 0
+
+
+class ProductImage(models.Model):
+    """Product gallery image."""
+
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE,
+        related_name='images', verbose_name=_('product')
+    )
+    image = models.ImageField(
+        _('image'), upload_to='products/images/',
+        help_text=_('Recommended: 800×1000 px, JPG or WebP.')
+    )
+    alt_text = models.CharField(
+        _('alt text'), max_length=200, blank=True,
+        help_text=_('Describe the image for accessibility and SEO.')
+    )
+    is_primary = models.BooleanField(
+        _('primary image'), default=False,
+        help_text=_('The main image shown on listings and thumbnails.')
+    )
+    display_order = models.PositiveIntegerField(_('display order'), default=0)
+
+    class Meta:
+        verbose_name = _('product image')
+        verbose_name_plural = _('product images')
+        ordering = ['display_order']
+
+    def __str__(self):
+        label = '(Primary) ' if self.is_primary else ''
+        return f'{label}{self.product.name} — Image {self.display_order}'
+
+
+class ProductVideo(models.Model):
+    """Product video (how-to-style, fabric detail, etc.)."""
+
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE,
+        related_name='videos', verbose_name=_('product')
+    )
+    video = models.FileField(
+        _('video'), upload_to='products/videos/',
+        help_text=_('MP4 format, H.264 codec, keep under 50 MB.')
+    )
+    title = models.CharField(_('title'), max_length=200, blank=True)
+    display_order = models.PositiveIntegerField(_('display order'), default=0)
+
+    class Meta:
+        verbose_name = _('product video')
+        verbose_name_plural = _('product videos')
+        ordering = ['display_order']
+
+    def __str__(self):
+        return f'{self.product.name} — Video {self.display_order}'

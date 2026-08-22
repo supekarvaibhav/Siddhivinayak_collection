@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="breadcrumb-custom rounded px-4">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}">{% trans "Home" %}</a></li>
+            {% for ancestor in ancestors %}
+            <li class="breadcrumb-item"><a href="{{ ancestor.get_absolute_url }}">{{ ancestor.name }}</a></li>
+            {% endfor %}
+            <li class="breadcrumb-item active" aria-current="page">{{ category.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <aside class="col-lg-3 mb-4 mb-lg-0">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-4">{% trans "Filters" %}</h5>
+                    <form method="GET" action="">
+                        {% if subcategories %}
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">{% trans "Subcategories" %}</h6>
+                            <ul class="list-unstyled">
+                                {% for sub in subcategories %}
+                                <li class="mb-2"><a href="{{ sub.get_absolute_url }}" class="text-decoration-none text-secondary">{{ sub.name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <hr>
+                        {% endif %}
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold mb-3">{% trans "Price Range" %}</h6>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="number" name="min_price" class="form-control form-control-sm" placeholder="Min" value="{{ request.GET.min_price }}">
+                                <span>-</span>
+                                <input type="number" name="max_price" class="form-control form-control-sm" placeholder="Max" value="{{ request.GET.max_price }}">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-brand w-100">{% trans "Apply Filters" %}</button>
+                        {% if request.GET %}
+                        <a href="{{ category.get_absolute_url }}" class="btn btn-light w-100 mt-2">{% trans "Clear" %}</a>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Product Grid -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="h4 mb-0 fw-bold">{{ category.name }}</h2>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-muted small">{% trans "Sort by:" %}</span>
+                    <form method="GET" class="d-inline" id="sortForm">
+                        <!-- Preserve other GET params -->
+                        {% for key, value in request.GET.items %}
+                            {% if key != 'sort' %}
+                            <input type="hidden" name="{{ key }}" value="{{ value }}">
+                            {% endif %}
+                        {% endfor %}
+                        <select name="sort" class="form-select form-select-sm w-auto" onchange="document.getElementById('sortForm').submit();">
+                            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>{% trans "Newest First" %}</option>
+                            <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>{% trans "Price: Low to High" %}</option>
+                            <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>{% trans "Price: High to Low" %}</option>
+                            <option value="name" {% if current_sort == 'name' %}selected{% endif %}>{% trans "Name: A to Z" %}</option>
+                        </select>
+                    </form>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                {% for product in products %}
+                <div class="col-md-4 col-6">
+                    {% include 'catalog/_product_card.html' with product=product %}
+                </div>
+                {% empty %}
+                <div class="col-12 py-5 text-center">
+                    <div class="empty-state">
+                        <i class="bi bi-box-seam" style="font-size: 3rem; color: #ccc;"></i>
+                        <h4 class="mt-3">{% trans "No products found" %}</h4>
+                        <p class="text-muted">{% trans "Try adjusting your filters or browse other categories." %}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if products.has_other_pages %}
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if products.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{% trans "Previous" %}</a></li>
+                    {% endif %}
+
+                    {% for i in products.paginator.page_range %}
+                    <li class="page-item {% if products.number == i %}active{% endif %}">
+                        <a class="page-link" href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a>
+                    </li>
+                    {% endfor %}
+
+                    {% if products.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ products.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{% trans "Next" %}</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
