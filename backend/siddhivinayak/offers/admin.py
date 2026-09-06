@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
-from .models import Banner, Coupon
+from .models import Banner, Coupon, SaleLabel
 
 
 @admin.register(Banner)
@@ -44,3 +44,37 @@ class CouponAdmin(admin.ModelAdmin):
             return f'{obj.times_used} / {obj.usage_limit}'
         return f'{obj.times_used} / ∞'
     usage_display.short_description = _('Usage')
+
+
+@admin.register(SaleLabel)
+class SaleLabelAdmin(admin.ModelAdmin):
+    list_display = (
+        'text_preview', 'label_preview', 'is_active',
+        'display_order', 'start_date', 'end_date',
+    )
+    list_filter = ('is_active',)
+    list_editable = ('is_active', 'display_order')
+    search_fields = ('text',)
+    fields = (
+        'text', 'link_url', 'icon', 'bg_color', 'text_color',
+        'label_preview', 'is_active', 'display_order', 'start_date', 'end_date',
+    )
+    readonly_fields = ('label_preview',)
+
+    def text_preview(self, obj):
+        return obj.text[:80] + ('…' if len(obj.text) > 80 else '')
+    text_preview.short_description = _('Label Text')
+
+    def label_preview(self, obj):
+        bg = obj.bg_color or 'linear-gradient(135deg, #BC187F, #E91E9D)'
+        color = obj.text_color or '#FFFFFF'
+        icon_html = f'<i class="bi {obj.icon}" style="margin-right:6px;"></i>' if obj.icon else ''
+        bg_style = f'background: {bg};' if not bg.startswith('linear') else f'background: {bg};'
+        return format_html(
+            '<span style="display:inline-block; padding:6px 16px; border-radius:20px; '
+            'font-size:13px; font-weight:600; color:{color}; {bg_style}">'
+            '{icon}{text}</span>',
+            color=color, bg_style=bg_style, icon=format_html(icon_html), text=obj.text[:60],
+        )
+    label_preview.short_description = _('Preview')
+

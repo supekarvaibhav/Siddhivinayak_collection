@@ -135,3 +135,63 @@ class Coupon(models.Model):
         else:
             discount = min(self.discount_value, order_total)
         return round(discount, 2)
+
+
+class SaleLabelManager(models.Manager):
+    def active(self):
+        """Return sale labels that are currently active and within date range."""
+        now = timezone.now()
+        return self.filter(is_active=True).filter(
+            models.Q(start_date__isnull=True) | models.Q(start_date__lte=now),
+            models.Q(end_date__isnull=True) | models.Q(end_date__gte=now),
+        ).order_by('display_order')
+
+
+class SaleLabel(models.Model):
+    """
+    Sliding sale/offer ticker that appears just below the navigation bar.
+    Multiple active labels are joined and scroll horizontally in a
+    continuous marquee loop. Fully manageable from Django admin.
+    """
+
+    text = models.CharField(
+        _('label text'), max_length=300,
+        help_text=_('The sale/offer message shown to customers, e.g. "🔥 Flat 50% OFF on all Kids Wear!"')
+    )
+    link_url = models.CharField(
+        _('link URL'), max_length=500, blank=True,
+        help_text=_('Optional URL the label links to when clicked (e.g. /en/shop/?sale=true).')
+    )
+    icon = models.CharField(
+        _('icon class'), max_length=50, blank=True, default='bi-tag-fill',
+        help_text=_('Bootstrap icon class (e.g. bi-tag-fill, bi-gift, bi-percent). Leave blank for no icon.')
+    )
+    bg_color = models.CharField(
+        _('background color'), max_length=20, blank=True, default='',
+        help_text=_('CSS color for this label\'s background. Leave blank for default brand gradient.')
+    )
+    text_color = models.CharField(
+        _('text color'), max_length=20, blank=True, default='#FFFFFF',
+        help_text=_('CSS color for the text.')
+    )
+    is_active = models.BooleanField(_('active'), default=True)
+    display_order = models.PositiveIntegerField(_('display order'), default=0)
+    start_date = models.DateTimeField(
+        _('start date'), null=True, blank=True,
+        help_text=_('Label starts showing at this date. Leave blank for immediate.')
+    )
+    end_date = models.DateTimeField(
+        _('end date'), null=True, blank=True,
+        help_text=_('Label stops showing after this date. Leave blank for no end.')
+    )
+    created_at = models.DateTimeField(_('created'), auto_now_add=True)
+
+    objects = SaleLabelManager()
+
+    class Meta:
+        verbose_name = _('sale label')
+        verbose_name_plural = _('sale labels')
+        ordering = ['display_order']
+
+    def __str__(self):
+        return self.text[:60]

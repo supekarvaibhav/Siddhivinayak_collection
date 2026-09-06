@@ -124,6 +124,33 @@
         </div>
     </nav>
 
+    <!-- ═══ Sale Ticker ═══ -->
+    {% if sale_labels %}
+    <div class="sale-ticker" id="saleTicker">
+        <div class="sale-ticker-track">
+            {% for label in sale_labels %}
+            <span class="sale-ticker-item">
+                {% if label.link_url %}<a href="{{ label.link_url }}" class="sale-ticker-link">{% endif %}
+                {% if label.icon %}<i class="bi {{ label.icon }}"></i>{% endif %}
+                {{ label.text }}
+                {% if label.link_url %}</a>{% endif %}
+            </span>
+            <span class="sale-ticker-separator">★</span>
+            {% endfor %}
+            <!-- Duplicate for seamless loop -->
+            {% for label in sale_labels %}
+            <span class="sale-ticker-item">
+                {% if label.link_url %}<a href="{{ label.link_url }}" class="sale-ticker-link">{% endif %}
+                {% if label.icon %}<i class="bi {{ label.icon }}"></i>{% endif %}
+                {{ label.text }}
+                {% if label.link_url %}</a>{% endif %}
+            </span>
+            <span class="sale-ticker-separator">★</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
     <!-- ═══ Messages ═══ -->
     {% if messages %}
     <div class="alert-container">
@@ -147,7 +174,7 @@
             <div class="row g-4">
                 <div class="col-lg-4 col-md-6">
                     <img src="{% static 'images/main_logo.jpg' %}" alt="Siddhivinayak Collection" style="height: 100px; margin-bottom: 16px; filter: brightness(0) invert(1);">
-                    <p class="text-muted mb-3">
+                    <p class="footer-description mb-3">
                         {% trans "Your one-stop fashion destination for Kids, Mens & Womens clothing. Quality apparel at the best prices with doorstep delivery." %}
                     </p>
                     <div class="footer-social">

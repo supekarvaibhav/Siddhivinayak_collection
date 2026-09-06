@@ -98,6 +98,123 @@ a:hover {
   padding: 8px 0;
 }
 
+/* ── Sale Ticker (Marquee) ── */
+.sale-ticker {
+  width: 100%;
+  overflow: hidden;
+  background: var(--brand-gradient);
+  position: relative;
+  z-index: 1020;
+  box-shadow: 0 2px 8px rgba(188, 24, 127, 0.25);
+}
+
+.sale-ticker::before,
+.sale-ticker::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 60px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sale-ticker::before {
+  left: 0;
+  background: linear-gradient(to right, rgba(188, 24, 127, 0.9), transparent);
+}
+
+.sale-ticker::after {
+  right: 0;
+  background: linear-gradient(to left, rgba(233, 30, 157, 0.9), transparent);
+}
+
+.sale-ticker-track {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  animation: tickerScroll 25s linear infinite;
+  padding: 10px 0;
+  will-change: transform;
+}
+
+.sale-ticker:hover .sale-ticker-track {
+  animation-play-state: paused;
+}
+
+.sale-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #FFFFFF;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.3px;
+  padding: 0 12px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.sale-ticker-item i {
+  font-size: 0.9rem;
+  animation: iconBounce 2s ease-in-out infinite;
+}
+
+.sale-ticker-link {
+  color: #FFFFFF;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: opacity var(--transition-fast);
+}
+
+.sale-ticker-link:hover {
+  color: #FFFFFF;
+  opacity: 0.85;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.sale-ticker-separator {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.6rem;
+  padding: 0 16px;
+  user-select: none;
+}
+
+@keyframes tickerScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes iconBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@media (max-width: 768px) {
+  .sale-ticker-item {
+    font-size: 0.78rem;
+    padding: 0 8px;
+  }
+  .sale-ticker-track {
+    animation-duration: 18s;
+    padding: 8px 0;
+  }
+  .sale-ticker-separator {
+    padding: 0 10px;
+  }
+  .sale-ticker::before,
+  .sale-ticker::after {
+    width: 30px;
+  }
+}
+
 .navbar-custom.scrolled {
   padding: 4px 0;
   box-shadow: var(--shadow-md);
@@ -769,8 +886,14 @@ a:hover {
   padding-top: 20px;
   margin-top: 40px;
   text-align: center;
-  color: var(--text-muted);
+  color: rgba(255, 255, 255, 0.55);
   font-size: 0.85rem;
+}
+
+.footer-description {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.9rem;
+  line-height: 1.7;
 }
 
 .footer-social a {
