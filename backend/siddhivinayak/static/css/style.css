@@ -410,6 +410,102 @@ a:hover {
   margin: 0 auto;
 }
 
+/* ── Category Quick Links (below banner) ── */
+.category-quick-links {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: 20px 0;
+}
+
+.category-quick-links-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.category-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--brand-primary);
+  background: transparent;
+  color: var(--brand-primary);
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: all var(--transition-base);
+  white-space: nowrap;
+  position: relative;
+  overflow: hidden;
+}
+
+.category-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--brand-gradient);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+  z-index: 0;
+}
+
+.category-pill i,
+.category-pill span {
+  position: relative;
+  z-index: 1;
+  transition: color var(--transition-base);
+}
+
+.category-pill i {
+  font-size: 1.1rem;
+}
+
+.category-pill:hover {
+  border-color: transparent;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-brand);
+}
+
+.category-pill:hover::before {
+  opacity: 1;
+}
+
+.category-pill:hover i,
+.category-pill:hover span {
+  color: #fff;
+}
+
+.category-pill:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .category-quick-links-track {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .category-quick-links-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-pill {
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+  }
+}
+
 /* ── Category Cards ── */
 .category-card {
   position: relative;

@@ -55,7 +55,39 @@
 </section>
 {% endif %}
 
-<!-- ═══ Category Highlights ═══ -->
+<!-- ═══ Category Quick Links ═══ -->
+<section class="category-quick-links">
+    <div class="container">
+        <div class="category-quick-links-track">
+            <a href="{% url 'catalog:category' slug='mens' %}" class="category-pill">
+                <i class="bi bi-person-standing"></i>
+                <span>{% trans "Men's" %}</span>
+            </a>
+            <a href="{% url 'catalog:category' slug='womens' %}" class="category-pill">
+                <i class="bi bi-person-standing-dress"></i>
+                <span>{% trans "Women's" %}</span>
+            </a>
+            <a href="{% url 'catalog:category' slug='kids' %}" class="category-pill">
+                <i class="bi bi-emoji-smile"></i>
+                <span>{% trans "Kids" %}</span>
+            </a>
+            <a href="{% url 'catalog:category' slug='shirting-suiting' %}" class="category-pill">
+                <i class="bi bi-suit-heart"></i>
+                <span>{% trans "Shirting & Suiting" %}</span>
+            </a>
+            <a href="{% url 'catalog:category' slug='saree' %}" class="category-pill">
+                <i class="bi bi-flower1"></i>
+                <span>{% trans "Saree" %}</span>
+            </a>
+            <a href="{% url 'catalog:category' slug='handloom' %}" class="category-pill">
+                <i class="bi bi-grid-3x3-gap"></i>
+                <span>{% trans "Handloom" %}</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ═══ Shop by Category ═══ -->
 <section style="padding: var(--section-padding);">
     <div class="container">
         <div class="section-heading">
@@ -63,28 +95,72 @@
             <p>{% trans "Find the perfect outfit for everyone" %}</p>
         </div>
         <div class="row g-4">
-            {% for category in root_categories %}
+            <!-- Men's -->
             <div class="col-lg-4 col-md-6">
-                <a href="{{ category.get_absolute_url }}" class="text-decoration-none">
+                <a href="{% url 'catalog:category' slug='mens' %}" class="text-decoration-none">
                     <div class="category-card">
-                        {% if category.image %}
-                        <img src="{{ category.image.url }}" alt="{{ category.name }}">
-                        {% else %}
-                        <div style="width:100%; height:100%; background: linear-gradient(135deg, #BC187F33 0%, #E91E9D33 100%); display:flex; align-items:center; justify-content:center;">
-                            <i class="bi bi-bag-heart" style="font-size: 4rem; color: var(--brand-primary);"></i>
-                        </div>
-                        {% endif %}
+                        <img src="{% static 'images/cat_mens.jpg' %}" alt="{% trans "Men's Collection" %}">
                         <div class="category-card-overlay">
-                            <div class="category-card-title">{{ category.name }}</div>
+                            <div class="category-card-title">{% trans "Men's" %}</div>
                         </div>
                     </div>
                 </a>
             </div>
-            {% empty %}
-            <div class="col-12 text-center text-muted py-4">
-                <p>{% trans "Categories coming soon!" %}</p>
+            <!-- Women's -->
+            <div class="col-lg-4 col-md-6">
+                <a href="{% url 'catalog:category' slug='womens' %}" class="text-decoration-none">
+                    <div class="category-card">
+                        <img src="{% static 'images/cat_womens.jpg' %}" alt="{% trans "Women's Collection" %}">
+                        <div class="category-card-overlay">
+                            <div class="category-card-title">{% trans "Women's" %}</div>
+                        </div>
+                    </div>
+                </a>
             </div>
-            {% endfor %}
+            <!-- Kids -->
+            <div class="col-lg-4 col-md-6">
+                <a href="{% url 'catalog:category' slug='kids' %}" class="text-decoration-none">
+                    <div class="category-card">
+                        <img src="{% static 'images/cat_kids.jpg' %}" alt="{% trans "Kids Collection" %}">
+                        <div class="category-card-overlay">
+                            <div class="category-card-title">{% trans "Kids" %}</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <!-- Shirting & Suiting -->
+            <div class="col-lg-4 col-md-6">
+                <a href="{% url 'catalog:category' slug='shirting-suiting' %}" class="text-decoration-none">
+                    <div class="category-card">
+                        <img src="{% static 'images/cat_shirting_suiting.jpg' %}" alt="{% trans "Shirting & Suiting" %}">
+                        <div class="category-card-overlay">
+                            <div class="category-card-title">{% trans "Shirting & Suiting" %}</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <!-- Saree -->
+            <div class="col-lg-4 col-md-6">
+                <a href="{% url 'catalog:category' slug='saree' %}" class="text-decoration-none">
+                    <div class="category-card">
+                        <img src="{% static 'images/cat_saree.jpg' %}" alt="{% trans "Saree Collection" %}">
+                        <div class="category-card-overlay">
+                            <div class="category-card-title">{% trans "Saree" %}</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <!-- Handloom -->
+            <div class="col-lg-4 col-md-6">
+                <a href="{% url 'catalog:category' slug='handloom' %}" class="text-decoration-none">
+                    <div class="category-card">
+                        <img src="{% static 'images/cat_handloom.jpg' %}" alt="{% trans "Handloom Collection" %}">
+                        <div class="category-card-overlay">
+                            <div class="category-card-title">{% trans "Handloom" %}</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
         </div>
     </div>
 </section>

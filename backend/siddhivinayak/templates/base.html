@@ -47,9 +47,6 @@
                         <a class="nav-link" href="{% url 'catalog:search' %}">{% trans "Shop" %}</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'catalog:search' %}">{% trans "Collections" %}</a>
-                    </li>
-                    <li class="nav-item">
                         <a class="nav-link" href="{% url 'pages:about' %}">{% trans "About" %}</a>
                     </li>
                     <li class="nav-item">
@@ -186,10 +183,12 @@
 
                 <div class="col-lg-2 col-md-6 col-6">
                     <h5>{% trans "Shop" %}</h5>
+                    <a href="{% url 'catalog:category' slug='mens' %}">{% trans "Men's" %}</a>
+                    <a href="{% url 'catalog:category' slug='womens' %}">{% trans "Women's" %}</a>
                     <a href="{% url 'catalog:category' slug='kids' %}">{% trans "Kids" %}</a>
-                    <a href="{% url 'catalog:category' slug='mens' %}">{% trans "Mens" %}</a>
-                    <a href="{% url 'catalog:category' slug='womens' %}">{% trans "Womens" %}</a>
-                    <a href="{% url 'catalog:search' %}">{% trans "All Products" %}</a>
+                    <a href="{% url 'catalog:category' slug='shirting-suiting' %}">{% trans "Shirting & Suiting" %}</a>
+                    <a href="{% url 'catalog:category' slug='saree' %}">{% trans "Saree" %}</a>
+                    <a href="{% url 'catalog:category' slug='handloom' %}">{% trans "Handloom" %}</a>
                 </div>
 
                 <div class="col-lg-2 col-md-6 col-6">
