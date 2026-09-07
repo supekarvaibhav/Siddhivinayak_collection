@@ -101,24 +101,16 @@ TEMPLATES = [
 WSGI_APPLICATION = 'siddhivinayak.wsgi.application'
 
 # ──────────────────────────────────────────────
-# Database – PostgreSQL (or SQLite for local dev)
+# Database – PostgreSQL via Neon.tech (SQLite removed)
 # ──────────────────────────────────────────────
-if config('USE_SQLITE', default=False, cast=bool):
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
-else:
-    import dj_database_url
-    DATABASES = {
-        'default': dj_database_url.parse(
-            config('DATABASE_URL', default='postgres://postgres:postgres@localhost:5432/siddhivinayak_db'),
-            conn_max_age=600,
-            conn_health_checks=True,
-        )
-    }
+import dj_database_url
+DATABASES = {
+    'default': dj_database_url.parse(
+        config('DATABASE_URL', default='postgres://postgres:postgres@localhost:5432/siddhivinayak_db'),
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
+}
 
 # ──────────────────────────────────────────────
 # Custom user model
