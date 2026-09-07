@@ -3,7 +3,7 @@ from django.db.models import Q, Min, Max
 from django.core.paginator import Paginator
 from django.utils.translation import gettext_lazy as _
 from .models import Category, Product
-from offers.models import Banner
+from offers.models import Banner, InstagramPost
 
 
 def home(request):
@@ -18,12 +18,14 @@ def home(request):
     root_categories = Category.objects.filter(
         parent=None, is_active=True
     ).prefetch_related('children')
+    instagram_posts = InstagramPost.objects.filter(is_active=True).order_by('display_order', '-created_at')[:6]
 
     return render(request, 'home.html', {
         'banners': banners,
         'featured_products': featured,
         'new_arrivals': new_arrivals,
         'root_categories': root_categories,
+        'instagram_posts': instagram_posts,
     })
 
 

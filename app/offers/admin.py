@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
-from .models import Banner, Coupon, SaleLabel
+from .models import Banner, Coupon, SaleLabel, InstagramPost
 
 
 @admin.register(Banner)
@@ -77,4 +77,33 @@ class SaleLabelAdmin(admin.ModelAdmin):
             color=color, bg_style=bg_style, icon=format_html(icon_html), text=obj.text[:60],
         )
     label_preview.short_description = _('Preview')
+
+
+@admin.register(InstagramPost)
+class InstagramPostAdmin(admin.ModelAdmin):
+    list_display = ('image_thumb', 'title', 'likes_count', 'comments_count', 'display_order', 'is_active', 'created_at')
+    list_filter = ('is_active',)
+    list_editable = ('display_order', 'is_active')
+    search_fields = ('title', 'post_url')
+    fields = ('title', 'image', 'image_preview', 'post_url', 'likes_count', 'comments_count', 'display_order', 'is_active')
+    readonly_fields = ('image_preview',)
+
+    def image_thumb(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" style="width:50px; height:50px; object-fit:cover; border-radius:8px; border:1px solid #eee;" />',
+                obj.image.url
+            )
+        return '—'
+    image_thumb.short_description = _('Photo')
+
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" style="max-width:300px; max-height:300px; border-radius:12px; border:1px solid #ddd;" />',
+                obj.image.url
+            )
+        return '—'
+    image_preview.short_description = _('Preview')
+
 

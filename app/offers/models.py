@@ -195,3 +195,43 @@ class SaleLabel(models.Model):
 
     def __str__(self):
         return self.text[:60]
+
+
+class InstagramPost(models.Model):
+    """
+    Homepage Instagram wall / showcase post.
+    Fully manageable by store admin without any third-party widgets.
+    """
+    title = models.CharField(
+        _('title / caption'), max_length=150, blank=True,
+        help_text=_('Short title or outfit caption.')
+    )
+    image = models.ImageField(
+        _('post photo'), upload_to='instagram/',
+        help_text=_('Recommended: Square JPG or WebP image (e.g., 600×600 px).')
+    )
+    post_url = models.URLField(
+        _('Instagram URL'), blank=True,
+        default='https://www.instagram.com/siddhivinayak_collection21',
+        help_text=_('Direct link to this Instagram post or profile.')
+    )
+    likes_count = models.PositiveIntegerField(
+        _('likes count'), default=0, blank=True,
+        help_text=_('Simulated or actual likes count to display on hover.')
+    )
+    comments_count = models.PositiveIntegerField(
+        _('comments count'), default=0, blank=True,
+        help_text=_('Simulated or actual comments count to display on hover.')
+    )
+    is_active = models.BooleanField(_('active'), default=True)
+    display_order = models.PositiveIntegerField(_('display order'), default=0)
+    created_at = models.DateTimeField(_('created'), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('Instagram post')
+        verbose_name_plural = _('Instagram posts')
+        ordering = ['display_order', '-created_at']
+
+    def __str__(self):
+        return self.title or f"Instagram Post #{self.id}"
+
