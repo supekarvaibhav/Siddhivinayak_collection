@@ -25,7 +25,7 @@ services:
   web:
     build: .
     # No bind mount — code baked into image (V: drive not reliably accessible by Docker WSL2)
-    command: sh /app/app/entrypoint.sh
+    command: bash -c "python manage.py migrate && python manage.py collectstatic --noinput && exec gunicorn siddhivinayak.wsgi:application --bind 0.0.0.0:8000 --workers 3"
     volumes:
       - static_volume:/app/app/staticfiles
     ports:
@@ -33,11 +33,8 @@ services:
     env_file:
       - .env
     environment:
-      - DATABASE_URL=postgres://siddhivinayak_user:siddhivinayak_password@db:5432/siddhivinayak_db
       - REDIS_URL=redis://redis:6379/0
     depends_on:
-      db:
-        condition: service_healthy
       redis:
         condition: service_started
     restart: unless-stopped
@@ -50,10 +47,8 @@ services:
     env_file:
       - .env
     environment:
-      - DATABASE_URL=postgres://siddhivinayak_user:siddhivinayak_password@db:5432/siddhivinayak_db
       - REDIS_URL=redis://redis:6379/0
     depends_on:
-      - db
       - redis
       - web
     restart: unless-stopped
