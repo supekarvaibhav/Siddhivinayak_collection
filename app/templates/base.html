@@ -1,0 +1,438 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="ltr" data-theme="siddhivinayak">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Siddhivinayak Collection{% endblock %} | {% trans "Fashion for Everyone" %}</title>
+    <meta name="description" content="{% block meta_description %}{% trans 'Shop the latest fashion for Kids, Mens & Womens at Siddhivinayak Collection. Quality clothing at best prices with home delivery across India.' %}{% endblock %}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS + DaisyUI via CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.2/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand:   { DEFAULT: '#D4638F', dark: '#B84872', light: '#E899B8' },
+                        accent:  { DEFAULT: '#C8956E' },   // Champagne Gold
+                        rose:    { DEFAULT: '#F9E8EF' },   // Blush Mist
+                        blush:   { DEFAULT: '#FFF0F5' },   // Lavender Blush
+                        surface: { DEFAULT: '#FAF7F2' },   // Warm Light Cream
+                        muted:   { DEFAULT: '#8B7E82' },   // Warm Taupe
+                    },
+                    fontFamily: {
+                        heading: ['Outfit', 'sans-serif'],
+                        body:    ['DM Sans', 'sans-serif'],
+                        serif:   ['Cormorant Garamond', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@2.0.0"></script>
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.0/dist/cdn.min.js"></script>
+
+    <!-- Design System Styles -->
+    <style>
+        body { font-family: 'DM Sans', sans-serif; background-color: #FAF7F2; color: #3D2B33; }
+        h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Outfit', sans-serif; }
+        .font-serif { font-family: 'Cormorant Garamond', serif; }
+        
+        /* Sale ticker */
+        .animate-ticker { animation: ticker 25s linear infinite; }
+        @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        
+        /* Horizontal scroll */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Parallax float */
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float-delayed { animation: float 6s ease-in-out 2s infinite; }
+
+        /* Gradient text */
+        .text-gradient { background: linear-gradient(135deg, #D4638F 0%, #C8956E 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+        /* Glass morphism */
+        .glass-card { background: rgba(255,255,255,0.65); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.4); }
+
+        /* Soft glow */
+        .glow-brand { box-shadow: 0 8px 32px rgba(212,99,143,0.25); }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col bg-surface text-[#3D2B33] antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+    <!-- Global Sale Ticker -->
+    {% if global_sale_labels %}
+    <div class="bg-brand text-white overflow-hidden py-2 whitespace-nowrap text-sm font-medium">
+        <div class="inline-block animate-ticker">
+            {% for label in global_sale_labels %}
+                <span class="mx-4"><i class="bi bi-star-fill text-warning text-xs mr-1"></i> {{ label.text }}</span>
+            {% endfor %}
+            <!-- Duplicate for seamless scroll -->
+            {% for label in global_sale_labels %}
+                <span class="mx-4"><i class="bi bi-star-fill text-warning text-xs mr-1"></i> {{ label.text }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ═══ Navbar ═══ -->
+    <div class="navbar bg-white shadow-sm sticky top-0 z-50 px-4 lg:px-8 border-b border-rose" x-data="{ mobileMenuOpen: false, searchOpen: false }">
+        
+        <!-- Mobile Toggle & Logo -->
+        <div class="navbar-start w-full lg:w-1/4 justify-between lg:justify-start">
+            <div class="flex items-center gap-2">
+                <a href="{% url 'catalog:home' %}" class="flex items-center gap-3">
+                    <img src="{% static 'images/main_logo.jpg' %}?v=2" alt="Logo" class="h-16 md:h-20 w-auto mix-blend-multiply hover:scale-105 transition-transform">
+                    <img src="{% static 'images/name_logo.png' %}?v=2" alt="Siddhivinayak Collection" class="h-12 md:h-16 w-auto hidden sm:block mix-blend-multiply">
+                </a>
+            </div>
+            
+            <div class="flex lg:hidden gap-3 items-center">
+                <button @click="searchOpen = true" class="btn btn-ghost btn-circle btn-sm">
+                    <i class="bi bi-search text-lg"></i>
+                </button>
+                <button @click="mobileMenuOpen = true" class="btn btn-ghost btn-circle btn-sm">
+                    <i class="bi bi-list text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Desktop Menu -->
+        <div class="navbar-center hidden lg:flex">
+            <ul class="menu menu-horizontal px-1 gap-1 text-base font-medium">
+                <li><a href="{% url 'catalog:home' %}">{% trans "Home" %}</a></li>
+                
+                <!-- Mega Menu Dropdown -->
+                <li class="dropdown dropdown-hover">
+                    <div tabindex="0" role="button" class="flex gap-1 items-center">
+                        {% trans "Shop" %} <i class="bi bi-chevron-down text-xs"></i>
+                    </div>
+                    <ul tabindex="0" class="dropdown-content z-[1] menu p-4 shadow-xl bg-white rounded-2xl w-[600px] grid grid-cols-3 gap-4 border border-rose">
+                        {% for root in root_categories|slice:":6" %}
+                        <div>
+                            <h3 class="font-bold text-brand mb-2 border-b pb-1"><a href="{{ root.get_absolute_url }}">{{ root.name }}</a></h3>
+                            <ul class="flex flex-col gap-1 text-sm text-muted">
+                                {% for child in root.children.all|slice:":5" %}
+                                <li><a href="{{ child.get_absolute_url }}" class="hover:text-brand hover:bg-transparent px-0 py-1">{{ child.name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endfor %}
+                        <div class="col-span-3 text-center mt-2 border-t pt-3">
+                            <a href="{% url 'catalog:search' %}" class="text-brand font-bold hover:underline">{% trans "View All Categories" %}</a>
+                        </div>
+                    </ul>
+                </li>
+                
+                <li><a href="{% url 'pages:about' %}">{% trans "About" %}</a></li>
+                <li><a href="{% url 'pages:contact' %}">{% trans "Contact" %}</a></li>
+            </ul>
+        </div>
+
+        <!-- Desktop Icons (Search, Account, Wishlist, Cart) -->
+        <div class="navbar-end hidden lg:flex gap-2 w-1/4 justify-end">
+            
+            <!-- Live Search Button -->
+            <button @click="searchOpen = true" class="btn btn-ghost btn-circle" title="{% trans 'Search' %}">
+                <i class="bi bi-search text-lg"></i>
+            </button>
+            
+            <a href="{% url 'accounts:wishlist' %}" class="btn btn-ghost btn-circle" title="{% trans 'Wishlist' %}">
+                <div class="indicator">
+                    <i class="bi bi-heart text-lg"></i>
+                </div>
+            </a>
+            
+            <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-circle">
+                    <i class="bi bi-person text-xl"></i>
+                </div>
+                <ul tabindex="0" class="menu dropdown-content mt-3 z-[1] p-2 shadow-lg bg-white rounded-2xl w-52 border border-rose">
+                    {% if user.is_authenticated %}
+                        <li class="menu-title px-4 py-2">{% trans "Hi," %} {{ user.first_name|default:user.username }}</li>
+                        <li><a href="{% url 'accounts:profile' %}"><i class="bi bi-person-badge"></i> {% trans "My Profile" %}</a></li>
+                        <li><a href="{% url 'orders:history' %}"><i class="bi bi-box-seam"></i> {% trans "My Orders" %}</a></li>
+                        <li><a href="{% url 'accounts:logout' %}" class="text-error"><i class="bi bi-box-arrow-right"></i> {% trans "Logout" %}</a></li>
+                    {% else %}
+                        <li><a href="{% url 'accounts:login' %}">{% trans "Login" %}</a></li>
+                        <li><a href="{% url 'accounts:signup' %}">{% trans "Register" %}</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            
+            <a href="{% url 'cart:detail' %}" class="btn btn-brand btn-circle text-white shadow-md shadow-brand/30 hover:scale-105 transition-transform">
+                <div class="indicator">
+                    <i class="bi bi-cart3 text-lg"></i>
+                    {% include 'cart/_cart_badge.html' %}
+                </div>
+            </a>
+            
+            <!-- Language Switcher -->
+            <div class="dropdown dropdown-end ml-2">
+                <div tabindex="0" role="button" class="btn btn-outline btn-sm font-bold">{{ LANGUAGE_CODE|upper }}</div>
+                <ul tabindex="0" class="menu dropdown-content mt-3 z-[1] p-2 shadow-lg bg-white rounded-2xl w-32 border border-rose">
+                    <form action="{% url 'set_language' %}" method="post">
+                        {% csrf_token %}
+                        <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                        <li><button type="submit" name="language" value="en" class="w-full text-left">English (EN)</button></li>
+                        <li><button type="submit" name="language" value="mr" class="w-full text-left">मराठी (MR)</button></li>
+                    </form>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Live Search Overlay (Alpine.js) -->
+        <div x-show="searchOpen" style="display: none;" 
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-4"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-4"
+             class="absolute top-0 left-0 w-full bg-white shadow-xl border-b border-rose z-50 p-4 lg:p-6 h-[100px] flex items-center justify-center">
+            
+            <div class="w-full max-w-3xl flex items-center gap-4 relative">
+                <i class="bi bi-search text-2xl text-muted absolute left-4"></i>
+                <input type="text" 
+                       name="q"
+                       class="input input-lg input-bordered w-full pl-12 rounded-full shadow-inner focus:outline-none focus:border-brand"
+                       placeholder="{% trans 'Search for dresses, sarees, kurtis...' %}"
+                       hx-get="{% url 'catalog:search' %}"
+                       hx-trigger="keyup changed delay:500ms"
+                       hx-target="#search-results-dropdown"
+                       autocomplete="off"
+                       @click.outside="searchOpen = false">
+                <button @click="searchOpen = false" class="btn btn-ghost btn-circle btn-sm absolute right-4">
+                    <i class="bi bi-x-lg text-lg"></i>
+                </button>
+                
+                <!-- HTMX Results Target -->
+                <div id="search-results-dropdown" class="absolute top-full left-0 w-full mt-2 bg-white rounded-2xl shadow-2xl max-h-[70vh] overflow-y-auto border border-rose"></div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Drawer (Alpine.js) -->
+        <div x-show="mobileMenuOpen" style="display: none;" class="fixed inset-0 z-[100] lg:hidden">
+            <!-- Backdrop -->
+            <div x-show="mobileMenuOpen" 
+                 x-transition.opacity
+                 @click="mobileMenuOpen = false" 
+                 class="fixed inset-0 bg-black/50 backdrop-blur-sm"></div>
+            
+            <!-- Drawer Panel -->
+            <div x-show="mobileMenuOpen"
+                 x-transition:enter="transition ease-out duration-300 transform"
+                 x-transition:enter-start="-translate-x-full"
+                 x-transition:enter-end="translate-x-0"
+                 x-transition:leave="transition ease-in duration-200 transform"
+                 x-transition:leave-start="translate-x-0"
+                 x-transition:leave-end="-translate-x-full"
+                 class="fixed inset-y-0 left-0 w-4/5 max-w-sm bg-white shadow-2xl overflow-y-auto pb-20">
+                
+                <div class="p-4 border-b border-rose flex justify-between items-center bg-rose/50">
+                    <h2 class="font-heading font-bold text-lg">Menu</h2>
+                    <button @click="mobileMenuOpen = false" class="btn btn-ghost btn-circle btn-sm">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                
+                <div class="p-4 border-b">
+                    {% if user.is_authenticated %}
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="avatar placeholder">
+                                <div class="bg-brand text-white rounded-full w-12">
+                                    <span class="text-xl">{{ user.username|make_list|first|upper }}</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="font-bold">{{ user.first_name|default:user.username }}</div>
+                                <div class="text-xs text-muted">{{ user.email }}</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <a href="{% url 'orders:history' %}" class="btn btn-outline btn-sm">{% trans "Orders" %}</a>
+                            <a href="{% url 'accounts:logout' %}" class="btn btn-outline btn-error btn-sm">{% trans "Logout" %}</a>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="btn btn-brand w-full mb-2">{% trans "Login" %}</a>
+                        <a href="{% url 'accounts:signup' %}" class="btn btn-outline w-full">{% trans "Register" %}</a>
+                    {% endif %}
+                </div>
+                
+                <ul class="menu w-full p-4 text-base gap-2">
+                    <li><a href="{% url 'catalog:home' %}" class="font-medium"><i class="bi bi-house me-2 text-xl"></i> {% trans "Home" %}</a></li>
+                    <li><a href="{% url 'catalog:search' %}" class="font-medium"><i class="bi bi-grid me-2 text-xl"></i> {% trans "All Products" %}</a></li>
+                    
+                    <li class="menu-title mt-4">{% trans "Shop by Category" %}</li>
+                    {% for root in root_categories %}
+                    <li>
+                        {% if root.children.exists %}
+                        <details>
+                            <summary class="font-medium">{{ root.name }}</summary>
+                            <ul>
+                                <li><a href="{{ root.get_absolute_url }}" class="font-bold text-brand">{% trans "View All" %} {{ root.name }}</a></li>
+                                {% for child in root.children.all %}
+                                <li><a href="{{ child.get_absolute_url }}">{{ child.name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </details>
+                        {% else %}
+                        <a href="{{ root.get_absolute_url }}" class="font-medium">{{ root.name }}</a>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                    
+                    <li class="menu-title mt-4">{% trans "Information" %}</li>
+                    <li><a href="{% url 'pages:about' %}">{% trans "About Us" %}</a></li>
+                    <li><a href="{% url 'pages:contact' %}">{% trans "Contact Us" %}</a></li>
+                </ul>
+                
+                <div class="p-4 mt-auto">
+                    <form action="{% url 'set_language' %}" method="post" class="flex gap-2">
+                        {% csrf_token %}
+                        <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                        <button type="submit" name="language" value="en" class="btn btn-sm flex-1 {% if LANGUAGE_CODE == 'en' %}btn-active{% endif %}">EN</button>
+                        <button type="submit" name="language" value="mr" class="btn btn-sm flex-1 {% if LANGUAGE_CODE == 'mr' %}btn-active{% endif %}">MR</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        <!-- Toast Messages -->
+        <div id="toast-container" class="toast toast-top toast-center z-50 mt-16">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert shadow-lg {% if message.tags == 'success' %}alert-success text-white{% elif message.tags == 'error' %}alert-error text-white{% elif message.tags == 'warning' %}alert-warning{% else %}alert-info text-white{% endif %}" x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 4000)">
+                    <div>
+                        {% if message.tags == 'success' %}<i class="bi bi-check-circle text-xl"></i>{% endif %}
+                        {% if message.tags == 'error' %}<i class="bi bi-x-circle text-xl"></i>{% endif %}
+                        <span>{{ message }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#3D2B33] text-white/80 mt-12">
+        <div class="footer p-10 lg:p-20 max-w-7xl mx-auto">
+            <aside class="max-w-xs">
+                <a href="{% url 'catalog:home' %}" class="inline-block bg-white p-3 rounded-2xl mb-5 shadow-lg">
+                    <img src="{% static 'images/main_logo.jpg' %}?v=2" alt="Siddhivinayak Collection" class="h-20 w-auto">
+                </a>
+                <p class="text-sm opacity-70 mb-4 leading-relaxed">{% trans "Your one-stop destination for quality fashion. Kids, Mens, and Womens wear at the best prices." %}</p>
+                <div class="flex gap-3">
+                    <a href="#" class="btn btn-circle btn-sm bg-white/10 hover:bg-brand hover:text-white border-0 shadow-none"><i class="bi bi-facebook"></i></a>
+                    <a href="#" class="btn btn-circle btn-sm bg-white/10 hover:bg-brand hover:text-white border-0 shadow-none"><i class="bi bi-instagram"></i></a>
+                    <a href="#" class="btn btn-circle btn-sm bg-white/10 hover:bg-brand hover:text-white border-0 shadow-none"><i class="bi bi-whatsapp"></i></a>
+                </div>
+            </aside> 
+            <nav>
+                <header class="footer-title opacity-100 text-lg font-heading text-brand-light">{% trans "Shop" %}</header> 
+                <a href="{% url 'catalog:search' %}" class="link link-hover hover:text-brand-light">{% trans "All Products" %}</a>
+                <a href="#" class="link link-hover hover:text-brand-light">{% trans "Mens Fashion" %}</a>
+                <a href="#" class="link link-hover hover:text-brand-light">{% trans "Womens Fashion" %}</a>
+                <a href="#" class="link link-hover hover:text-brand-light">{% trans "Kids Wear" %}</a>
+            </nav> 
+            <nav>
+                <header class="footer-title opacity-100 text-lg font-heading text-brand-light">{% trans "Quick Links" %}</header> 
+                <a href="{% url 'pages:about' %}" class="link link-hover hover:text-brand-light">{% trans "About Us" %}</a>
+                <a href="{% url 'pages:contact' %}" class="link link-hover hover:text-brand-light">{% trans "Contact Us" %}</a>
+                <a href="{% url 'accounts:profile' %}" class="link link-hover hover:text-brand-light">{% trans "My Account" %}</a>
+                <a href="{% url 'orders:history' %}" class="link link-hover hover:text-brand-light">{% trans "Order History" %}</a>
+            </nav> 
+            <nav>
+                <header class="footer-title opacity-100 text-lg font-heading text-brand-light">{% trans "Policies" %}</header> 
+                <a href="{% url 'pages:shipping_policy' %}" class="link link-hover hover:text-brand-light">{% trans "Shipping Policy" %}</a>
+                <a href="{% url 'pages:refund_policy' %}" class="link link-hover hover:text-brand-light">{% trans "Return & Refund" %}</a>
+                <a href="{% url 'pages:privacy_policy' %}" class="link link-hover hover:text-brand-light">{% trans "Privacy Policy" %}</a>
+                <a href="{% url 'pages:terms_of_service' %}" class="link link-hover hover:text-brand-light">{% trans "Terms of Service" %}</a>
+            </nav>
+        </div>
+        <div class="footer footer-center p-6 bg-[#2E1F26] text-white/50 border-t border-white/10">
+            <aside>
+                {% now "Y" as current_year %}
+                <p>{% blocktrans %}© {{ current_year }} Siddhivinayak Collection. All rights reserved.{% endblocktrans %}</p>
+            </aside>
+        </div>
+    </footer>
+
+    <!-- Mobile Bottom Navigation (App-like feel) -->
+    <div class="btm-nav lg:hidden z-50 border-t border-rose bg-white h-16 pb-safe">
+        <a href="{% url 'catalog:home' %}" class="{% if request.path == '/' %}active text-brand{% endif %}">
+            <i class="bi bi-house text-xl"></i>
+            <span class="btm-nav-label text-[10px] mt-1">{% trans "Home" %}</span>
+        </a>
+        <a href="{% url 'catalog:search' %}" class="{% if '/search' in request.path %}active text-brand{% endif %}">
+            <i class="bi bi-grid text-xl"></i>
+            <span class="btm-nav-label text-[10px] mt-1">{% trans "Shop" %}</span>
+        </a>
+        <a href="{% url 'cart:detail' %}" class="{% if '/cart' in request.path %}active text-brand{% endif %} relative">
+            <i class="bi bi-cart3 text-xl"></i>
+            <span class="btm-nav-label text-[10px] mt-1">{% trans "Cart" %}</span>
+            <!-- Mobile Badge Target -->
+            <div id="mobile-cart-badge" class="absolute top-2 right-4">
+                {% include 'cart/_cart_badge.html' with mobile=True %}
+            </div>
+        </a>
+        <a href="{% url 'accounts:profile' %}" class="{% if '/accounts' in request.path %}active text-brand{% endif %}">
+            <i class="bi bi-person text-xl"></i>
+            <span class="btm-nav-label text-[10px] mt-1">{% trans "Profile" %}</span>
+        </a>
+    </div>
+
+    <!-- TEMPORARY THEME SWITCHER -->
+    <div class="fixed bottom-24 right-4 z-[100] bg-white p-3 rounded-2xl shadow-2xl border border-rose flex flex-col gap-2">
+        <p class="text-[10px] font-bold text-center text-muted uppercase tracking-widest">Try Backgrounds</p>
+        <div class="flex gap-2">
+            <button onclick="setTheme('#E8F0EA')" class="w-8 h-8 rounded-full shadow-inner border-2 border-transparent hover:border-brand" style="background-color: #E8F0EA;" title="Dusty Sage"></button>
+            <button onclick="setTheme('#E6F0F9')" class="w-8 h-8 rounded-full shadow-inner border-2 border-transparent hover:border-brand" style="background-color: #E6F0F9;" title="Ice Blue"></button>
+            <button onclick="setTheme('#F5EEF8')" class="w-8 h-8 rounded-full shadow-inner border-2 border-transparent hover:border-brand" style="background-color: #F5EEF8;" title="Soft Lilac"></button>
+            <button onclick="setTheme('#FDECE4')" class="w-8 h-8 rounded-full shadow-inner border-2 border-transparent hover:border-brand" style="background-color: #FDECE4;" title="Warm Peach"></button>
+            <button onclick="setTheme('#F0E5D8')" class="w-8 h-8 rounded-full shadow-inner border-2 border-transparent hover:border-brand" style="background-color: #F0E5D8;" title="Oatmeal / Chai"></button>
+            <button onclick="setTheme('#FFFBFC')" class="w-8 h-8 rounded-full shadow-inner border-2 border-transparent hover:border-brand" style="background-color: #FFFBFC;" title="Original Pink-White"></button>
+        </div>
+    </div>
+    <script>
+        function setTheme(color) {
+            document.body.style.backgroundColor = color;
+            // Also update any element using bg-surface if needed (using querySelectorAll)
+            document.querySelectorAll('.bg-surface').forEach(el => {
+                el.style.backgroundColor = color;
+            });
+        }
+    </script>
+
+    <!-- Floating WhatsApp Button -->
+    <a href="https://wa.me/919876543210" target="_blank" class="fixed bottom-20 lg:bottom-8 right-4 lg:right-8 bg-[#25D366] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-[#25D366]/30 hover:scale-110 transition-transform z-50">
+        <i class="bi bi-whatsapp text-3xl"></i>
+    </a>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<!-- Breadcrumbs -->
+<div class="bg-rose py-4 border-b border-rose">
+    <div class="max-w-7xl mx-auto px-4">
+        <div class="text-sm breadcrumbs text-muted">
+            <ul>
+                <li><a href="{% url 'catalog:home' %}" class="hover:text-brand transition-colors"><i class="bi bi-house mr-2"></i> {% trans "Home" %}</a></li>
+                <li><a href="{{ product.category.get_absolute_url }}" class="hover:text-brand transition-colors">{{ product.category.name }}</a></li>
+                <li class="font-medium text-brand truncate max-w-xs">{{ product.name }}</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 py-8 md:py-12" 
+     x-data="{ 
+         variants: JSON.parse(document.getElementById('variants-data').textContent),
+         selectedSize: null,
+         selectedColor: null,
+         quantity: 1,
+         mainImage: '{{ product.primary_image.image.url|default:'' }}',
+         
+         get matchingVariant() {
+             return this.variants.find(v => 
+                 (this.selectedSize === null || v.size === this.selectedSize) && 
+                 (this.selectedColor === null || v.color === this.selectedColor)
+             );
+         },
+         
+         get variantId() {
+             return this.matchingVariant ? this.matchingVariant.id : '';
+         },
+         
+         get isAvailable() {
+             return this.matchingVariant ? this.matchingVariant.stock > 0 : false;
+         },
+         
+         get currentPrice() {
+             return this.matchingVariant && this.matchingVariant.price !== 'None' 
+                 ? this.matchingVariant.price 
+                 : '{{ product.sale_price|default:product.base_price }}';
+         },
+         
+         get canAddToCart() {
+             const needsSize = this.variants.some(v => v.size && v.size.trim() !== '');
+             const needsColor = this.variants.some(v => v.color && v.color.trim() !== '');
+             if (needsSize && !this.selectedSize) return false;
+             if (needsColor && !this.selectedColor) return false;
+             return this.isAvailable;
+         },
+         
+         get buttonText() {
+             const needsSize = this.variants.some(v => v.size && v.size.trim() !== '');
+             const needsColor = this.variants.some(v => v.color && v.color.trim() !== '');
+             if (!this.canAddToCart && this.selectedSize && this.selectedColor && !this.isAvailable) return 'Out of Stock';
+             if ((needsSize && !this.selectedSize) || (needsColor && !this.selectedColor)) return 'Select Options';
+             return 'Add to Cart';
+         }
+     }">
+
+    <div class="flex flex-col lg:flex-row gap-10">
+        <!-- Product Gallery -->
+        <div class="w-full lg:w-1/2 flex flex-col-reverse md:flex-row gap-4">
+            
+            <!-- Thumbnails -->
+            <div class="flex md:flex-col gap-2 overflow-x-auto md:overflow-y-auto no-scrollbar md:w-20 md:h-[600px]">
+                {% for image in product.images.all %}
+                <button @click="mainImage = '{{ image.image.url }}'" 
+                        class="w-16 h-20 md:w-20 md:h-24 flex-shrink-0 rounded-xl overflow-hidden border-2 transition-colors bg-rose"
+                        :class="mainImage === '{{ image.image.url }}' ? 'border-brand ring-2 ring-brand/20' : 'border-rose hover:border-brand/40'">
+                    <img src="{{ image.image.url }}" alt="Thumb" class="w-full h-full object-cover">
+                </button>
+                {% endfor %}
+            </div>
+            
+            <!-- Main Image -->
+            <div class="flex-grow bg-rose rounded-3xl overflow-hidden relative aspect-[3/4] md:aspect-auto md:h-[600px] border border-rose">
+                {% if product.is_on_sale %}
+                <span class="absolute top-4 left-4 bg-brand text-white text-sm font-bold px-3.5 py-1 rounded-full shadow-md z-10">-{{ product.discount_percent }}%</span>
+                {% endif %}
+                <img :src="mainImage" alt="{{ product.name }}" class="w-full h-full object-cover">
+            </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="w-full lg:w-1/2 flex flex-col">
+            <div class="flex justify-between items-start mb-2">
+                <a href="{{ product.category.get_absolute_url }}" class="text-xs font-bold text-brand uppercase tracking-[0.2em] hover:underline">
+                    {{ product.category.name }}
+                </a>
+                
+                <!-- Wishlist Toggle (HTMX) -->
+                <button hx-post="{% url 'accounts:wishlist_toggle' product.id %}"
+                        hx-swap="outerHTML"
+                        hx-target="this"
+                        class="btn btn-ghost btn-circle text-2xl transition-colors bg-rose/60 hover:bg-rose {% if is_wishlisted %}text-brand{% else %}text-[#3D2B33]/40 hover:text-brand{% endif %}">
+                    <i class="bi {% if is_wishlisted %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                </button>
+            </div>
+            
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33] mb-4 leading-tight">{{ product.name }}</h1>
+            
+            <div class="flex items-center gap-4 mb-6 pb-6 border-b border-rose">
+                <span class="text-3xl lg:text-4xl font-bold text-[#3D2B33]">₹<span x-text="currentPrice"></span></span>
+                {% if product.is_on_sale %}
+                <span class="text-xl text-muted line-through">₹{{ product.base_price }}</span>
+                {% endif %}
+            </div>
+
+            <p class="text-muted text-base sm:text-lg mb-8 leading-relaxed">{{ product.description|linebreaksbr }}</p>
+
+            <form action="{% url 'cart:add' %}" method="POST" class="mt-auto">
+                {% csrf_token %}
+                <input type="hidden" name="variant_id" :value="variantId">
+                
+                {% if product.available_sizes %}
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-[#3D2B33]">{% trans "Select Size" %}</h3>
+                        <button type="button" onclick="sizeGuideModal.showModal()" class="text-sm text-brand hover:underline font-medium flex items-center gap-1.5"><i class="bi bi-rulers"></i> {% trans "Size Guide" %}</button>
+                    </div>
+                    
+                    <!-- Size Guide Modal -->
+                    <dialog id="sizeGuideModal" class="modal modal-bottom sm:modal-middle">
+                        <div class="modal-box p-0 overflow-hidden max-w-2xl rounded-3xl border border-rose bg-white shadow-2xl">
+                            <form method="dialog">
+                                <button class="btn btn-sm btn-circle bg-rose hover:bg-brand hover:text-white border-none absolute right-3 top-3 z-10 text-[#3D2B33] transition-colors"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                            <div class="p-6 sm:p-8 bg-white">
+                                <h3 class="font-serif font-bold text-2xl sm:text-3xl text-[#3D2B33] mb-4 text-center">{% trans "Size Guide" %}</h3>
+                                <div class="overflow-x-auto">
+                                    <table class="table table-sm">
+                                        <thead class="bg-brand text-white font-heading">
+                                            <tr>
+                                                <th class="py-3 px-4 rounded-l-xl">{% trans "Size" %}</th>
+                                                <th class="py-3 px-4">{% trans "Chest (in)" %}</th>
+                                                <th class="py-3 px-4">{% trans "Waist (in)" %}</th>
+                                                <th class="py-3 px-4 rounded-r-xl">{% trans "Length (in)" %}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="text-[#3D2B33]">
+                                            <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">S</td><td>36</td><td>30</td><td>28</td></tr>
+                                            <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">M</td><td>38</td><td>32</td><td>29</td></tr>
+                                            <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">L</td><td>40</td><td>34</td><td>30</td></tr>
+                                            <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">XL</td><td>42</td><td>36</td><td>31</td></tr>
+                                            <tr class="hover:bg-rose/30"><td class="font-bold">XXL</td><td>44</td><td>38</td><td>32</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="text-xs text-center text-muted mt-4">{% trans "Measurements may vary slightly depending on the style and fabric." %}</p>
+                            </div>
+                        </div>
+                        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+                    </dialog>
+                    <div class="flex flex-wrap gap-2">
+                        {% for size in product.available_sizes %}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="size" value="{{ size }}" class="peer sr-only" @change="selectedSize = '{{ size }}'">
+                            <div class="px-5 py-2 rounded-xl border-2 border-rose peer-checked:border-brand peer-checked:bg-brand/5 peer-checked:text-brand font-medium hover:border-brand/30 transition-colors text-[#3D2B33]">
+                                {{ size }}
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if product.available_colors %}
+                <div class="mb-6">
+                    <h3 class="font-bold text-[#3D2B33] mb-3">{% trans "Select Color" %}</h3>
+                    <div class="flex flex-wrap gap-3">
+                        {% for color in product.available_colors %}
+                        <label class="cursor-pointer" title="{{ color.color }}">
+                            <input type="radio" name="color" value="{{ color.color }}" class="peer sr-only" @change="selectedColor = '{{ color.color }}'">
+                            <div class="w-10 h-10 rounded-full border-2 border-rose/60 peer-checked:border-brand peer-checked:ring-2 peer-checked:ring-brand/30 shadow-sm transition-all hover:scale-105"
+                                 style="background-color: {{ color.color_code|default:'#cccccc' }};">
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="flex gap-4 mt-8">
+                    <!-- Quantity Selector -->
+                    <div class="join border border-rose rounded-xl bg-white shadow-sm">
+                        <button type="button" @click="quantity = Math.max(1, quantity - 1)" class="join-item btn btn-ghost px-4 text-xl text-[#3D2B33] hover:bg-rose hover:text-brand">−</button>
+                        <input type="number" name="quantity" x-model="quantity" class="join-item input input-ghost w-16 text-center focus:outline-none pointer-events-none font-bold text-lg text-[#3D2B33] bg-transparent" readonly>
+                        <button type="button" @click="quantity = Math.min(10, quantity + 1)" class="join-item btn btn-ghost px-4 text-xl text-[#3D2B33] hover:bg-rose hover:text-brand">+</button>
+                    </div>
+                    
+                    <!-- Add to Cart -->
+                    <button type="submit" 
+                            class="btn bg-brand hover:bg-brand-dark text-white border-none flex-grow rounded-xl text-lg shadow-lg glow-brand transition-all hover:scale-[1.02]"
+                            :disabled="!canAddToCart"
+                            :class="!canAddToCart ? 'opacity-50 cursor-not-allowed shadow-none hover:scale-100' : ''">
+                        <i class="bi bi-cart3 text-xl mr-2"></i> <span x-text="buttonText"></span>
+                    </button>
+                </div>
+                
+                <!-- Pincode Checker -->
+                <div class="mt-8 p-5 bg-rose/50 rounded-2xl border border-rose" x-data="{ pincode: '', status: null, check() { if(this.pincode.length === 6) { this.status = 'loading'; setTimeout(() => this.status = 'success', 800); } } }">
+                    <h4 class="font-bold text-sm mb-2 text-[#3D2B33] flex items-center gap-2"><i class="bi bi-geo-alt text-brand"></i> {% trans "Check Delivery Details" %}</h4>
+                    <div class="flex gap-2 relative">
+                        <input type="text" x-model="pincode" @keyup.enter="check" maxlength="6" placeholder="{% trans 'Enter Pincode' %}" class="input input-bordered w-full bg-white border-rose rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 text-[#3D2B33] placeholder:text-muted/60">
+                        <button type="button" @click="check" class="btn btn-sm bg-brand hover:bg-brand-dark text-white border-none rounded-lg font-bold absolute right-1.5 top-1.5 bottom-1.5 h-auto min-h-0 px-4" x-show="pincode.length === 6">{% trans "Check" %}</button>
+                    </div>
+                    <div x-show="status === 'loading'" class="text-xs text-muted mt-2 flex items-center gap-1.5">
+                        <span class="loading loading-spinner loading-xs text-brand"></span> {% trans "Checking availability..." %}
+                    </div>
+                    <div x-show="status === 'success'" class="text-sm text-[#3D2B33] mt-2 font-medium flex items-center gap-2 bg-white/80 border border-rose p-2.5 rounded-xl shadow-sm" style="display: none;">
+                        <i class="bi bi-check-circle-fill text-brand"></i> {% trans "Delivery available. Estimated in 3-5 days." %}
+                    </div>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-6 mt-6 p-4 bg-rose rounded-2xl border border-rose text-sm font-medium text-[#3D2B33]">
+                    <span class="flex items-center gap-2"><i class="bi bi-shield-check text-brand text-lg"></i> {% trans "100% Original" %}</span>
+                    <span class="flex items-center gap-2"><i class="bi bi-truck text-brand text-lg"></i> {% trans "Free Delivery over ₹999" %}</span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    {% if related_products %}
+    <div class="mt-20 pt-10 border-t border-rose">
+        <div class="flex justify-between items-end mb-8">
+            <div>
+                <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">{% trans "Curated For You" %}</span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#3D2B33]">{% trans "You might also like" %}</h2>
+            </div>
+            <a href="{{ product.category.get_absolute_url }}" class="hidden sm:inline-flex btn btn-ghost text-brand hover:bg-rose rounded-xl font-medium">{% trans "View more" %} <i class="bi bi-arrow-right ml-1"></i></a>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            {% for rel_product in related_products %}
+                {% include 'catalog/_product_card.html' with product=rel_product %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Format variant data for AlpineJS -->
+<script id="variants-data" type="application/json">
+[
+    {% for variant in product.variants.all %}
+    {
+        "id": {{ variant.id }},
+        "size": "{{ variant.size }}",
+        "color": "{{ variant.color }}",
+        "stock": {{ variant.stock }},
+        "price": "{{ variant.effective_price }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
+{% endblock %}

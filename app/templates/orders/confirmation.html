@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Order Placed Successfully" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-16 md:py-24 text-center flex justify-center">
+    <div class="w-full max-w-2xl bg-white rounded-3xl border border-rose shadow-xl overflow-hidden">
+        <div class="bg-rose/60 p-8 sm:p-12 border-b border-rose">
+            <div class="w-24 h-24 bg-brand text-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand/30">
+                <i class="bi bi-check-lg text-6xl"></i>
+            </div>
+            
+            <span class="text-brand tracking-[0.2em] uppercase text-xs font-semibold block mb-2">{% trans "Order Confirmed" %}</span>
+            <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33] mb-4">{% trans "Thank you for your order!" %}</h1>
+            <p class="text-muted text-lg max-w-md mx-auto leading-relaxed">
+                {% trans "We have received your order and are currently processing it. An email confirmation has been sent to you." %}
+            </p>
+        </div>
+        
+        <div class="p-8 sm:p-12 bg-white">
+            <div class="bg-rose/40 rounded-2xl p-6 text-left mb-8 border border-rose grid grid-cols-2 gap-6">
+                <div>
+                    <span class="text-muted text-xs font-semibold uppercase tracking-wider block mb-1">{% trans "Order Number" %}</span>
+                    <div class="font-bold text-lg text-[#3D2B33]">#{{ order.order_number }}</div>
+                </div>
+                <div>
+                    <span class="text-muted text-xs font-semibold uppercase tracking-wider block mb-1">{% trans "Date" %}</span>
+                    <div class="font-bold text-lg text-[#3D2B33]">{{ order.created_at|date:"M d, Y" }}</div>
+                </div>
+                <div>
+                    <span class="text-muted text-xs font-semibold uppercase tracking-wider block mb-1">{% trans "Total Amount" %}</span>
+                    <div class="font-bold text-lg text-brand">₹{{ order.final_amount }}</div>
+                </div>
+                <div>
+                    <span class="text-muted text-xs font-semibold uppercase tracking-wider block mb-1">{% trans "Payment Method" %}</span>
+                    <div class="font-bold text-lg text-[#3D2B33]">Razorpay</div>
+                </div>
+            </div>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="{% url 'orders:detail' order.id %}" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl btn-lg w-full sm:w-auto">
+                    <i class="bi bi-file-earmark-text"></i> {% trans "View Order Details" %}
+                </a>
+                <a href="{% url 'catalog:home' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl btn-lg w-full sm:w-auto shadow-lg shadow-brand/20 hover:scale-[1.02] transition-transform">
+                    {% trans "Continue Shopping" %} <i class="bi bi-arrow-right ml-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

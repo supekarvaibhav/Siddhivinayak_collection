@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% if title %}{{ title }}{% elif object or form.instance.pk %}{% trans "Edit Address" %}{% else %}{% trans "Add New Address" %}{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10 md:py-16 flex justify-center">
+    <div class="w-full max-w-xl bg-white rounded-3xl border border-rose shadow-xl overflow-hidden">
+        <div class="p-8 sm:p-10">
+            <div class="flex justify-between items-center mb-8 pb-4 border-b border-rose">
+                <div>
+                    <span class="text-brand tracking-[0.2em] uppercase text-xs font-semibold block mb-1">{% trans "Address Book" %}</span>
+                    <h1 class="text-2xl sm:text-3xl font-bold font-serif text-[#3D2B33]">{% if title %}{{ title }}{% elif object or form.instance.pk %}{% trans "Edit Address" %}{% else %}{% trans "Add Address" %}{% endif %}</h1>
+                </div>
+                <a href="{% url 'accounts:profile' %}" class="w-10 h-10 rounded-full bg-rose text-[#3D2B33] hover:bg-brand hover:text-white flex items-center justify-center transition-colors">
+                    <i class="bi bi-x-lg"></i>
+                </a>
+            </div>
+
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                <div class="alert alert-error text-white text-sm py-2 rounded-xl mb-4">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <span>{{ form.non_field_errors|join:", " }}</span>
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                {% if field.field.widget.input_type == 'checkbox' %}
+                <div class="form-control pt-2">
+                    <label class="label cursor-pointer justify-start gap-3 py-2" for="{{ field.id_for_label }}">
+                        <input type="checkbox" name="{{ field.name }}" id="{{ field.id_for_label }}" class="checkbox border-rose checked:bg-brand checked:border-brand rounded-lg" {% if field.value %}checked{% endif %}>
+                        <span class="label-text font-medium text-[#3D2B33]">{{ field.label }}</span>
+                    </label>
+                    {% if field.help_text %}
+                    <label class="label pt-0 pb-0"><span class="label-text-alt text-muted">{{ field.help_text }}</span></label>
+                    {% endif %}
+                    {% if field.errors %}
+                    <label class="label pt-0 pb-0"><span class="label-text-alt text-error">{{ field.errors|join:", " }}</span></label>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="form-control w-full">
+                    <label class="label pt-0 pb-1" for="{{ field.id_for_label }}">
+                        <span class="label-text font-medium text-muted">{{ field.label }}</span>
+                    </label>
+                    <input type="{{ field.field.widget.input_type|default:'text' }}" name="{{ field.name }}" id="{{ field.id_for_label }}" class="input input-bordered border-rose w-full rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all" {% if field.value %}value="{{ field.value }}"{% endif %} {% if field.field.widget.attrs.placeholder %}placeholder="{{ field.field.widget.attrs.placeholder }}"{% endif %} {% if field.field.required %}required{% endif %}>
+                    {% if field.help_text %}
+                    <label class="label pb-0 pt-1"><span class="label-text-alt text-muted">{{ field.help_text }}</span></label>
+                    {% endif %}
+                    {% if field.errors %}
+                    <label class="label pb-0 pt-1"><span class="label-text-alt text-error">{{ field.errors|join:", " }}</span></label>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+
+                <button type="submit" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl w-full btn-lg mt-6 shadow-md glow-brand hover:scale-[1.02] transition-transform">
+                    {% trans "Save Address" %}
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

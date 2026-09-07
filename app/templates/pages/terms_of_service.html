@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Terms of Service" %} | Siddhivinayak Collection{% endblock %}
+
+{% block content %}
+<!-- ═══════════════════════════════════════════════
+     HERO BANNER
+     ═══════════════════════════════════════════════ -->
+<section class="relative overflow-hidden bg-gradient-to-br from-rose via-blush to-surface py-14 md:py-20 border-b border-rose">
+    <div class="absolute -top-16 -right-16 w-72 h-72 bg-brand/10 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-accent/10 rounded-full blur-3xl animate-float-delayed"></div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
+        <span class="text-brand tracking-[0.2em] uppercase text-xs md:text-sm font-semibold block mb-2">
+            {% trans "Terms & Conditions" %}
+        </span>
+        <h1 class="text-4xl md:text-5xl font-serif font-bold text-[#3D2B33] leading-tight mb-3">
+            {% trans "Terms of" %} <span class="text-gradient">{% trans "Service" %}</span>
+        </h1>
+        <div class="inline-flex items-center gap-2 bg-white/80 border border-rose px-4 py-1.5 rounded-full text-xs text-muted shadow-sm">
+            <i class="bi bi-clock-history text-brand"></i>
+            <span>{% trans "Effective Date: August 2026" %}</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     POLICY CONTENT
+     ═══════════════════════════════════════════════ -->
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+    <div class="bg-white rounded-2xl border border-rose shadow-sm p-6 sm:p-10 md:p-14 space-y-10 text-[#3D2B33]">
+
+        <!-- Introduction -->
+        <div>
+            <p class="text-muted leading-relaxed text-base md:text-lg">
+                {% blocktrans %}
+                Welcome to Siddhivinayak Collection. These Terms of Service ("Terms") govern your access to and use of our website, mobile interface, customer support services, and online purchases. By accessing or using our platform, you agree to be bound by these Terms and our associated policies.
+                {% endblocktrans %}
+            </p>
+        </div>
+
+        <hr class="border-rose">
+
+        <!-- 1. Agreement to Terms -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    01
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Agreement to Terms" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "By browsing our catalog or creating an account, you represent that you are at least 18 years of age or accessing the site under the supervision of a parent or legal guardian who agrees to be bound by these Terms." %}
+            </p>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 2. User Account & Responsibilities -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    02
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "User Account & Security" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "You are responsible for maintaining the confidentiality of your account credentials, password, and login sessions. You agree to notify us immediately of any unauthorized access or breach of security." %}
+            </p>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 3. Product Representation & Pricing -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    03
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Product Descriptions & Fabric Variations" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "We make every effort to display the colors, weaves, and details of our apparel accurately. However:" %}
+            </p>
+            <ul class="space-y-2 text-sm md:text-base text-muted pl-2">
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-xl -mt-1 flex-shrink-0"></i>
+                    <span>{% trans "Actual garment colors may vary slightly due to digital screen settings, photography studio lighting, and manual dyeing processes." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-xl -mt-1 flex-shrink-0"></i>
+                    <span>{% trans "Handloom and artisanal products may possess minor irregularities in weave or print, which are hall-marks of handcraft and not defects." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-xl -mt-1 flex-shrink-0"></i>
+                    <span>{% trans "Prices are listed in Indian National Rupees (INR) and are subject to change without prior notice." %}</span>
+                </li>
+            </ul>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 4. Orders, Payments & Cancellations -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    04
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Orders & Payment Processing" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "We accept major payment instruments through our secure gateway (Razorpay), including UPI (Google Pay, PhonePe, Paytm), credit/debit cards, and Netbanking. Orders are confirmed only after successful payment clearance. You may request an order cancellation before the parcel is dispatched by contacting customer support." %}
+            </p>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 5. Intellectual Property -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    05
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Intellectual Property Rights" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "All content featured on Siddhivinayak Collection — including brand names, logos, product photography, text copy, graphic banners, and software code — is the exclusive intellectual property of Siddhivinayak Collection and protected under Indian copyright and trademark statutes." %}
+            </p>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 6. Prohibited Activities -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    06
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Prohibited Activities" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "Users agree not to exploit our platform for fraudulent transactions, automated data scraping, injecting malicious code, or engaging in abusive conduct against our personnel or brand." %}
+            </p>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 7. Governing Law & Jurisdiction -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    07
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Governing Law & Legal Jurisdiction" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "These Terms shall be interpreted in accordance with the laws of India. Any disputes arising in connection with these Terms or transactions on this website shall be subject to the exclusive jurisdiction of the competent courts in Pune, Maharashtra." %}
+            </p>
+        </section>
+
+        <!-- Help Box -->
+        <div class="bg-rose/50 rounded-2xl border border-rose p-6 flex flex-col sm:flex-row items-center justify-between gap-4 mt-8">
+            <div>
+                <h3 class="font-heading font-bold text-sm text-[#3D2B33]">{% trans "Questions about these Terms?" %}</h3>
+                <p class="text-xs text-muted">{% trans "Feel free to reach out to our legal and customer support team." %}</p>
+            </div>
+            <a href="{% url 'pages:contact' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-full btn-sm px-6 glow-brand font-semibold flex-shrink-0">
+                {% trans "Contact Support" %}
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Return & Refund Policy" %} | Siddhivinayak Collection{% endblock %}
+
+{% block content %}
+<!-- ═══════════════════════════════════════════════
+     HERO BANNER
+     ═══════════════════════════════════════════════ -->
+<section class="relative overflow-hidden bg-gradient-to-br from-rose via-blush to-surface py-14 md:py-20 border-b border-rose">
+    <div class="absolute -top-16 -right-16 w-72 h-72 bg-brand/10 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-accent/10 rounded-full blur-3xl animate-float-delayed"></div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
+        <span class="text-brand tracking-[0.2em] uppercase text-xs md:text-sm font-semibold block mb-2">
+            {% trans "Customer Satisfaction First" %}
+        </span>
+        <h1 class="text-4xl md:text-5xl font-serif font-bold text-[#3D2B33] leading-tight mb-3">
+            {% trans "Return &" %} <span class="text-gradient">{% trans "Refund Policy" %}</span>
+        </h1>
+        <p class="text-muted text-sm md:text-base max-w-xl mx-auto leading-relaxed">
+            {% trans "We want you to adore your purchase. If a garment doesn't fit or meet your expectations, we offer a transparent, hassle-free return and exchange process." %}
+        </p>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     POLICY CONTENT
+     ═══════════════════════════════════════════════ -->
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+
+    <!-- Quick Highlights Bar -->
+    <div class="grid sm:grid-cols-3 gap-5 mb-10">
+        <div class="bg-white rounded-2xl border border-rose p-6 shadow-sm text-center">
+            <div class="w-12 h-12 rounded-full bg-rose text-brand flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="bi bi-calendar-check-fill"></i>
+            </div>
+            <h3 class="font-heading font-bold text-base text-[#3D2B33] mb-1">{% trans "7-Day Return Window" %}</h3>
+            <p class="text-xs text-muted">{% trans "Request a return or exchange within 7 days of package delivery." %}</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-rose p-6 shadow-sm text-center">
+            <div class="w-12 h-12 rounded-full bg-rose text-brand flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="bi bi-box-seam-fill"></i>
+            </div>
+            <h3 class="font-heading font-bold text-base text-[#3D2B33] mb-1">{% trans "Doorstep Reverse Pickup" %}</h3>
+            <p class="text-xs text-muted">{% trans "Our courier partner picks up the item right from your address." %}</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-rose p-6 shadow-sm text-center">
+            <div class="w-12 h-12 rounded-full bg-rose text-brand flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+            <h3 class="font-heading font-bold text-base text-[#3D2B33] mb-1">{% trans "Prompt 5-7 Day Refund" %}</h3>
+            <p class="text-xs text-muted">{% trans "Refunds credited directly to original payment source upon verification." %}</p>
+        </div>
+    </div>
+
+    <!-- Main Policy Card -->
+    <div class="bg-white rounded-2xl border border-rose shadow-sm p-6 sm:p-10 md:p-14 space-y-10 text-[#3D2B33]">
+
+        <!-- 1. Eligibility -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    01
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Eligibility for Returns & Exchanges" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "To qualify for a return or replacement, the item must meet the following conditions:" %}
+            </p>
+            <ul class="space-y-2 text-sm md:text-base text-muted pl-2">
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-check2-circle text-brand text-base mt-0.5 flex-shrink-0"></i>
+                    <span>{% trans "The product must be completely unused, unwashed, and in original condition." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-check2-circle text-brand text-base mt-0.5 flex-shrink-0"></i>
+                    <span>{% trans "All original brand tags, barcodes, garment bags, and accessories must remain intact." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-check2-circle text-brand text-base mt-0.5 flex-shrink-0"></i>
+                    <span>{% trans "Return request must be logged within 7 calendar days from the date of confirmed delivery." %}</span>
+                </li>
+            </ul>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 2. Non-Returnable Items -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    02
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Non-Returnable Items" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "For hygiene, legal, and operational reasons, the following items are strictly non-returnable and non-refundable:" %}
+            </p>
+            <div class="bg-surface rounded-xl border border-rose p-4 space-y-2 text-sm text-muted">
+                <p>• {% trans "Custom-stitched garments, fall/pico saree finishes, or personalized alterations." %}</p>
+                <p>• {% trans "Clearance sale or promotional final-sale items clearly tagged as non-returnable." %}</p>
+                <p>• {% trans "Items with visible stains, body fragrance, or signs of wear." %}</p>
+            </div>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 3. Return Steps -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    03
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "How to Initiate a Return" %}</h2>
+            </div>
+            <div class="space-y-4 pt-2">
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">
+                        A
+                    </div>
+                    <div>
+                        <h4 class="font-heading font-bold text-sm text-[#3D2B33]">{% trans "Step 1: Submit Request" %}</h4>
+                        <p class="text-xs md:text-sm text-muted leading-relaxed">
+                            {% trans "Visit your My Orders section and select the order, or email us at support@siddhivinayakcollection.com with your Order Number and photos of the item." %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">
+                        B
+                    </div>
+                    <div>
+                        <h4 class="font-heading font-bold text-sm text-[#3D2B33]">{% trans "Step 2: Reverse Courier Pickup" %}</h4>
+                        <p class="text-xs md:text-sm text-muted leading-relaxed">
+                            {% trans "Once authorized, our courier partner will schedule a doorstep pickup within 2 to 3 business days. Please pack the item securely in its original packaging." %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-4">
+                    <div class="w-8 h-8 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-xs flex-shrink-0 mt-0.5">
+                        C
+                    </div>
+                    <div>
+                        <h4 class="font-heading font-bold text-sm text-[#3D2B33]">{% trans "Step 3: Quality Check & Refund" %}</h4>
+                        <p class="text-xs md:text-sm text-muted leading-relaxed">
+                            {% trans "Upon arrival at our warehouse, our quality team inspects the article within 24 hours and initiates your refund or exchange dispatch." %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 4. Refund Methods & Timelines -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    04
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Refund Timelines & Method" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "Refunds are processed promptly back to the original method used during payment:" %}
+            </p>
+            <ul class="space-y-2 text-sm md:text-base text-muted pl-2">
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-arrow-right text-brand text-sm mt-1 flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Online Prepaid (Cards, UPI, Netbanking):" %}</strong> {% trans "Reflected in your bank or card statement within 5 to 7 business days via Razorpay." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-arrow-right text-brand text-sm mt-1 flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Discounts & Coupons:" %}</strong> {% trans "The monetary refund is issued for the actual amount paid after applying any promo coupons or vouchers." %}</span>
+                </li>
+            </ul>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 5. Damaged or Defective Items -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    05
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Damaged or Wrong Products Received" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "In the rare event that your shipment arrives damaged, defective, or with the wrong item, please notify us within 48 hours of delivery. We will arrange an immediate priority replacement at zero additional shipping cost." %}
+            </p>
+        </section>
+
+        <!-- Help Box -->
+        <div class="bg-rose/50 rounded-2xl border border-rose p-6 flex flex-col sm:flex-row items-center justify-between gap-4 mt-8">
+            <div>
+                <h3 class="font-heading font-bold text-sm text-[#3D2B33]">{% trans "Need assistance with a return?" %}</h3>
+                <p class="text-xs text-muted">{% trans "Our support team is available Mon–Sat to help facilitate your exchange." %}</p>
+            </div>
+            <div class="flex gap-3 flex-shrink-0">
+                <a href="{% url 'orders:history' %}" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-full btn-sm px-5 font-semibold transition-all">
+                    {% trans "View Orders" %}
+                </a>
+                <a href="{% url 'pages:contact' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-full btn-sm px-5 glow-brand font-semibold transition-all">
+                    {% trans "Contact Us" %}
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

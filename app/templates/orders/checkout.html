@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Checkout" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 md:py-12">
+    <div class="mb-8">
+        <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">{% trans "Complete Your Order" %}</span>
+        <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33]">{% trans "Checkout" %}</h1>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-8 lg:gap-12">
+        <div class="w-full lg:w-7/12 xl:w-2/3 flex flex-col gap-6">
+            
+            <!-- Address Selection -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-rose shadow-sm" x-data="{ selectedAddress: '{% if addresses %}{{ addresses.0.id }}{% endif %}' }">
+                <h2 class="text-xl font-bold font-serif text-[#3D2B33] mb-6 flex items-center gap-2.5">
+                    <i class="bi bi-geo-alt text-brand"></i> {% trans "Shipping Address" %}
+                </h2>
+                
+                {% if addresses %}
+                <form method="POST" action="{% url 'orders:checkout' %}" id="checkout-form">
+                    {% csrf_token %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {% for address in addresses %}
+                        <label class="cursor-pointer">
+                            <input type="radio" name="address_id" value="{{ address.id }}" class="peer sr-only" x-model="selectedAddress" {% if address.is_default %}checked{% endif %} required>
+                            <div class="h-full p-4 rounded-xl border-2 transition-all"
+                                 :class="selectedAddress == '{{ address.id }}' ? 'border-brand bg-rose/30 shadow-sm' : 'border-rose hover:border-brand/40 bg-white'">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="selectedAddress == '{{ address.id }}' ? 'border-brand' : 'border-rose'">
+                                        <div class="w-2 h-2 rounded-full bg-brand" x-show="selectedAddress == '{{ address.id }}'"></div>
+                                    </div>
+                                    <span class="font-bold text-[#3D2B33]">{{ address.full_name }}</span>
+                                </div>
+                                <div class="pl-6 text-sm text-muted space-y-1">
+                                    <p>{{ address.phone }}</p>
+                                    <p>{{ address.address_line_1 }}</p>
+                                    {% if address.address_line_2 %}<p>{{ address.address_line_2 }}</p>{% endif %}
+                                    <p>{{ address.city }}, {{ address.state }} - {{ address.pincode }}</p>
+                                </div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </form>
+                
+                <button type="button" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl btn-sm mt-6" onclick="document.getElementById('newAddressModal').showModal()">
+                    <i class="bi bi-plus text-lg"></i> {% trans "Add New Address" %}
+                </button>
+                {% else %}
+                <div class="alert bg-rose/60 text-[#3D2B33] border border-rose mb-4 rounded-xl">
+                    <i class="bi bi-info-circle text-brand text-xl"></i>
+                    <span>{% trans "You don't have any saved addresses." %}</span>
+                </div>
+                <button type="button" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl" onclick="document.getElementById('newAddressModal').showModal()">
+                    <i class="bi bi-plus text-lg"></i> {% trans "Add New Address" %}
+                </button>
+                {% endif %}
+            </div>
+            
+            <!-- Payment Info -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-rose shadow-sm">
+                <h2 class="text-xl font-bold font-serif text-[#3D2B33] mb-4 flex items-center gap-2.5">
+                    <i class="bi bi-credit-card text-brand"></i> {% trans "Payment Method" %}
+                </h2>
+                <div class="p-4 rounded-xl bg-rose/50 border border-rose flex gap-4 items-start">
+                    <i class="bi bi-shield-check text-brand text-2xl flex-shrink-0"></i>
+                    <p class="text-sm text-muted leading-relaxed">
+                        {% trans "You will be redirected to Razorpay secure checkout after placing your order. All major credit cards, UPI, and net banking are supported." %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <div class="w-full lg:w-5/12 xl:w-1/3">
+            <div class="bg-rose/50 p-6 sm:p-8 rounded-2xl border border-rose sticky top-24 shadow-sm">
+                <h2 class="text-2xl font-bold font-serif text-[#3D2B33] mb-6 pb-4 border-b border-rose">{% trans "Order Summary" %}</h2>
+                
+                <div class="flex flex-col gap-4 mb-6 max-h-[300px] overflow-y-auto pr-2 no-scrollbar">
+                    {% for item in cart %}
+                    <div class="flex gap-4 items-center">
+                        <div class="relative flex-shrink-0">
+                            {% if item.product.primary_image %}
+                            <img src="{{ item.product.primary_image.image.url }}" class="w-16 h-16 object-cover rounded-xl bg-white border border-rose">
+                            {% else %}
+                            <div class="w-16 h-16 bg-white rounded-xl flex items-center justify-center border border-rose text-muted/40">
+                                <i class="bi bi-image text-xl"></i>
+                            </div>
+                            {% endif %}
+                            <span class="absolute -top-2 -right-2 w-5 h-5 bg-brand text-white text-xs font-bold flex items-center justify-center rounded-full shadow-sm">
+                                {{ item.quantity }}
+                            </span>
+                        </div>
+                        <div class="flex-grow min-w-0">
+                            <h4 class="text-sm font-bold text-[#3D2B33] truncate">{{ item.product.name }}</h4>
+                            <div class="text-xs text-muted mt-0.5">{{ item.variant.size }} / {{ item.variant.color }}</div>
+                        </div>
+                        <div class="font-bold text-sm text-[#3D2B33]">₹{{ item.total_price }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="divider my-2 border-rose"></div>
+                
+                <!-- Coupon Form -->
+                <div class="mb-6">
+                    {% if coupon_code %}
+                    <div class="alert bg-rose border border-brand/20 text-[#3D2B33] p-3 rounded-xl flex justify-between">
+                        <div class="flex items-center gap-2 text-sm font-medium">
+                            <i class="bi bi-tag-fill text-brand"></i> {{ coupon_code }} applied
+                        </div>
+                        <form action="{% url 'orders:remove_coupon' %}" method="POST" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-xs btn-ghost text-error hover:bg-error/10">{% trans "Remove" %}</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <form action="{% url 'orders:apply_coupon' %}" method="POST" class="flex gap-2">
+                        {% csrf_token %}
+                        <input type="text" name="coupon_code" class="input input-sm border border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 bg-white rounded-xl flex-grow text-[#3D2B33]" placeholder="{% trans 'Discount code' %}">
+                        <button type="submit" class="btn btn-sm btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl">{% trans "Apply" %}</button>
+                    </form>
+                    {% endif %}
+                </div>
+                
+                <div class="space-y-3 text-sm text-muted mb-6">
+                    <div class="flex justify-between items-center">
+                        <span>{% trans "Subtotal" %}</span>
+                        <span class="font-medium text-[#3D2B33]">₹{{ cart.total_price }}</span>
+                    </div>
+                    {% if coupon_discount > 0 %}
+                    <div class="flex justify-between items-center text-emerald-700">
+                        <span>{% trans "Discount" %}</span>
+                        <span class="font-medium">- ₹{{ coupon_discount }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="flex justify-between items-center">
+                        <span>{% trans "Shipping" %}</span>
+                        <span class="font-medium text-[#3D2B33]">{% if shipping == 0 %}{% trans "Free" %}{% else %}₹{{ shipping }}{% endif %}</span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center mb-8 border-t border-rose pt-4">
+                    <span class="text-xl font-bold text-[#3D2B33]">{% trans "Total" %}</span>
+                    <span class="text-2xl font-bold text-brand">₹{{ final_total }}</span>
+                </div>
+                
+                <button type="submit" form="checkout-form" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl w-full btn-lg shadow-lg shadow-brand/20 hover:scale-[1.02] transition-transform disabled:opacity-50 disabled:pointer-events-none" {% if not addresses %}disabled{% endif %}>
+                    {% trans "Place Order & Pay" %} <i class="bi bi-lock-fill ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New Address Modal -->
+<dialog id="newAddressModal" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box p-0 overflow-hidden bg-white rounded-2xl sm:rounded-3xl border border-rose shadow-xl">
+        <form method="dialog">
+            <button class="btn btn-sm btn-circle btn-ghost text-muted hover:text-[#3D2B33] absolute right-3 top-3 z-10"><i class="bi bi-x-lg"></i></button>
+        </form>
+        <div class="p-6 sm:p-8 bg-white">
+            <span class="text-brand tracking-[0.2em] uppercase text-xs font-semibold block mb-1">{% trans "New Location" %}</span>
+            <h3 class="font-bold text-2xl font-serif text-[#3D2B33] mb-6">{% trans "Add New Address" %}</h3>
+            <form action="{% url 'accounts:address_add' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'orders:checkout' %}">
+                <div class="space-y-4">
+                    {% for field in address_form %}
+                    <div class="form-control">
+                        <label class="label pt-0 pb-1"><span class="label-text font-medium text-[#3D2B33]">{{ field.label }}</span></label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <label class="label pb-0 pt-1"><span class="label-text-alt text-error">{{ field.errors|join:", " }}</span></label>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl w-full mt-8 shadow-md shadow-brand/20">{% trans "Save Address" %}</button>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>close</button>
+    </form>
+</dialog>
+
+<!-- Auto-add tailwind classes to django forms in modal -->
+<script>
+    document.querySelectorAll('#newAddressModal input, #newAddressModal select, #newAddressModal textarea').forEach(el => {
+        el.classList.add('input', 'input-bordered', 'border-rose', 'focus:border-brand', 'focus:ring-2', 'focus:ring-brand/20', 'rounded-xl', 'w-full');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "My Orders" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10 md:py-16">
+    <div class="flex flex-col lg:flex-row gap-8">
+        <!-- Account Sidebar -->
+        <div class="w-full lg:w-1/4">
+            {% include 'accounts/_sidebar.html' %}
+        </div>
+
+        <!-- Main Content -->
+        <div class="w-full lg:w-3/4">
+            <div class="mb-8">
+                <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">{% trans "Purchase History" %}</span>
+                <h1 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33]">{% trans "My Orders" %}</h1>
+            </div>
+
+            {% if orders %}
+            <div class="flex flex-col gap-6">
+                {% for order in orders %}
+                <div class="bg-white rounded-2xl border border-rose shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                    
+                    <!-- Header -->
+                    <div class="bg-rose/50 p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-rose">
+                        <div class="flex gap-6 sm:gap-10">
+                            <div>
+                                <div class="text-xs uppercase font-semibold text-muted mb-1">{% trans "Order Placed" %}</div>
+                                <div class="font-medium text-[#3D2B33]">{{ order.created_at|date:"M d, Y" }}</div>
+                            </div>
+                            <div>
+                                <div class="text-xs uppercase font-semibold text-muted mb-1">{% trans "Total" %}</div>
+                                <div class="font-bold text-brand">₹{{ order.final_amount }}</div>
+                            </div>
+                        </div>
+                        <div class="text-left sm:text-right w-full sm:w-auto">
+                            <div class="text-xs uppercase font-semibold text-muted mb-1">{% trans "Order" %} #{{ order.order_number }}</div>
+                            <a href="{% url 'orders:detail' order.id %}" class="text-brand text-sm font-semibold hover:text-brand-dark hover:underline">{% trans "View Details" %}</a>
+                        </div>
+                    </div>
+                    
+                    <!-- Body -->
+                    <div class="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white">
+                        <div class="flex items-center gap-4">
+                            <!-- Status Icon -->
+                            <div class="w-12 h-12 rounded-full flex items-center justify-center shrink-0
+                                {% if order.status == 'delivered' %}bg-emerald-50 text-emerald-700
+                                {% elif order.status == 'cancelled' %}bg-rose-50 text-rose-700
+                                {% elif order.status == 'shipped' %}bg-sky-50 text-sky-700
+                                {% else %}bg-amber-50 text-amber-700{% endif %}">
+                                {% if order.status == 'delivered' %}<i class="bi bi-check-circle-fill text-xl"></i>
+                                {% elif order.status == 'cancelled' %}<i class="bi bi-x-circle-fill text-xl"></i>
+                                {% elif order.status == 'shipped' %}<i class="bi bi-truck text-xl"></i>
+                                {% else %}<i class="bi bi-clock-history text-xl"></i>{% endif %}
+                            </div>
+                            
+                            <div>
+                                <h3 class="font-serif font-bold text-lg mb-1 capitalize text-[#3D2B33]">{{ order.get_status_display }}</h3>
+                                <p class="text-sm text-muted">{{ order.items.count }} {% trans "item(s) in this order" %}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full sm:w-auto">
+                            {% if order.status in 'shipped,delivered' and order.shiprocket_shipment_id %}
+                            <a href="{% url 'delivery:track' order.id %}" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl btn-sm w-full sm:w-auto">{% trans "Track Package" %}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-white rounded-3xl border border-rose shadow-sm p-12 text-center">
+                <div class="w-24 h-24 bg-rose rounded-full flex items-center justify-center mx-auto mb-6 text-brand">
+                    <i class="bi bi-box-seam text-5xl"></i>
+                </div>
+                <span class="text-brand tracking-[0.2em] uppercase text-xs font-semibold block mb-2">{% trans "Empty History" %}</span>
+                <h2 class="text-2xl font-serif font-bold text-[#3D2B33] mb-2">{% trans "No orders yet" %}</h2>
+                <p class="text-muted mb-6 max-w-md mx-auto">{% trans "Looks like you haven't placed any orders yet. Discover our latest collections!" %}</p>
+                <a href="{% url 'catalog:home' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl px-8 shadow-lg shadow-brand/20 hover:scale-[1.02] transition-transform">{% trans "Start Shopping" %}</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

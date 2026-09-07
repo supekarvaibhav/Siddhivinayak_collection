@@ -1,0 +1,128 @@
+from django.shortcuts import render, get_object_or_404
+from django.db.models import Q, Min, Max
+from django.core.paginator import Paginator
+from django.utils.translation import gettext_lazy as _
+from .models import Category, Product
+from offers.models import Banner
+
+
+def home(request):
+    """Homepage: banners, featured products, new arrivals, category highlights."""
+    banners = Banner.objects.active()
+    featured = Product.objects.filter(
+        is_active=True, is_featured=True
+    ).select_related('category').prefetch_related('images', 'variants')[:8]
+    new_arrivals = Product.objects.filter(
+        is_active=True, is_new_arrival=True
+    ).select_related('category').prefetch_related('images', 'variants')[:8]
+    root_categories = Category.objects.filter(
+        parent=None, is_active=True
+    ).prefetch_related('children')
+
+    return render(request, 'home.html', {
+        'banners': banners,
+        'featured_products': featured,
+        'new_arrivals': new_arrivals,
+        'root_categories': root_categories,
+    })
+
+
+def category_view(request, slug):
+    """Category listing page with filters and pagination."""
+    category = get_object_or_404(Category, slug=slug, is_active=True)
+    products = category.get_all_products().select_related(
+        'category'
+    ).prefetch_related('images', 'variants')
+
+    # Sub-categories for sidebar navigation
+    subcategories = category.children.filter(is_active=True)
+
+    # ── Filters ──
+    # Size filter
+    size = request.GET.get('size')
+    if size:
+        products = products.filter(variants__size=size, variants__stock__gt=0).distinct()
+
+    # Color filter
+    color = request.GET.get('color')
+    if color:
+        products = products.filter(variants__color__iexact=color, variants__stock__gt=0).distinct()
+
+    # Price range filter
+    min_price = request.GET.get('min_price')
+    max_price = request.GET.get('max_price')
+    if min_price:
+        products = products.filter(base_price__gte=min_price)
+    if max_price:
+        products = products.filter(base_price__lte=max_price)
+
+    # Sort
+    sort = request.GET.get('sort', 'newest')
+    if sort == 'price_low':
+        products = products.order_by('base_price')
+    elif sort == 'price_high':
+        products = products.order_by('-base_price')
+    elif sort == 'name':
+        products = products.order_by('name')
+    else:  # newest
+        products = products.order_by('-created_at')
+
+    # Pagination
+    paginator = Paginator(products, 12)
+    page = request.GET.get('page')
+    products_page = paginator.get_page(page)
+
+    return render(request, 'catalog/category.html', {
+        'category': category,
+        'subcategories': subcategories,
+        'products': products_page,
+        'current_sort': sort,
+        'ancestors': category.ancestors,
+    })
+
+
+def product_detail(request, slug):
+    """Full product detail page."""
+    product = get_object_or_404(
+        Product.objects.select_related('category').prefetch_related(
+            'images', 'videos', 'variants'
+        ),
+        slug=slug, is_active=True
+    )
+    related = Product.objects.filter(
+        category=product.category, is_active=True
+    ).exclude(pk=product.pk).prefetch_related('images', 'variants')[:4]
+
+    # Check if user has wishlisted this product
+    is_wishlisted = False
+    if request.user.is_authenticated:
+        is_wishlisted = request.user.wishlist.filter(product=product).exists()
+
+    return render(request, 'catalog/product_detail.html', {
+        'product': product,
+        'related_products': related,
+        'is_wishlisted': is_wishlisted,
+    })
+
+
+def search_view(request):
+    """Search products by name, description, or SKU."""
+    query = request.GET.get('q', '').strip()
+    products = Product.objects.none()
+
+    if query:
+        products = Product.objects.filter(
+            Q(name__icontains=query) |
+            Q(description__icontains=query) |
+            Q(variants__sku__icontains=query),
+            is_active=True
+        ).distinct().select_related('category').prefetch_related('images', 'variants')
+
+    paginator = Paginator(products, 12)
+    page = request.GET.get('page')
+    products_page = paginator.get_page(page)
+
+    return render(request, 'catalog/search.html', {
+        'query': query,
+        'products': products_page,
+    })

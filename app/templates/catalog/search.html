@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Search Results for" %} "{{ query }}"{% endblock %}
+
+{% block content %}
+<div class="bg-rose py-10 sm:py-14 border-b border-rose text-center">
+    <div class="max-w-4xl mx-auto px-4">
+        <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">{% trans "Search Collection" %}</span>
+        <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33] mb-3">{% trans "Search Results" %}</h1>
+        <p class="text-muted text-base sm:text-lg">
+            {% trans "Showing results for" %} <span class="font-bold text-brand">"{{ query }}"</span> 
+            ({{ products.paginator.count }} {% trans "items found" %})
+        </p>
+    </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 py-12" id="search-grid-container">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 relative">
+        {% for product in products %}
+            {% include 'catalog/_product_card.html' with product=product %}
+        {% empty %}
+            <div class="col-span-full py-16 px-6 text-center bg-white rounded-3xl border border-rose shadow-sm max-w-xl mx-auto">
+                <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-rose flex items-center justify-center text-brand">
+                    <i class="bi bi-search text-3xl"></i>
+                </div>
+                <h3 class="text-2xl font-serif font-bold text-[#3D2B33] mb-2">{% trans "No products found" %}</h3>
+                <p class="text-muted mb-6">{% trans "Try checking your spelling or using more general terms." %}</p>
+                <a href="{% url 'catalog:home' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl px-8 shadow-md glow-brand font-medium">{% trans "Continue Shopping" %}</a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if products.has_other_pages %}
+    <div class="flex justify-center mt-12">
+        <div class="join rounded-xl overflow-hidden border border-rose shadow-sm">
+            {% if products.has_previous %}
+            <a href="?q={{ query }}&page={{ products.previous_page_number }}" class="join-item btn btn-outline border-rose hover:border-brand hover:bg-brand hover:text-white text-[#3D2B33] bg-white">«</a>
+            {% endif %}
+
+            {% for i in products.paginator.page_range %}
+                {% if products.number == i %}
+                <button class="join-item btn bg-brand hover:bg-brand-dark text-white border-none font-medium">{{ i }}</button>
+                {% else %}
+                <a href="?q={{ query }}&page={{ i }}" class="join-item btn btn-outline border-rose hover:border-brand hover:bg-brand hover:text-white text-[#3D2B33] bg-white">{{ i }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if products.has_next %}
+            <a href="?q={{ query }}&page={{ products.next_page_number }}" class="join-item btn btn-outline border-rose hover:border-brand hover:bg-brand hover:text-white text-[#3D2B33] bg-white">»</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

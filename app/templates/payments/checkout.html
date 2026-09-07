@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Secure Payment" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-16 flex justify-center">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-rose shadow-xl overflow-hidden">
+        
+        <div class="bg-rose/60 p-8 text-center border-b border-rose">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-rose text-brand">
+                <i class="bi bi-shield-lock-fill text-4xl"></i>
+            </div>
+            <span class="text-brand tracking-[0.2em] uppercase text-xs font-semibold block mb-1">{% trans "Payment Gateway" %}</span>
+            <h1 class="text-2xl font-serif font-bold text-[#3D2B33] mb-1">{% trans "Secure Payment" %}</h1>
+            <p class="text-muted text-sm">{% trans "Order" %} #{{ order.order_number }}</p>
+        </div>
+        
+        <div class="p-8 text-center bg-white">
+            <p class="text-muted mb-2">{% trans "Amount to pay" %}</p>
+            <div class="text-5xl font-serif font-bold text-[#3D2B33] mb-8">₹{{ order.final_amount }}</div>
+            
+            <button id="rzp-button1" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl w-full btn-lg shadow-lg shadow-brand/30 hover:scale-[1.02] transition-all text-lg group">
+                <span class="inline-flex items-center gap-2">
+                    {% trans "Pay Securely" %} <i class="bi bi-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                </span>
+            </button>
+            
+            <div class="mt-8">
+                <p class="text-xs text-muted uppercase tracking-wider font-semibold mb-3">{% trans "Supported Methods" %}</p>
+                <div class="flex justify-center gap-4 text-3xl text-muted/40">
+                    <i class="bi bi-credit-card-2-front"></i>
+                    <i class="bi bi-bank"></i>
+                    <i class="bi bi-wallet2"></i>
+                </div>
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-rose flex items-center justify-center gap-2 text-xs text-muted font-medium">
+                <i class="bi bi-lock-fill text-brand"></i> {% trans "100% encrypted & secured by Razorpay" %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Razorpay form -->
+<form name="razorpay-form" id="razorpay-form" action="{% url 'payments:callback' %}" method="POST" style="display: none;">
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+    <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    var options = {
+        "key": "{{ razorpay_key_id }}",
+        "amount": "{{ amount_paisa }}",
+        "currency": "{{ currency }}",
+        "name": "{{ store_name }}",
+        "description": "Order #{{ order.order_number }}",
+        "image": "/static/images/main_logo.jpg",
+        "order_id": "{{ razorpay_order_id }}",
+        "handler": function (response){
+            // Copy response data to form and submit to Django
+            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+            document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+            document.getElementById('razorpay_signature').value = response.razorpay_signature;
+            
+            // Show loading state
+            var btn = document.getElementById('rzp-button1');
+            btn.innerHTML = '<span class="loading loading-spinner"></span> {% trans "Processing..." %}';
+            btn.disabled = true;
+            
+            document.getElementById('razorpay-form').submit();
+        },
+        "prefill": {
+            "name": "{{ order.full_name }}",
+            "contact": "{{ order.phone }}"
+        },
+        "theme": {
+            "color": "#D4638F"
+        },
+        "modal": {
+            "ondismiss": function(){
+                console.log('Checkout modal closed');
+            }
+        }
+    };
+    var rzp1 = new Razorpay(options);
+    
+    // Auto-open logic (optional, keeping manual click for UX safety)
+    document.getElementById('rzp-button1').onclick = function(e){
+        rzp1.open();
+        e.preventDefault();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+{% load static i18n %}
+
+{% block title %}{% trans "About Us" %} | Siddhivinayak Collection{% endblock %}
+
+{% block content %}
+<!-- ═══════════════════════════════════════════════
+     HERO BANNER
+     ═══════════════════════════════════════════════ -->
+<section class="relative overflow-hidden bg-gradient-to-br from-rose via-blush to-surface py-16 md:py-24 border-b border-rose">
+    <!-- Ambient Floating Orbs -->
+    <div class="absolute -top-20 -right-20 w-80 h-80 bg-brand/10 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-accent/10 rounded-full blur-3xl animate-float-delayed"></div>
+    <div class="absolute top-1/3 left-10 w-2.5 h-2.5 bg-brand/40 rounded-full animate-ping"></div>
+    <div class="absolute bottom-1/4 right-12 w-2 h-2 bg-accent/50 rounded-full animate-pulse"></div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
+        <span class="inline-flex items-center gap-2 bg-white/80 border border-rose/80 backdrop-blur px-4 py-1.5 rounded-full text-xs md:text-sm font-semibold text-brand mb-4 shadow-sm">
+            <span class="w-2 h-2 bg-brand rounded-full animate-pulse"></span>
+            {% trans "Our Heritage & Passion" %}
+        </span>
+        <h1 class="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-[#3D2B33] leading-tight mb-6">
+            {% trans "Crafting Elegance for" %} <br class="hidden sm:inline">
+            <span class="text-gradient">{% trans "Every Generation" %}</span>
+        </h1>
+        <p class="text-muted text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
+            {% trans "At Siddhivinayak Collection, we blend timeless Indian handloom traditions with modern sensibilities. From celebratory sarees to everyday comfort wear, we bring graceful fashion to your doorstep." %}
+        </p>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN CONTENT
+     ═══════════════════════════════════════════════ -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
+
+    <!-- Section 1: Our Story -->
+    <section class="grid lg:grid-cols-2 gap-12 items-center">
+        <div>
+            <span class="text-brand tracking-[0.2em] uppercase text-xs md:text-sm font-semibold block mb-2">
+                {% trans "Our Journey" %}
+            </span>
+            <h2 class="font-serif text-3xl md:text-4xl font-bold text-[#3D2B33] leading-snug mb-6">
+                {% trans "From Local Craftsmanship to" %} <span class="text-gradient">{% trans "India's Wardrobes" %}</span>
+            </h2>
+            <div class="space-y-4 text-muted leading-relaxed">
+                <p>
+                    {% trans "Founded with a passion for authentic Indian textiles, Siddhivinayak Collection began as a humble boutique dedicated to celebrating the rich tapestry of Indian attire. We observed that families often had to choose between exorbitant designer prices and compromised fabric quality." %}
+                </p>
+                <p>
+                    {% trans "We set out to bridge this gap. By collaborating directly with master weavers, artisans, and ethical garment producers across India, we deliver handcrafted quality, vibrant palettes, and lasting comfort straight to you without excessive markups." %}
+                </p>
+                <p>
+                    {% trans "Today, we take pride in dressing thousands of families across the country for weddings, festive celebrations, religious occasions, and everyday moments." %}
+                </p>
+            </div>
+
+            <!-- Highlights Checklist -->
+            <div class="grid sm:grid-cols-2 gap-4 mt-8">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-rose flex items-center justify-center text-brand flex-shrink-0">
+                        <i class="bi bi-check2"></i>
+                    </div>
+                    <span class="text-sm font-medium text-[#3D2B33]">{% trans "Pure & Tested Fabrics" %}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-rose flex items-center justify-center text-brand flex-shrink-0">
+                        <i class="bi bi-check2"></i>
+                    </div>
+                    <span class="text-sm font-medium text-[#3D2B33]">{% trans "Direct Artisan Pricing" %}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-rose flex items-center justify-center text-brand flex-shrink-0">
+                        <i class="bi bi-check2"></i>
+                    </div>
+                    <span class="text-sm font-medium text-[#3D2B33]">{% trans "Pan-India Safe Delivery" %}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-rose flex items-center justify-center text-brand flex-shrink-0">
+                        <i class="bi bi-check2"></i>
+                    </div>
+                    <span class="text-sm font-medium text-[#3D2B33]">{% trans "Hassle-free 7-Day Returns" %}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Decorative Editorial Showcase -->
+        <div class="relative flex justify-center">
+            <div class="w-full max-w-md bg-gradient-to-br from-rose/80 via-blush to-surface rounded-3xl border border-rose p-8 shadow-sm relative overflow-hidden">
+                <div class="aspect-[4/5] rounded-2xl bg-white/70 border border-rose/60 flex flex-col items-center justify-center p-8 text-center relative overflow-hidden">
+                    <div class="w-24 h-24 rounded-full bg-rose flex items-center justify-center text-brand text-4xl mb-6 shadow-inner animate-float">
+                        <i class="bi bi-flower1"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-[#3D2B33] mb-2">{% trans "Siddhivinayak" %}</h3>
+                    <p class="text-xs uppercase tracking-[0.25em] text-brand font-semibold mb-4">{% trans "Collection" %}</p>
+                    <p class="text-sm text-muted max-w-xs leading-relaxed">
+                        {% trans "Dedicated to timeless weaves, mindful craft, and the vibrant spirit of Indian celebrations." %}
+                    </p>
+                </div>
+
+                <!-- Floating Badge Bottom Left -->
+                <div class="absolute -bottom-2 -left-2 glass-card rounded-2xl p-4 shadow-xl border border-rose/60 animate-float-delayed">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 bg-rose rounded-full flex items-center justify-center text-brand text-lg">
+                            <i class="bi bi-heart-fill"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-sm text-[#3D2B33]">50,000+</div>
+                            <div class="text-xs text-muted">{% trans "Happy Patrons" %}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Badge Top Right -->
+                <div class="absolute top-4 -right-2 glass-card rounded-2xl p-3.5 shadow-xl border border-rose/60 animate-float">
+                    <div class="flex items-center gap-2">
+                        <div class="flex text-accent text-sm">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                        </div>
+                        <span class="font-bold text-xs text-[#3D2B33]">4.9 / 5</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Values Grid -->
+    <section>
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-brand tracking-[0.2em] uppercase text-xs md:text-sm font-semibold block mb-2">
+                {% trans "Why Choose Us" %}
+            </span>
+            <h2 class="font-serif text-3xl md:text-4xl font-bold text-[#3D2B33]">
+                {% trans "The Pillars of Our" %} <span class="text-gradient">{% trans "Promise" %}</span>
+            </h2>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Card 1 -->
+            <div class="bg-white rounded-2xl border border-rose shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between group">
+                <div>
+                    <div class="w-14 h-14 rounded-full bg-rose flex items-center justify-center text-brand text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="bi bi-gem"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-[#3D2B33] mb-2">{% trans "Authentic Weaves" %}</h3>
+                    <p class="text-muted text-sm leading-relaxed">
+                        {% trans "Every saree, kurta, and ensemble is handpicked for genuine threads, intricate motifs, and fine stitching." %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white rounded-2xl border border-rose shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between group">
+                <div>
+                    <div class="w-14 h-14 rounded-full bg-rose flex items-center justify-center text-brand text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-[#3D2B33] mb-2">{% trans "Tested Durability" %}</h3>
+                    <p class="text-muted text-sm leading-relaxed">
+                        {% trans "Color-fast, skin-friendly dyes and pre-shrunk fabrics designed to retain their brilliance across seasons." %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white rounded-2xl border border-rose shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between group">
+                <div>
+                    <div class="w-14 h-14 rounded-full bg-rose flex items-center justify-center text-brand text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="bi bi-tag-fill"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-[#3D2B33] mb-2">{% trans "Honest Pricing" %}</h3>
+                    <p class="text-muted text-sm leading-relaxed">
+                        {% trans "No middlemen or retail inflation. You receive unmatched quality directly from craft hubs." %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="bg-white rounded-2xl border border-rose shadow-sm hover:shadow-xl transition-all duration-300 p-6 sm:p-8 flex flex-col justify-between group">
+                <div>
+                    <div class="w-14 h-14 rounded-full bg-rose flex items-center justify-center text-brand text-2xl mb-6 group-hover:scale-110 transition-transform">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-[#3D2B33] mb-2">{% trans "Careful Transit" %}</h3>
+                    <p class="text-muted text-sm leading-relaxed">
+                        {% trans "Tamper-evident packaging and express courier partners ensure your garments arrive pristine." %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Numbers & Impact -->
+    <section class="bg-gradient-to-r from-rose/70 via-blush/60 to-white rounded-3xl border border-rose p-8 md:p-12 shadow-sm">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center divide-y lg:divide-y-0 lg:divide-x divide-rose">
+            <div class="pt-4 lg:pt-0">
+                <div class="font-serif text-3xl md:text-5xl font-bold text-[#3D2B33] mb-1">50K+</div>
+                <div class="text-sm font-medium text-muted uppercase tracking-wider">{% trans "Happy Customers" %}</div>
+            </div>
+            <div class="pt-4 lg:pt-0">
+                <div class="font-serif text-3xl md:text-5xl font-bold text-[#3D2B33] mb-1">15K+</div>
+                <div class="text-sm font-medium text-muted uppercase tracking-wider">{% trans "Pin Codes Covered" %}</div>
+            </div>
+            <div class="pt-4 lg:pt-0">
+                <div class="font-serif text-3xl md:text-5xl font-bold text-[#3D2B33] mb-1">1,200+</div>
+                <div class="text-sm font-medium text-muted uppercase tracking-wider">{% trans "Curated Styles" %}</div>
+            </div>
+            <div class="pt-4 lg:pt-0">
+                <div class="font-serif text-3xl md:text-5xl font-bold text-[#3D2B33] mb-1">100%</div>
+                <div class="text-sm font-medium text-muted uppercase tracking-wider">{% trans "Handcrafted Love" %}</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Brand Promise & Quote -->
+    <section class="bg-white rounded-3xl border border-rose p-8 md:p-14 text-center max-w-4xl mx-auto shadow-sm relative overflow-hidden">
+        <div class="w-16 h-16 rounded-full bg-rose flex items-center justify-center text-brand text-3xl mx-auto mb-6">
+            <i class="bi bi-quote"></i>
+        </div>
+        <blockquote class="font-serif italic text-2xl md:text-3xl text-[#3D2B33] leading-relaxed mb-6">
+            {% trans "Fashion is not just what you wear — it is the story you carry, the pride in your culture, and the comfort you feel in your own skin." %}
+        </blockquote>
+        <div class="font-heading font-bold text-base text-[#3D2B33]">{% trans "The Siddhivinayak Family" %}</div>
+        <div class="text-xs uppercase tracking-widest text-brand mt-1">{% trans "Pune, Maharashtra" %}</div>
+    </section>
+
+    <!-- Section 5: Call to Action -->
+    <section class="text-center py-8">
+        <h2 class="font-serif text-3xl md:text-4xl font-bold text-[#3D2B33] mb-4">
+            {% trans "Experience the Collection" %}
+        </h2>
+        <p class="text-muted max-w-xl mx-auto mb-8">
+            {% trans "Explore our new arrivals and find the perfect attire for your next festival, gathering, or everyday joy." %}
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+            <a href="{% url 'catalog:search' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-full px-8 py-3.5 glow-brand font-bold shadow-md transition-all">
+                {% trans "Explore All Products" %} <i class="bi bi-arrow-right ml-2"></i>
+            </a>
+            <a href="{% url 'pages:contact' %}" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-full px-8 py-3.5 font-bold transition-all">
+                {% trans "Contact Our Team" %}
+            </a>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

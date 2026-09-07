@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Order Confirmation</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f8f9fa; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .header { background-color: #BC187F; color: #ffffff; padding: 30px 20px; text-center; }
+        .header h1 { margin: 0; font-size: 24px; }
+        .content { padding: 30px 20px; }
+        .content h2 { margin-top: 0; color: #BC187F; }
+        .order-meta { background: #f8f9fa; padding: 15px; border-radius: 6px; margin-bottom: 20px; }
+        .order-meta p { margin: 5px 0; font-size: 14px; }
+        table { w-full; border-collapse: collapse; margin-bottom: 20px; width: 100%; }
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; }
+        th { font-size: 12px; color: #666; text-transform: uppercase; }
+        .total-row td { font-weight: bold; font-size: 16px; border-top: 2px solid #333; }
+        .footer { text-align: center; padding: 20px; font-size: 12px; color: #999; background: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 style="text-align: center;">Order Confirmed!</h1>
+        </div>
+        <div class="content">
+            <h2>Hi {{ order.full_name }},</h2>
+            <p>Thank you for shopping with Siddhivinayak Collection! We've received your order and are getting it ready to ship.</p>
+            
+            <div class="order-meta">
+                <p><strong>Order Number:</strong> #{{ order.order_number }}</p>
+                <p><strong>Order Date:</strong> {{ order.created_at|date:"M d, Y" }}</p>
+                <p><strong>Payment Status:</strong> {{ order.get_payment_status_display }}</p>
+            </div>
+
+            <h3>Order Summary</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th style="text-align: right;">Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>
+                            <strong>{{ item.product_name }}</strong><br>
+                            <span style="color: #666; font-size: 12px;">{{ item.variant_info }}</span>
+                        </td>
+                        <td>{{ item.quantity }}</td>
+                        <td style="text-align: right;">₹{{ item.total_price }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <td colspan="2" style="text-align: right; color: #666;">Subtotal</td>
+                        <td style="text-align: right;">₹{{ order.total_amount }}</td>
+                    </tr>
+                    {% if order.discount_amount > 0 %}
+                    <tr>
+                        <td colspan="2" style="text-align: right; color: #28a745;">Discount</td>
+                        <td style="text-align: right; color: #28a745;">- ₹{{ order.discount_amount }}</td>
+                    </tr>
+                    {% endif %}
+                    <tr>
+                        <td colspan="2" style="text-align: right; color: #666;">Shipping</td>
+                        <td style="text-align: right;">{% if order.shipping_amount == 0 %}Free{% else %}₹{{ order.shipping_amount }}{% endif %}</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="2" style="text-align: right;">Total</td>
+                        <td style="text-align: right; color: #BC187F;">₹{{ order.final_amount }}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Shipping Address</h3>
+            <p style="font-size: 14px; line-height: 1.5;">
+                {{ order.full_name }}<br>
+                {{ order.address_line_1 }}<br>
+                {% if order.address_line_2 %}{{ order.address_line_2 }}<br>{% endif %}
+                {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br>
+                Phone: {{ order.phone }}
+            </p>
+        </div>
+        <div class="footer">
+            <p>If you have any questions, reply to this email or contact us at support@siddhivinayak.com.</p>
+            <p>&copy; {% now "Y" %} Siddhivinayak Collection. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

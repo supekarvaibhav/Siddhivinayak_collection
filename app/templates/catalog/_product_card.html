@@ -1,0 +1,97 @@
+{% load i18n %}
+<div class="group h-full flex flex-col bg-white rounded-2xl overflow-hidden border border-rose hover:border-brand/30 shadow-sm hover:shadow-xl transition-all duration-400" x-data="{ wishlistHover: false }">
+    <!-- Image Section -->
+    <figure class="relative {% if magazine_layout %}h-full min-h-[400px]{% else %}aspect-[3/4]{% endif %} bg-rose overflow-hidden flex-grow">
+        <a href="{{ product.get_absolute_url }}" class="block w-full h-full">
+            {% if product.primary_image %}
+                <img src="{{ product.primary_image.image.url }}" alt="{{ product.primary_image.alt_text|default:product.name }}" class="object-cover w-full h-full group-hover:scale-108 transition-transform duration-700 ease-out">
+            {% else %}
+                <div class="w-full h-full flex items-center justify-center bg-rose text-brand/20">
+                    <i class="bi bi-image text-5xl"></i>
+                </div>
+            {% endif %}
+        </a>
+
+        <!-- Badges -->
+        <div class="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+            {% if product.is_on_sale %}
+                <span class="bg-brand text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">-{{ product.discount_percent }}%</span>
+            {% elif product.is_new_arrival %}
+                <span class="bg-accent text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">{% trans "New" %}</span>
+            {% endif %}
+        </div>
+
+        <!-- Wishlist Button -->
+        <button class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/80 hover:bg-brand hover:text-white shadow-sm backdrop-blur-sm border-none z-10 transition-all duration-300 flex items-center justify-center hover:scale-110"
+                @mouseenter="wishlistHover = true" 
+                @mouseleave="wishlistHover = false"
+                hx-post="{% url 'accounts:wishlist_toggle' product.id %}"
+                hx-swap="outerHTML"
+                hx-target="this">
+            {% if product.id in wishlist_product_ids %}
+                <i class="bi bi-heart-fill text-brand text-sm" :class="{ 'text-white': wishlistHover }"></i>
+            {% else %}
+                <i class="bi bi-heart text-[#3D2B33]/60 text-sm" :class="{ 'text-white': wishlistHover }"></i>
+            {% endif %}
+        </button>
+
+        <!-- Quick View Overlay -->
+        <div class="absolute bottom-0 left-0 w-full p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-400 ease-out">
+            <button class="btn btn-sm w-full bg-white/90 hover:bg-brand hover:text-white border-none backdrop-blur-sm rounded-xl shadow-lg font-semibold" onclick="document.getElementById('quick-view-modal-{{ product.id }}').showModal()">
+                <i class="bi bi-eye mr-1"></i> {% trans "Quick View" %}
+            </button>
+        </div>
+    </figure>
+
+    <!-- Body -->
+    <div class="p-4 sm:p-5 flex-shrink-0 flex flex-col gap-1.5">
+        <a href="{{ product.category.get_absolute_url }}" class="text-[11px] font-bold text-brand tracking-[0.12em] uppercase hover:underline">
+            {{ product.category.name }}
+        </a>
+        <a href="{{ product.get_absolute_url }}" class="hover:text-brand transition-colors">
+            <h3 class="font-heading font-bold text-[15px] sm:text-base leading-snug text-[#3D2B33] line-clamp-2">{{ product.name }}</h3>
+        </a>
+        <div class="mt-auto pt-1.5 flex items-baseline gap-2">
+            {% if product.is_on_sale %}
+                <span class="text-lg sm:text-xl font-bold text-[#3D2B33]">₹{{ product.sale_price }}</span>
+                <span class="text-sm text-muted line-through">₹{{ product.base_price }}</span>
+            {% else %}
+                <span class="text-lg sm:text-xl font-bold text-[#3D2B33]">₹{{ product.base_price }}</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Quick View Modal -->
+<dialog id="quick-view-modal-{{ product.id }}" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box w-11/12 max-w-4xl p-0 overflow-hidden rounded-3xl border border-rose">
+        <form method="dialog">
+            <button class="btn btn-sm btn-circle bg-rose hover:bg-brand hover:text-white border-none absolute right-3 top-3 z-10 shadow-sm"><i class="bi bi-x-lg"></i></button>
+        </form>
+        <div class="flex flex-col sm:flex-row h-full max-h-[80vh]">
+            <div class="w-full sm:w-1/2 bg-rose">
+                {% if product.primary_image %}
+                    <img src="{{ product.primary_image.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                {% endif %}
+            </div>
+            <div class="w-full sm:w-1/2 p-6 sm:p-8 flex flex-col overflow-y-auto">
+                <div class="text-sm font-bold text-brand uppercase tracking-wider mb-2">{{ product.category.name }}</div>
+                <h3 class="text-2xl font-serif font-bold text-[#3D2B33] mb-3">{{ product.name }}</h3>
+                <div class="flex items-center gap-3 mb-5 pb-5 border-b border-rose">
+                    {% if product.is_on_sale %}
+                        <span class="text-3xl font-bold text-[#3D2B33]">₹{{ product.sale_price }}</span>
+                        <span class="text-lg text-muted line-through">₹{{ product.base_price }}</span>
+                        <span class="bg-brand text-white text-sm font-bold px-3 py-1 rounded-full">-{{ product.discount_percent }}%</span>
+                    {% else %}
+                        <span class="text-3xl font-bold text-[#3D2B33]">₹{{ product.base_price }}</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted mb-6 line-clamp-4 leading-relaxed">{{ product.description|striptags }}</p>
+                <div class="mt-auto">
+                    <a href="{{ product.get_absolute_url }}" class="btn bg-brand hover:bg-brand-dark text-white border-none w-full rounded-xl font-bold shadow-md glow-brand">{% trans "View Full Details" %}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>

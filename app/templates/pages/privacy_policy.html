@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Privacy Policy" %} | Siddhivinayak Collection{% endblock %}
+
+{% block content %}
+<!-- ═══════════════════════════════════════════════
+     HERO BANNER
+     ═══════════════════════════════════════════════ -->
+<section class="relative overflow-hidden bg-gradient-to-br from-rose via-blush to-surface py-14 md:py-20 border-b border-rose">
+    <div class="absolute -top-16 -right-16 w-72 h-72 bg-brand/10 rounded-full blur-3xl animate-float"></div>
+    <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-accent/10 rounded-full blur-3xl animate-float-delayed"></div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
+        <span class="text-brand tracking-[0.2em] uppercase text-xs md:text-sm font-semibold block mb-2">
+            {% trans "Legal & Transparency" %}
+        </span>
+        <h1 class="text-4xl md:text-5xl font-serif font-bold text-[#3D2B33] leading-tight mb-3">
+            {% trans "Privacy" %} <span class="text-gradient">{% trans "Policy" %}</span>
+        </h1>
+        <div class="inline-flex items-center gap-2 bg-white/80 border border-rose px-4 py-1.5 rounded-full text-xs text-muted shadow-sm">
+            <i class="bi bi-clock-history text-brand"></i>
+            <span>{% trans "Last Updated: August 2026" %}</span>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     POLICY CONTENT
+     ═══════════════════════════════════════════════ -->
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+    <div class="bg-white rounded-2xl border border-rose shadow-sm p-6 sm:p-10 md:p-14 space-y-10 text-[#3D2B33]">
+
+        <!-- Introduction -->
+        <div>
+            <p class="text-muted leading-relaxed text-base md:text-lg">
+                {% blocktrans %}
+                Welcome to Siddhivinayak Collection. We value the trust you place in us and recognize the importance of secure transactions and information privacy. This Privacy Policy describes how Siddhivinayak Collection collects, uses, shares, and protects your personal information when you visit our website or make a purchase.
+                {% endblocktrans %}
+            </p>
+        </div>
+
+        <hr class="border-rose">
+
+        <!-- 1. Information We Collect -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    01
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Information We Collect" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "When you interact with our website, create an account, or place an order, we may collect the following categories of information:" %}
+            </p>
+            <ul class="space-y-2.5 text-sm md:text-base text-muted pl-2">
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Personal Identification Data:" %}</strong> {% trans "Full name, email address, contact phone number, and account credentials." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Shipping & Billing Address:" %}</strong> {% trans "House/flat number, street address, city, state, postal PIN code, and recipient contact." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Payment Information:" %}</strong> {% trans "Payment processing is conducted via PCI-DSS compliant payment gateways (Razorpay). We do not store your full debit/credit card numbers or CVV on our servers." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Device & Technical Data:" %}</strong> {% trans "IP address, browser type, operating system, pages visited, and interaction timestamps." %}</span>
+                </li>
+            </ul>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 2. How We Use Your Information -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    02
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "How We Use Your Information" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "We utilize the collected information strictly for legitimate commercial and operational purposes, including:" %}
+            </p>
+            <div class="grid sm:grid-cols-2 gap-4 pt-2">
+                <div class="bg-surface rounded-xl border border-rose p-4">
+                    <h4 class="font-heading font-bold text-sm text-[#3D2B33] mb-1">{% trans "Order Fulfillment" %}</h4>
+                    <p class="text-xs text-muted leading-relaxed">{% trans "Generating invoices, packing garments, scheduling courier dispatch, and delivering to your location." %}</p>
+                </div>
+                <div class="bg-surface rounded-xl border border-rose p-4">
+                    <h4 class="font-heading font-bold text-sm text-[#3D2B33] mb-1">{% trans "Notifications & Updates" %}</h4>
+                    <p class="text-xs text-muted leading-relaxed">{% trans "Sending order confirmations, tracking numbers, delivery alerts, and customer service replies." %}</p>
+                </div>
+                <div class="bg-surface rounded-xl border border-rose p-4">
+                    <h4 class="font-heading font-bold text-sm text-[#3D2B33] mb-1">{% trans "Security & Verification" %}</h4>
+                    <p class="text-xs text-muted leading-relaxed">{% trans "Preventing unauthorized access, fraudulent payments, and abuse of discount coupons." %}</p>
+                </div>
+                <div class="bg-surface rounded-xl border border-rose p-4">
+                    <h4 class="font-heading font-bold text-sm text-[#3D2B33] mb-1">{% trans "Service Improvement" %}</h4>
+                    <p class="text-xs text-muted leading-relaxed">{% trans "Analyzing catalog preferences to curate better seasonal collections and improve navigation." %}</p>
+                </div>
+            </div>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 3. Information Sharing & Third Parties -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    03
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Information Sharing & Disclosure" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "We respect your privacy and never sell or rent your personal information to third-party advertisers. Information is only shared with authorized partners under strict confidentiality:" %}
+            </p>
+            <ul class="space-y-2 text-sm md:text-base text-muted pl-2">
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-shield-lock-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Logistics & Courier Providers:" %}</strong> {% trans "Shiprocket and affiliated carriers (such as Delhivery, Bluedart, DTDC) to deliver your parcels safely." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-shield-lock-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Payment Gateways:" %}</strong> {% trans "Razorpay for secure electronic payments, refunds, and bank settlements." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-shield-lock-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Legal & Compliance:" %}</strong> {% trans "When mandated by Indian law, judicial summons, or governmental authorities to protect legal rights." %}</span>
+                </li>
+            </ul>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 4. Cookies & Web Tracking -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    04
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Cookies & Session Storage" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "We use necessary session cookies and CSRF authentication tokens to maintain your shopping cart, preserve your language choice (English or Marathi), and protect you from cross-site request forgery. You can adjust cookie settings in your browser at any time." %}
+            </p>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 5. Data Security -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    05
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Data Protection & Security" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "We implement industry-standard physical, electronic, and procedural safeguards (including HTTPS/SSL encryption) to protect your personal details against unauthorized alteration, disclosure, or destruction." %}
+            </p>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 6. Your Rights & Choices -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    06
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Your Privacy Rights" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "You may update your profile information, manage delivery addresses, or review order history anytime in your account dashboard. If you wish to delete your account or request an export of your stored details, please reach out to our privacy desk." %}
+            </p>
+        </section>
+
+        <hr class="border-rose">
+
+        <!-- 7. Grievance Officer & Contact -->
+        <section class="space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    07
+                </div>
+                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Grievance Officer" %}</h2>
+            </div>
+            <p class="text-muted text-sm md:text-base leading-relaxed">
+                {% trans "In accordance with the Information Technology Act, 2000 and rules made thereunder, the contact details of the Grievance Officer are provided below:" %}
+            </p>
+            <div class="bg-surface rounded-xl border border-rose p-5 space-y-2 text-sm text-muted">
+                <div><strong class="text-[#3D2B33]">{% trans "Name:" %}</strong> {% trans "Grievance Officer, Siddhivinayak Collection" %}</div>
+                <div><strong class="text-[#3D2B33]">{% trans "Address:" %}</strong> {% trans "Main Market Road, Pune, Maharashtra - 411002, India" %}</div>
+                <div><strong class="text-[#3D2B33]">{% trans "Email:" %}</strong> <a href="mailto:privacy@siddhivinayakcollection.com" class="text-brand hover:underline">privacy@siddhivinayakcollection.com</a></div>
+                <div><strong class="text-[#3D2B33]">{% trans "Phone:" %}</strong> +91 98765 43210 ({% trans "10:00 AM – 6:00 PM IST, Mon–Fri" %})</div>
+            </div>
+        </section>
+
+        <!-- Help Footer Box -->
+        <div class="bg-rose/50 rounded-2xl border border-rose p-6 flex flex-col sm:flex-row items-center justify-between gap-4 mt-8">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-white text-brand flex items-center justify-center text-lg shadow-sm">
+                    <i class="bi bi-question-circle"></i>
+                </div>
+                <div>
+                    <h3 class="font-heading font-bold text-sm text-[#3D2B33]">{% trans "Have more questions?" %}</h3>
+                    <p class="text-xs text-muted">{% trans "Our team is ready to assist you with any privacy inquiry." %}</p>
+                </div>
+            </div>
+            <a href="{% url 'pages:contact' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-full btn-sm px-6 glow-brand font-semibold flex-shrink-0">
+                {% trans "Contact Support" %}
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
