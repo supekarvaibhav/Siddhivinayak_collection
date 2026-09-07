@@ -54,6 +54,24 @@
                     </div>
                 </div>
 
+                <!-- Username -->
+                <div class="form-control w-full">
+                    <label class="label pt-0 pb-1" for="{{ form.username.id_for_label }}">
+                        <span class="label-text font-medium text-muted">{{ form.username.label }}</span>
+                    </label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <i class="bi bi-person text-muted text-lg"></i>
+                        </div>
+                        <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" {% if form.username.value %}value="{{ form.username.value }}"{% endif %} required>
+                    </div>
+                    {% if form.username.errors %}
+                    <label class="label pb-0 pt-1">
+                        <span class="label-text-alt text-error">{{ form.username.errors|join:", " }}</span>
+                    </label>
+                    {% endif %}
+                </div>
+
                 <!-- Phone -->
                 <div class="form-control w-full">
                     <label class="label pt-0 pb-1" for="{{ form.phone.id_for_label }}">
@@ -95,39 +113,39 @@
 
                 <!-- Password -->
                 <div class="form-control w-full">
-                    <label class="label pt-0 pb-1" for="{{ form.password.id_for_label }}">
-                        <span class="label-text font-medium text-muted">{{ form.password.label }}</span>
+                    <label class="label pt-0 pb-1" for="{{ form.password1.id_for_label }}">
+                        <span class="label-text font-medium text-muted">{{ form.password1.label }}</span>
                     </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <i class="bi bi-lock text-muted text-lg"></i>
                         </div>
-                        <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" required>
+                        <input type="password" name="{{ form.password1.name }}" id="{{ form.password1.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" required>
                     </div>
-                    {% if form.password.help_text %}
-                    <label class="label pb-0 pt-1"><span class="label-text-alt text-muted text-xs">{{ form.password.help_text }}</span></label>
+                    {% if form.password1.help_text %}
+                    <label class="label pb-0 pt-1"><span class="label-text-alt text-muted text-xs">{{ form.password1.help_text }}</span></label>
                     {% endif %}
-                    {% if form.password.errors %}
+                    {% if form.password1.errors %}
                     <label class="label pb-0 pt-1">
-                        <span class="label-text-alt text-error">{{ form.password.errors|join:", " }}</span>
+                        <span class="label-text-alt text-error">{{ form.password1.errors|join:", " }}</span>
                     </label>
                     {% endif %}
                 </div>
 
                 <!-- Password Confirm -->
                 <div class="form-control w-full">
-                    <label class="label pt-0 pb-1" for="{{ form.password_confirm.id_for_label }}">
-                        <span class="label-text font-medium text-muted">{{ form.password_confirm.label }}</span>
+                    <label class="label pt-0 pb-1" for="{{ form.password2.id_for_label }}">
+                        <span class="label-text font-medium text-muted">{{ form.password2.label }}</span>
                     </label>
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <i class="bi bi-check-circle text-muted text-lg"></i>
                         </div>
-                        <input type="password" name="{{ form.password_confirm.name }}" id="{{ form.password_confirm.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" required>
+                        <input type="password" name="{{ form.password2.name }}" id="{{ form.password2.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" required>
                     </div>
-                    {% if form.password_confirm.errors %}
+                    {% if form.password2.errors %}
                     <label class="label pb-0 pt-1">
-                        <span class="label-text-alt text-error">{{ form.password_confirm.errors|join:", " }}</span>
+                        <span class="label-text-alt text-error">{{ form.password2.errors|join:", " }}</span>
                     </label>
                     {% endif %}
                 </div>
