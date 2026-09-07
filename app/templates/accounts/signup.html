@@ -32,7 +32,7 @@
                         <label class="label pt-0 pb-1" for="{{ form.first_name.id_for_label }}">
                             <span class="label-text font-medium text-muted">{{ form.first_name.label }}</span>
                         </label>
-                        <input type="text" name="{{ form.first_name.name }}" id="{{ form.first_name.id_for_label }}" class="input input-bordered border-rose w-full rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all" {% if form.first_name.value %}value="{{ form.first_name.value }}"{% endif %} required>
+                        <input type="text" name="{{ form.first_name.name }}" id="{{ form.first_name.id_for_label }}" class="input input-bordered border-rose w-full rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" {% if form.first_name.value %}value="{{ form.first_name.value }}"{% endif %} required>
                         {% if form.first_name.errors %}
                         <label class="label pb-0 pt-1">
                             <span class="label-text-alt text-error">{{ form.first_name.errors|join:", " }}</span>
@@ -45,7 +45,7 @@
                         <label class="label pt-0 pb-1" for="{{ form.last_name.id_for_label }}">
                             <span class="label-text font-medium text-muted">{{ form.last_name.label }}</span>
                         </label>
-                        <input type="text" name="{{ form.last_name.name }}" id="{{ form.last_name.id_for_label }}" class="input input-bordered border-rose w-full rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all" {% if form.last_name.value %}value="{{ form.last_name.value }}"{% endif %} required>
+                        <input type="text" name="{{ form.last_name.name }}" id="{{ form.last_name.id_for_label }}" class="input input-bordered border-rose w-full rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" {% if form.last_name.value %}value="{{ form.last_name.value }}"{% endif %} required>
                         {% if form.last_name.errors %}
                         <label class="label pb-0 pt-1">
                             <span class="label-text-alt text-error">{{ form.last_name.errors|join:", " }}</span>
@@ -63,7 +63,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <i class="bi bi-phone text-muted text-lg"></i>
                         </div>
-                        <input type="text" name="{{ form.phone.name }}" id="{{ form.phone.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all" {% if form.phone.value %}value="{{ form.phone.value }}"{% endif %} required>
+                        <input type="text" name="{{ form.phone.name }}" id="{{ form.phone.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" {% if form.phone.value %}value="{{ form.phone.value }}"{% endif %} required>
                     </div>
                     {% if form.phone.help_text %}
                     <label class="label pb-0 pt-1"><span class="label-text-alt text-muted text-xs">{{ form.phone.help_text }}</span></label>
@@ -84,7 +84,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <i class="bi bi-envelope text-muted text-lg"></i>
                         </div>
-                        <input type="email" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all" {% if form.email.value %}value="{{ form.email.value }}"{% endif %} required>
+                        <input type="email" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" {% if form.email.value %}value="{{ form.email.value }}"{% endif %} required>
                     </div>
                     {% if form.email.errors %}
                     <label class="label pb-0 pt-1">
@@ -102,7 +102,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <i class="bi bi-lock text-muted text-lg"></i>
                         </div>
-                        <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all" required>
+                        <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" required>
                     </div>
                     {% if form.password.help_text %}
                     <label class="label pb-0 pt-1"><span class="label-text-alt text-muted text-xs">{{ form.password.help_text }}</span></label>
@@ -123,7 +123,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <i class="bi bi-check-circle text-muted text-lg"></i>
                         </div>
-                        <input type="password" name="{{ form.password_confirm.name }}" id="{{ form.password_confirm.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all" required>
+                        <input type="password" name="{{ form.password_confirm.name }}" id="{{ form.password_confirm.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" required>
                     </div>
                     {% if form.password_confirm.errors %}
                     <label class="label pb-0 pt-1">

@@ -1,0 +1,194 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | Siddhivinayak Collection{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    /* ----------------------------------------------------
+       Custom Admin Theme for Siddhivinayak Collection
+       ---------------------------------------------------- */
+    :root {
+        --primary: #D4638F;
+        --secondary: #B84872;
+        --header-bg: #3D2B33;
+        --body-bg: #FAF7F2;
+        --link-fg: #D4638F;
+        --link-hover-color: #B84872;
+        --button-bg: #D4638F;
+        --button-hover-bg: #B84872;
+    }
+
+    /* ------------------- Global Admin ------------------- */
+    #header {
+        background: var(--header-bg);
+        padding: 10px 20px;
+    }
+    #branding h1 {
+        margin: 0;
+    }
+    #branding h1 a:link, #branding h1 a:visited {
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-family: 'Outfit', sans-serif;
+    }
+    #branding img.brand-logo {
+        height: 35px;
+        border-radius: 4px;
+    }
+    .module h2, .module caption, .inline-group h2 {
+        background: var(--primary);
+    }
+    div.breadcrumbs {
+        background: var(--secondary);
+    }
+    a:link, a:visited {
+        color: var(--link-fg);
+    }
+    a:hover {
+        color: var(--link-hover-color);
+    }
+    .button, input[type=submit], input[type=button], .submit-row input, a.button {
+        background: var(--button-bg);
+        border-radius: 6px;
+    }
+    .button:hover, input[type=submit]:hover, input[type=button]:hover {
+        background: var(--button-hover-bg);
+    }
+
+    /* ------------------- Login Page Magic ------------------- */
+    body.login {
+        background: linear-gradient(135deg, #F9E8EF 0%, #FFF0F5 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    /* Hide the default Django header banner on the login page */
+    body.login #header {
+        background: transparent;
+        padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 20px;
+        box-shadow: none;
+        width: 100%;
+    }
+
+    /* Format the logo inside the login header */
+    body.login #branding {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+    body.login #branding h1 {
+        color: #3D2B33;
+        text-align: center;
+        margin: 0 auto;
+    }
+    body.login #branding h1 a:link, body.login #branding h1 a:visited {
+        color: #3D2B33;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    body.login #branding img.brand-logo {
+        height: 100px;
+        mix-blend-mode: multiply;
+        margin-bottom: 10px;
+    }
+
+    /* The Login Box */
+    body.login #content {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(212, 99, 143, 0.15);
+        padding: 40px;
+        border: 1px solid #F9E8EF;
+        width: 100%;
+        max-width: 400px;
+    }
+
+    body.login .form-row {
+        border-bottom: none;
+        padding: 10px 0;
+    }
+
+    body.login .form-row label {
+        color: #3D2B33;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+        display: block;
+    }
+
+    body.login .form-row input[type="text"], 
+    body.login .form-row input[type="password"] {
+        width: 100%;
+        box-sizing: border-box;
+        border-radius: 8px;
+        border: 2px solid #F9E8EF;
+        padding: 12px;
+        font-size: 1rem;
+        color: #3D2B33 !important;
+        background-color: #ffffff !important;
+        transition: all 0.2s ease;
+    }
+
+    body.login .form-row input[type="text"]:focus, 
+    body.login .form-row input[type="password"]:focus {
+        border-color: #D4638F;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(212, 99, 143, 0.1);
+    }
+
+    body.login .submit-row {
+        border: none;
+        padding: 0;
+        margin-top: 20px;
+    }
+
+    body.login .submit-row input[type="submit"] {
+        background: #D4638F;
+        border-radius: 50px;
+        padding: 14px 24px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        width: 100%;
+        margin: 0;
+        font-size: 1rem;
+        box-shadow: 0 4px 15px rgba(212, 99, 143, 0.3);
+        transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    body.login .submit-row input[type="submit"]:hover {
+        background: #B84872;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(212, 99, 143, 0.4);
+    }
+
+    body.login .password-reset-link {
+        text-align: center;
+        display: block;
+        margin-top: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        <img src="{% static 'images/main_logo.jpg' %}" alt="Siddhivinayak Collection" class="brand-logo">
+        <span class="site-title-text">Siddhivinayak Admin</span>
+    </a>
+</h1>
+{% endblock %}

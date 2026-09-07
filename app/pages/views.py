@@ -1,9 +1,11 @@
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 
+from .models import AboutPageImage
 
 def about(request):
-    return render(request, 'pages/about.html')
+    store_images = AboutPageImage.objects.filter(is_active=True).order_by('display_order')
+    return render(request, 'pages/about.html', {'store_images': store_images})
 
 
 def contact(request):

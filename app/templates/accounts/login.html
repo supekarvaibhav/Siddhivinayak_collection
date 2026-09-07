@@ -34,7 +34,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <i class="bi bi-phone text-muted text-lg"></i>
                         </div>
-                        <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all" {% if form.username.value %}value="{{ form.username.value }}"{% endif %} required>
+                        <input type="text" name="{{ form.username.name }}" id="{{ form.username.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" {% if form.username.value %}value="{{ form.username.value }}"{% endif %} required>
                     </div>
                     {% if form.username.errors %}
                     <label class="label pb-0 pt-1">
@@ -51,7 +51,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <i class="bi bi-lock text-muted text-lg"></i>
                         </div>
-                        <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all" required>
+                        <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" required>
                     </div>
                     {% if form.password.errors %}
                     <label class="label pb-0 pt-1">

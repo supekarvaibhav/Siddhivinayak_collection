@@ -28,8 +28,5 @@ WORKDIR /app/app
 # Expose port
 EXPOSE 8000
 
-# Make entrypoint executable
-RUN chmod +x /app/app/entrypoint.sh
-
-# Run entrypoint.sh
-ENTRYPOINT ["/app/app/entrypoint.sh"]
+# Default command (overridden per-service in docker-compose.yml)
+CMD ["sh", "/app/app/entrypoint.sh"]
