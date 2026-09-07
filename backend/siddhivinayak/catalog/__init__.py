@@ -1,1 +1,0 @@
-# catalog __init__
