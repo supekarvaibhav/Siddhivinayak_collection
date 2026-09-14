@@ -179,9 +179,9 @@
                 </ul>
             </div>
             
-            <a href="{% url 'cart:detail' %}" class="btn btn-brand btn-circle text-white shadow-md shadow-brand/30 hover:scale-105 transition-transform">
+            <a href="{% url 'cart:detail' %}" class="btn btn-circle bg-[#D4638F] hover:bg-[#B84872] text-white border-2 border-[#D4638F] hover:border-[#B84872] shadow-lg shadow-[#D4638F]/40 hover:scale-110 transition-all duration-300 ring-2 ring-white ring-offset-1" title="{% trans 'Cart' %}">
                 <div class="indicator">
-                    <i class="bi bi-cart3 text-lg"></i>
+                    <i class="bi bi-cart3 text-xl"></i>
                     {% include 'cart/_cart_badge.html' %}
                 </div>
             </a>
