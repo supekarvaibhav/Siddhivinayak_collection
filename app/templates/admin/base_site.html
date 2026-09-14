@@ -181,6 +181,153 @@
         display: block;
         margin-top: 20px;
     }
+
+    /* ------------------- Dark Mode Overrides ------------------- */
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --body-bg: #2B1F24;
+            --body-fg: #F0E6EA;
+            --header-bg: #3D2B33;
+            --darkened-bg: #3A2830;
+            --selected-bg: #4A3040;
+            --border-color: #5A4050;
+            --link-fg: #E87AAF;
+            --link-hover-color: #F0A0C0;
+            --hairline-color: #4A3040;
+            --button-bg: #D4638F;
+            --button-hover-bg: #B84872;
+            --object-tools-bg: #4A3040;
+            --object-tools-hover-bg: #5A4050;
+        }
+
+        /* Main content area */
+        body {
+            background: var(--body-bg) !important;
+            color: var(--body-fg) !important;
+        }
+
+        #content {
+            background: var(--body-bg);
+            color: var(--body-fg);
+        }
+
+        /* Page titles */
+        #content h1, #content h2, #content h3 {
+            color: #F0E6EA;
+        }
+
+        /* Form labels */
+        .form-row label,
+        label,
+        .aligned label,
+        .form-row p.help,
+        .help {
+            color: #D4C4CC !important;
+        }
+
+        /* Help text below fields */
+        .form-row .help,
+        .form-row p.help,
+        span.helptext,
+        .help-text,
+        div.help {
+            color: #B09AA5 !important;
+        }
+
+        /* Fieldset descriptions */
+        fieldset .description,
+        .module .description {
+            color: #C0B0B8;
+        }
+
+        /* Form inputs */
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="url"],
+        input[type="number"],
+        input[type="date"],
+        input[type="time"],
+        textarea,
+        select {
+            background-color: #3A2830 !important;
+            color: #F0E6EA !important;
+            border-color: #5A4050 !important;
+        }
+
+        /* Readonly and disabled fields */
+        .readonly, .form-row .readonly,
+        p.file-upload,
+        .file-upload {
+            color: #D4C4CC !important;
+        }
+
+        /* Inline groups and tabular inlines */
+        .inline-group h2,
+        .inline-group .tabular th {
+            color: #fff;
+        }
+
+        .inline-group .tabular td {
+            color: #F0E6EA;
+        }
+
+        /* Module headers */
+        .module h2, .module caption, .inline-group h2 {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Sidebar / app list */
+        #changelist-filter h2,
+        #changelist-filter h3 {
+            color: #F0E6EA;
+        }
+
+        /* Table rows */
+        #result_list th, #result_list td,
+        .results th, .results td {
+            color: #F0E6EA;
+        }
+
+        /* Breadcrumbs */
+        div.breadcrumbs {
+            background: var(--secondary);
+            color: #fff;
+        }
+        div.breadcrumbs a:link, div.breadcrumbs a:visited {
+            color: #FFD0E0;
+        }
+
+        /* Calendar and date widgets */
+        .calendarbox, .clockbox,
+        .calendar td, .calendar th {
+            color: #F0E6EA;
+        }
+
+        /* Error messages stay visible */
+        .errornote, .errorlist li {
+            color: #FF8A8A !important;
+        }
+
+        /* Django's "No file chosen" text */
+        input[type="file"] {
+            color: #D4C4CC;
+        }
+
+        /* Recent actions sidebar */
+        #recent-actions-module h2 {
+            color: #fff;
+        }
+        #recent-actions-module li {
+            color: #D4C4CC;
+        }
+
+        /* Delete confirmation */
+        .delete-confirmation {
+            color: #F0E6EA;
+        }
+    }
 </style>
 {% endblock %}
 

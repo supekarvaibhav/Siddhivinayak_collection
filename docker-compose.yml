@@ -34,6 +34,9 @@ services:
       - .env
     environment:
       - REDIS_URL=redis://redis:6379/0
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     depends_on:
       redis:
         condition: service_started
@@ -48,6 +51,9 @@ services:
       - .env
     environment:
       - REDIS_URL=redis://redis:6379/0
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     depends_on:
       - redis
       - web
