@@ -4,218 +4,230 @@
 {% block title %}{% trans "Privacy Policy" %} | Siddhivinayak Collection{% endblock %}
 
 {% block content %}
-<!-- ═══════════════════════════════════════════════
-     HERO BANNER
-     ═══════════════════════════════════════════════ -->
-<section class="relative overflow-hidden bg-gradient-to-br from-rose via-blush to-surface py-14 md:py-20 border-b border-rose">
-    <div class="absolute -top-16 -right-16 w-72 h-72 bg-brand/10 rounded-full blur-3xl animate-float"></div>
-    <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-accent/10 rounded-full blur-3xl animate-float-delayed"></div>
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-12 md:py-16">
 
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
-        <span class="text-brand tracking-[0.2em] uppercase text-xs md:text-sm font-semibold block mb-2">
-            {% trans "Legal & Transparency" %}
-        </span>
-        <h1 class="text-4xl md:text-5xl font-serif font-bold text-[#3D2B33] leading-tight mb-3">
-            {% trans "Privacy" %} <span class="text-gradient">{% trans "Policy" %}</span>
+    <!-- Page Header -->
+    <div class="mb-10">
+        <h1 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33] mb-2">
+            {% trans "Privacy Policy" %}
         </h1>
-        <div class="inline-flex items-center gap-2 bg-white/80 border border-rose px-4 py-1.5 rounded-full text-xs text-muted shadow-sm">
-            <i class="bi bi-clock-history text-brand"></i>
-            <span>{% trans "Last Updated: August 2026" %}</span>
-        </div>
+        <p class="text-sm text-muted">{% trans "Last Updated: September 2026" %}</p>
     </div>
-</section>
 
-<!-- ═══════════════════════════════════════════════
-     POLICY CONTENT
-     ═══════════════════════════════════════════════ -->
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-    <div class="bg-white rounded-2xl border border-rose shadow-sm p-6 sm:p-10 md:p-14 space-y-10 text-[#3D2B33]">
+    <!-- Policy Content -->
+    <div class="prose prose-sm sm:prose max-w-none text-[#3D2B33] space-y-8">
 
-        <!-- Introduction -->
-        <div>
-            <p class="text-muted leading-relaxed text-base md:text-lg">
+        <p class="text-muted leading-relaxed">
+            {% blocktrans %}
+            This Privacy Policy is published in compliance with Section 43A of the Information Technology Act, 2000, the Information Technology (Reasonable Security Practices and Procedures and Sensitive Personal Data or Information) Rules, 2011, and the Digital Personal Data Protection Act, 2023 (DPDP Act). It applies to all users of the Siddhivinayak Collection website and services.
+            {% endblocktrans %}
+        </p>
+
+        <!-- Section 1 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "1. Data Fiduciary Information" %}
+            </h2>
+            <div class="text-sm text-muted leading-relaxed space-y-1">
+                <p><strong class="text-[#3D2B33]">{% trans "Business Name:" %}</strong> {% trans "Siddhivinayak Collection" %}</p>
+                <p><strong class="text-[#3D2B33]">{% trans "Registered Address:" %}</strong> {% trans "Main Market Road, Pune, Maharashtra — 411002, India" %}</p>
+                <p><strong class="text-[#3D2B33]">{% trans "Contact Email:" %}</strong> <a href="mailto:privacy@siddhivinayakcollection.com" class="text-brand hover:underline">privacy@siddhivinayakcollection.com</a></p>
+                <p><strong class="text-[#3D2B33]">{% trans "Contact Phone:" %}</strong> +91 98765 43210</p>
+            </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "2. Personal Data We Collect" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed mb-3">
+                {% trans "Under the DPDP Act 2023, we collect and process the following categories of personal data for lawful purposes:" %}
+            </p>
+            <ul class="text-sm text-muted space-y-2 list-none pl-0">
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Identity Data:" %}</strong> {% trans "Full name, email address, mobile number, and login credentials." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Address Data:" %}</strong> {% trans "Shipping and billing addresses including PIN code." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Financial Data:" %}</strong> {% trans "Transaction records processed through Razorpay (PCI-DSS compliant). We do not store card numbers, CVV, or bank passwords on our servers." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Technical Data:" %}</strong> {% trans "IP address, browser type, device information, and cookies for session management." %}</span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Section 3 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "3. Purpose and Lawful Basis for Processing" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed mb-3">
+                {% trans "As per Section 4 of the DPDP Act, we process your personal data only for the following lawful purposes:" %}
+            </p>
+            <ul class="text-sm text-muted space-y-2 list-none pl-0">
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Fulfilling product orders, processing payments, and arranging delivery." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Sending order confirmations, shipment tracking updates, and delivery notifications." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Preventing fraud, verifying identity, and securing transactions." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Complying with applicable Indian laws, tax regulations, and court orders." %}</span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Section 4 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "4. Consent" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
                 {% blocktrans %}
-                Welcome to Siddhivinayak Collection. We value the trust you place in us and recognize the importance of secure transactions and information privacy. This Privacy Policy describes how Siddhivinayak Collection collects, uses, shares, and protects your personal information when you visit our website or make a purchase.
+                By using this website and providing your personal data, you give free, specific, informed, and unambiguous consent as required under Section 6 of the DPDP Act, 2023. You may withdraw consent at any time by contacting us. Withdrawal of consent shall not affect the lawfulness of processing carried out prior to such withdrawal.
                 {% endblocktrans %}
             </p>
-        </div>
+        </section>
 
-        <hr class="border-rose">
-
-        <!-- 1. Information We Collect -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    01
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Information We Collect" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "When you interact with our website, create an account, or place an order, we may collect the following categories of information:" %}
+        <!-- Section 5 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "5. Disclosure to Third Parties" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed mb-3">
+                {% trans "We do not sell, rent, or trade your personal data. Data is shared only with the following categories of Data Processors who are contractually bound to protect it:" %}
             </p>
-            <ul class="space-y-2.5 text-sm md:text-base text-muted pl-2">
+            <ul class="text-sm text-muted space-y-2 list-none pl-0">
                 <li class="flex items-start gap-2">
-                    <i class="bi bi-check-circle-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
-                    <span><strong class="text-[#3D2B33]">{% trans "Personal Identification Data:" %}</strong> {% trans "Full name, email address, contact phone number, and account credentials." %}</span>
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Payment Gateway:" %}</strong> {% trans "Razorpay Software Private Ltd — for processing payments and refunds." %}</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="bi bi-check-circle-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
-                    <span><strong class="text-[#3D2B33]">{% trans "Shipping & Billing Address:" %}</strong> {% trans "House/flat number, street address, city, state, postal PIN code, and recipient contact." %}</span>
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Logistics Partners:" %}</strong> {% trans "Shiprocket and affiliated couriers (Delhivery, Bluedart, DTDC, India Post) — for order delivery." %}</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="bi bi-check-circle-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
-                    <span><strong class="text-[#3D2B33]">{% trans "Payment Information:" %}</strong> {% trans "Payment processing is conducted via PCI-DSS compliant payment gateways (Razorpay). We do not store your full debit/credit card numbers or CVV on our servers." %}</span>
-                </li>
-                <li class="flex items-start gap-2">
-                    <i class="bi bi-check-circle-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
-                    <span><strong class="text-[#3D2B33]">{% trans "Device & Technical Data:" %}</strong> {% trans "IP address, browser type, operating system, pages visited, and interaction timestamps." %}</span>
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Legal Authorities:" %}</strong> {% trans "When required by Indian law, judicial order, or government directive." %}</span>
                 </li>
             </ul>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 2. How We Use Your Information -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    02
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "How We Use Your Information" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "We utilize the collected information strictly for legitimate commercial and operational purposes, including:" %}
+        <!-- Section 6 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "6. Data Retention" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                Your personal data is retained only for as long as necessary to fulfil the purposes outlined in this policy, or as required by applicable law (including tax and accounting obligations under the Income Tax Act, 1961 and the GST Act, 2017). Once the retention period expires, data is securely erased.
+                {% endblocktrans %}
             </p>
-            <div class="grid sm:grid-cols-2 gap-4 pt-2">
-                <div class="bg-surface rounded-xl border border-rose p-4">
-                    <h4 class="font-heading font-bold text-sm text-[#3D2B33] mb-1">{% trans "Order Fulfillment" %}</h4>
-                    <p class="text-xs text-muted leading-relaxed">{% trans "Generating invoices, packing garments, scheduling courier dispatch, and delivering to your location." %}</p>
-                </div>
-                <div class="bg-surface rounded-xl border border-rose p-4">
-                    <h4 class="font-heading font-bold text-sm text-[#3D2B33] mb-1">{% trans "Notifications & Updates" %}</h4>
-                    <p class="text-xs text-muted leading-relaxed">{% trans "Sending order confirmations, tracking numbers, delivery alerts, and customer service replies." %}</p>
-                </div>
-                <div class="bg-surface rounded-xl border border-rose p-4">
-                    <h4 class="font-heading font-bold text-sm text-[#3D2B33] mb-1">{% trans "Security & Verification" %}</h4>
-                    <p class="text-xs text-muted leading-relaxed">{% trans "Preventing unauthorized access, fraudulent payments, and abuse of discount coupons." %}</p>
-                </div>
-                <div class="bg-surface rounded-xl border border-rose p-4">
-                    <h4 class="font-heading font-bold text-sm text-[#3D2B33] mb-1">{% trans "Service Improvement" %}</h4>
-                    <p class="text-xs text-muted leading-relaxed">{% trans "Analyzing catalog preferences to curate better seasonal collections and improve navigation." %}</p>
-                </div>
-            </div>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 3. Information Sharing & Third Parties -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    03
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Information Sharing & Disclosure" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "We respect your privacy and never sell or rent your personal information to third-party advertisers. Information is only shared with authorized partners under strict confidentiality:" %}
+        <!-- Section 7 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "7. Your Rights as a Data Principal" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed mb-3">
+                {% trans "Under the DPDP Act 2023, you have the following rights:" %}
             </p>
-            <ul class="space-y-2 text-sm md:text-base text-muted pl-2">
+            <ul class="text-sm text-muted space-y-2 list-none pl-0">
                 <li class="flex items-start gap-2">
-                    <i class="bi bi-shield-lock-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
-                    <span><strong class="text-[#3D2B33]">{% trans "Logistics & Courier Providers:" %}</strong> {% trans "Shiprocket and affiliated carriers (such as Delhivery, Bluedart, DTDC) to deliver your parcels safely." %}</span>
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Right to Access:" %}</strong> {% trans "Request a summary of your personal data and processing activities." %}</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="bi bi-shield-lock-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
-                    <span><strong class="text-[#3D2B33]">{% trans "Payment Gateways:" %}</strong> {% trans "Razorpay for secure electronic payments, refunds, and bank settlements." %}</span>
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Right to Correction:" %}</strong> {% trans "Request correction of inaccurate or incomplete personal data." %}</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="bi bi-shield-lock-fill text-brand text-xs mt-1.5 flex-shrink-0"></i>
-                    <span><strong class="text-[#3D2B33]">{% trans "Legal & Compliance:" %}</strong> {% trans "When mandated by Indian law, judicial summons, or governmental authorities to protect legal rights." %}</span>
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Right to Erasure:" %}</strong> {% trans "Request deletion of your personal data, subject to legal retention requirements." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Right to Withdraw Consent:" %}</strong> {% trans "Withdraw consent at any time by emailing us or through your account settings." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span><strong class="text-[#3D2B33]">{% trans "Right to Grievance Redressal:" %}</strong> {% trans "Lodge a complaint with our Grievance Officer or the Data Protection Board of India." %}</span>
                 </li>
             </ul>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 4. Cookies & Web Tracking -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    04
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Cookies & Session Storage" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "We use necessary session cookies and CSRF authentication tokens to maintain your shopping cart, preserve your language choice (English or Marathi), and protect you from cross-site request forgery. You can adjust cookie settings in your browser at any time." %}
+        <!-- Section 8 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "8. Security Measures" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                In compliance with Rule 8 of the IT (Reasonable Security Practices) Rules, 2011, we implement reasonable security practices including SSL/TLS encryption, secure password hashing, access controls, and regular security audits to protect your personal data from unauthorized access, alteration, or destruction.
+                {% endblocktrans %}
             </p>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 5. Data Security -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    05
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Data Protection & Security" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "We implement industry-standard physical, electronic, and procedural safeguards (including HTTPS/SSL encryption) to protect your personal details against unauthorized alteration, disclosure, or destruction." %}
+        <!-- Section 9 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "9. Cookies" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                This website uses strictly necessary cookies for session management, shopping cart persistence, language preference (English/Marathi), and CSRF protection. We do not use third-party advertising or tracking cookies. You may disable cookies in your browser settings, though this may affect website functionality.
+                {% endblocktrans %}
             </p>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 6. Your Rights & Choices -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    06
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Your Privacy Rights" %}</h2>
+        <!-- Section 10 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "10. Grievance Officer" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed mb-3">
+                {% trans "In accordance with Section 5(2) of the IT (Intermediary Guidelines) Rules, 2011 and the DPDP Act, 2023, the Grievance Officer appointed for this purpose is:" %}
+            </p>
+            <div class="bg-surface rounded-lg border border-rose/60 p-5 text-sm text-muted space-y-1">
+                <p><strong class="text-[#3D2B33]">{% trans "Name:" %}</strong> {% trans "Grievance Officer, Siddhivinayak Collection" %}</p>
+                <p><strong class="text-[#3D2B33]">{% trans "Address:" %}</strong> {% trans "Main Market Road, Pune, Maharashtra — 411002, India" %}</p>
+                <p><strong class="text-[#3D2B33]">{% trans "Email:" %}</strong> <a href="mailto:privacy@siddhivinayakcollection.com" class="text-brand hover:underline">privacy@siddhivinayakcollection.com</a></p>
+                <p><strong class="text-[#3D2B33]">{% trans "Response Time:" %}</strong> {% trans "Within 72 hours of receiving a complaint." %}</p>
             </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "You may update your profile information, manage delivery addresses, or review order history anytime in your account dashboard. If you wish to delete your account or request an export of your stored details, please reach out to our privacy desk." %}
+            <p class="text-sm text-muted leading-relaxed mt-3">
+                {% blocktrans %}
+                If you are unsatisfied with the resolution, you may file a complaint with the Data Protection Board of India as established under the DPDP Act, 2023.
+                {% endblocktrans %}
             </p>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 7. Grievance Officer & Contact -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    07
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Grievance Officer" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "In accordance with the Information Technology Act, 2000 and rules made thereunder, the contact details of the Grievance Officer are provided below:" %}
+        <!-- Section 11 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "11. Changes to This Policy" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                We reserve the right to update this Privacy Policy at any time. Any material changes will be communicated via email or a prominent notice on our website. Continued use of the website after such notice constitutes acceptance of the revised policy.
+                {% endblocktrans %}
             </p>
-            <div class="bg-surface rounded-xl border border-rose p-5 space-y-2 text-sm text-muted">
-                <div><strong class="text-[#3D2B33]">{% trans "Name:" %}</strong> {% trans "Grievance Officer, Siddhivinayak Collection" %}</div>
-                <div><strong class="text-[#3D2B33]">{% trans "Address:" %}</strong> {% trans "Main Market Road, Pune, Maharashtra - 411002, India" %}</div>
-                <div><strong class="text-[#3D2B33]">{% trans "Email:" %}</strong> <a href="mailto:privacy@siddhivinayakcollection.com" class="text-brand hover:underline">privacy@siddhivinayakcollection.com</a></div>
-                <div><strong class="text-[#3D2B33]">{% trans "Phone:" %}</strong> +91 98765 43210 ({% trans "10:00 AM – 6:00 PM IST, Mon–Fri" %})</div>
-            </div>
         </section>
-
-        <!-- Help Footer Box -->
-        <div class="bg-rose/50 rounded-2xl border border-rose p-6 flex flex-col sm:flex-row items-center justify-between gap-4 mt-8">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-white text-brand flex items-center justify-center text-lg shadow-sm">
-                    <i class="bi bi-question-circle"></i>
-                </div>
-                <div>
-                    <h3 class="font-heading font-bold text-sm text-[#3D2B33]">{% trans "Have more questions?" %}</h3>
-                    <p class="text-xs text-muted">{% trans "Our team is ready to assist you with any privacy inquiry." %}</p>
-                </div>
-            </div>
-            <a href="{% url 'pages:contact' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-full btn-sm px-6 glow-brand font-semibold flex-shrink-0">
-                {% trans "Contact Support" %}
-            </a>
-        </div>
 
     </div>
 </div>

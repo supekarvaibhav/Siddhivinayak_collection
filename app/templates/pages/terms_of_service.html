@@ -1,174 +1,269 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
-{% block title %}{% trans "Terms of Service" %} | Siddhivinayak Collection{% endblock %}
+{% block title %}{% trans "Terms of Use" %} | Siddhivinayak Collection{% endblock %}
 
 {% block content %}
-<!-- ═══════════════════════════════════════════════
-     HERO BANNER
-     ═══════════════════════════════════════════════ -->
-<section class="relative overflow-hidden bg-gradient-to-br from-rose via-blush to-surface py-14 md:py-20 border-b border-rose">
-    <div class="absolute -top-16 -right-16 w-72 h-72 bg-brand/10 rounded-full blur-3xl animate-float"></div>
-    <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-accent/10 rounded-full blur-3xl animate-float-delayed"></div>
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-12 md:py-16">
 
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center relative z-10">
-        <span class="text-brand tracking-[0.2em] uppercase text-xs md:text-sm font-semibold block mb-2">
-            {% trans "Terms & Conditions" %}
-        </span>
-        <h1 class="text-4xl md:text-5xl font-serif font-bold text-[#3D2B33] leading-tight mb-3">
-            {% trans "Terms of" %} <span class="text-gradient">{% trans "Service" %}</span>
+    <!-- Page Header -->
+    <div class="mb-10">
+        <h1 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33] mb-2">
+            {% trans "Terms of Use" %}
         </h1>
-        <div class="inline-flex items-center gap-2 bg-white/80 border border-rose px-4 py-1.5 rounded-full text-xs text-muted shadow-sm">
-            <i class="bi bi-clock-history text-brand"></i>
-            <span>{% trans "Effective Date: August 2026" %}</span>
-        </div>
+        <p class="text-sm text-muted">{% trans "Effective Date: September 2026" %}</p>
     </div>
-</section>
 
-<!-- ═══════════════════════════════════════════════
-     POLICY CONTENT
-     ═══════════════════════════════════════════════ -->
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-    <div class="bg-white rounded-2xl border border-rose shadow-sm p-6 sm:p-10 md:p-14 space-y-10 text-[#3D2B33]">
+    <!-- Policy Content -->
+    <div class="prose prose-sm sm:prose max-w-none text-[#3D2B33] space-y-8">
 
-        <!-- Introduction -->
-        <div>
-            <p class="text-muted leading-relaxed text-base md:text-lg">
+        <p class="text-sm text-muted leading-relaxed">
+            {% blocktrans %}
+            These Terms of Use ("Terms") constitute a legally binding agreement between you ("User") and Siddhivinayak Collection ("we", "us", "our"). These Terms are published in compliance with Rule 3(1) of the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 and the Consumer Protection (E-Commerce) Rules, 2020. By accessing or using this website, you agree to be bound by these Terms.
+            {% endblocktrans %}
+        </p>
+
+        <!-- Section 1 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "1. Eligibility" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
                 {% blocktrans %}
-                Welcome to Siddhivinayak Collection. These Terms of Service ("Terms") govern your access to and use of our website, mobile interface, customer support services, and online purchases. By accessing or using our platform, you agree to be bound by these Terms and our associated policies.
+                You must be at least 18 years of age to use this website independently. If you are below 18 years of age, you may access the website only under the supervision of a parent or legal guardian who agrees to be bound by these Terms. By using this website, you represent and warrant that you have the legal capacity to enter into a binding contract under the Indian Contract Act, 1872.
                 {% endblocktrans %}
             </p>
-        </div>
+        </section>
 
-        <hr class="border-rose">
-
-        <!-- 1. Agreement to Terms -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    01
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Agreement to Terms" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "By browsing our catalog or creating an account, you represent that you are at least 18 years of age or accessing the site under the supervision of a parent or legal guardian who agrees to be bound by these Terms." %}
+        <!-- Section 2 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "2. User Account" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                To place orders, you may be required to create an account with accurate and current information. You are solely responsible for maintaining the confidentiality of your login credentials and for all activities under your account. You must notify us immediately at support@siddhivinayakcollection.com if you suspect unauthorized use of your account. We reserve the right to suspend or terminate accounts found to be in violation of these Terms.
+                {% endblocktrans %}
             </p>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 2. User Account & Responsibilities -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    02
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "User Account & Security" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "You are responsible for maintaining the confidentiality of your account credentials, password, and login sessions. You agree to notify us immediately of any unauthorized access or breach of security." %}
-            </p>
-        </section>
-
-        <hr class="border-rose">
-
-        <!-- 3. Product Representation & Pricing -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    03
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Product Descriptions & Fabric Variations" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "We make every effort to display the colors, weaves, and details of our apparel accurately. However:" %}
-            </p>
-            <ul class="space-y-2 text-sm md:text-base text-muted pl-2">
+        <!-- Section 3 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "3. Product Information & Pricing" %}
+            </h2>
+            <ul class="text-sm text-muted space-y-2 list-none pl-0">
                 <li class="flex items-start gap-2">
-                    <i class="bi bi-dot text-brand text-xl -mt-1 flex-shrink-0"></i>
-                    <span>{% trans "Actual garment colors may vary slightly due to digital screen settings, photography studio lighting, and manual dyeing processes." %}</span>
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "We endeavour to display product images, descriptions, and specifications as accurately as possible. However, actual colours may vary slightly due to screen display settings, photography conditions, and the nature of handloom and artisanal fabrics." %}</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="bi bi-dot text-brand text-xl -mt-1 flex-shrink-0"></i>
-                    <span>{% trans "Handloom and artisanal products may possess minor irregularities in weave or print, which are hall-marks of handcraft and not defects." %}</span>
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Minor irregularities in handwoven textiles are characteristic of traditional craftsmanship and shall not be considered defects." %}</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <i class="bi bi-dot text-brand text-xl -mt-1 flex-shrink-0"></i>
-                    <span>{% trans "Prices are listed in Indian National Rupees (INR) and are subject to change without prior notice." %}</span>
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "All prices are listed in Indian Rupees (₹/INR) and are inclusive of applicable GST unless stated otherwise. We reserve the right to modify prices at any time without prior notice." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "In the event of a pricing error, we reserve the right to cancel the order and issue a full refund." %}</span>
                 </li>
             </ul>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 4. Orders, Payments & Cancellations -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    04
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Orders & Payment Processing" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "We accept major payment instruments through our secure gateway (Razorpay), including UPI (Google Pay, PhonePe, Paytm), credit/debit cards, and Netbanking. Orders are confirmed only after successful payment clearance. You may request an order cancellation before the parcel is dispatched by contacting customer support." %}
+        <!-- Section 4 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "4. Orders & Payments" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed mb-3">
+                {% trans "All payments are processed through Razorpay, a PCI-DSS compliant payment gateway authorised by the Reserve Bank of India (RBI). We accept:" %}
+            </p>
+            <ul class="text-sm text-muted space-y-2 list-none pl-0">
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "UPI (Google Pay, PhonePe, Paytm, BHIM)" %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Credit and Debit Cards (Visa, Mastercard, RuPay)" %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Net Banking (all major Indian banks)" %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Digital Wallets" %}</span>
+                </li>
+            </ul>
+            <p class="text-sm text-muted leading-relaxed mt-3">
+                {% blocktrans %}
+                An order is confirmed only upon successful payment clearance. Receipt of an order confirmation email constitutes a binding contract of sale under the Indian Sale of Goods Act, 1930.
+                {% endblocktrans %}
             </p>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 5. Intellectual Property -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    05
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Intellectual Property Rights" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "All content featured on Siddhivinayak Collection — including brand names, logos, product photography, text copy, graphic banners, and software code — is the exclusive intellectual property of Siddhivinayak Collection and protected under Indian copyright and trademark statutes." %}
+        <!-- Section 5 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "5. Shipping & Delivery" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                Delivery timelines are estimates and may vary based on your location and courier availability. Please refer to our Shipping Policy for detailed delivery timelines, charges, and courier partner information. We ship to all serviceable PIN codes across India through our logistics partner Shiprocket.
+                {% endblocktrans %}
             </p>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 6. Prohibited Activities -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    06
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Prohibited Activities" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "Users agree not to exploit our platform for fraudulent transactions, automated data scraping, injecting malicious code, or engaging in abusive conduct against our personnel or brand." %}
+        <!-- Section 6 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "6. Returns, Refunds & Cancellations" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                Returns and refunds are subject to the terms outlined in our separate Refund & Cancellation Policy page. We comply with the Consumer Protection Act, 2019 and the Consumer Protection (E-Commerce) Rules, 2020 regarding return and refund obligations.
+                {% endblocktrans %}
             </p>
         </section>
 
-        <hr class="border-rose">
-
-        <!-- 7. Governing Law & Jurisdiction -->
-        <section class="space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-rose text-brand flex items-center justify-center font-bold text-sm flex-shrink-0">
-                    07
-                </div>
-                <h2 class="font-serif text-2xl font-bold text-[#3D2B33]">{% trans "Governing Law & Legal Jurisdiction" %}</h2>
-            </div>
-            <p class="text-muted text-sm md:text-base leading-relaxed">
-                {% trans "These Terms shall be interpreted in accordance with the laws of India. Any disputes arising in connection with these Terms or transactions on this website shall be subject to the exclusive jurisdiction of the competent courts in Pune, Maharashtra." %}
+        <!-- Section 7 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "7. Intellectual Property" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                All content on this website — including but not limited to the brand name "Siddhivinayak Collection", logo, product photographs, text, graphics, page layouts, and software — is the exclusive property of Siddhivinayak Collection and is protected under the Copyright Act, 1957 and the Trade Marks Act, 1999. Unauthorized reproduction, distribution, or commercial use of any content is strictly prohibited and may result in legal action.
+                {% endblocktrans %}
             </p>
         </section>
 
-        <!-- Help Box -->
-        <div class="bg-rose/50 rounded-2xl border border-rose p-6 flex flex-col sm:flex-row items-center justify-between gap-4 mt-8">
-            <div>
-                <h3 class="font-heading font-bold text-sm text-[#3D2B33]">{% trans "Questions about these Terms?" %}</h3>
-                <p class="text-xs text-muted">{% trans "Feel free to reach out to our legal and customer support team." %}</p>
+        <!-- Section 8 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "8. Prohibited Conduct" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed mb-3">
+                {% trans "While using this website, you agree not to:" %}
+            </p>
+            <ul class="text-sm text-muted space-y-2 list-none pl-0">
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Use the website for any unlawful purpose or in violation of any applicable Indian law." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Attempt to gain unauthorized access to any portion of the website, servers, or databases." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Use automated tools, bots, or scripts to scrape, crawl, or extract data from the website." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Upload malicious code, viruses, or any harmful content." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Engage in fraudulent transactions or misuse promotional coupons." %}</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <i class="bi bi-dot text-brand text-lg flex-shrink-0"></i>
+                    <span>{% trans "Impersonate another person or provide false information." %}</span>
+                </li>
+            </ul>
+        </section>
+
+        <!-- Section 9 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "9. Limitation of Liability" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                To the maximum extent permitted under Indian law, Siddhivinayak Collection shall not be liable for any indirect, incidental, special, or consequential damages arising from the use of this website, including but not limited to loss of profits, data, or goodwill. Our total liability for any claim shall not exceed the amount paid by you for the specific product in question.
+                {% endblocktrans %}
+            </p>
+        </section>
+
+        <!-- Section 10 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "10. Indemnification" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                You agree to indemnify and hold harmless Siddhivinayak Collection, its owners, employees, and affiliates from any claims, losses, damages, liabilities, or expenses (including legal fees) arising from your breach of these Terms or misuse of the website.
+                {% endblocktrans %}
+            </p>
+        </section>
+
+        <!-- Section 11 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "11. Dispute Resolution" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                In the event of any dispute arising out of or in connection with these Terms, the parties shall first attempt to resolve the matter amicably through mediation. If mediation fails within 30 days, the dispute shall be referred to arbitration under the Arbitration and Conciliation Act, 1996, with a sole arbitrator appointed by mutual agreement. The seat of arbitration shall be Pune, Maharashtra.
+                {% endblocktrans %}
+            </p>
+        </section>
+
+        <!-- Section 12 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "12. Governing Law & Jurisdiction" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                These Terms shall be governed by and construed in accordance with the laws of the Republic of India. Subject to the arbitration clause above, any legal proceedings shall be instituted exclusively before the competent courts in Pune, Maharashtra.
+                {% endblocktrans %}
+            </p>
+        </section>
+
+        <!-- Section 13 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "13. Modifications to Terms" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                We reserve the right to amend these Terms at any time. Updated Terms will be posted on this page with a revised effective date. Continued use of the website after any such changes constitutes your acceptance of the new Terms.
+                {% endblocktrans %}
+            </p>
+        </section>
+
+        <!-- Section 14 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "14. Severability" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed">
+                {% blocktrans %}
+                If any provision of these Terms is held to be invalid or unenforceable by a court of competent jurisdiction, the remaining provisions shall continue in full force and effect.
+                {% endblocktrans %}
+            </p>
+        </section>
+
+        <!-- Section 15 -->
+        <section>
+            <h2 class="text-xl font-serif font-bold text-[#3D2B33] mb-3">
+                {% trans "15. Contact Information" %}
+            </h2>
+            <p class="text-sm text-muted leading-relaxed mb-3">
+                {% trans "For any questions or concerns regarding these Terms, please contact us:" %}
+            </p>
+            <div class="bg-surface rounded-lg border border-rose/60 p-5 text-sm text-muted space-y-1">
+                <p><strong class="text-[#3D2B33]">{% trans "Business Name:" %}</strong> {% trans "Siddhivinayak Collection" %}</p>
+                <p><strong class="text-[#3D2B33]">{% trans "Address:" %}</strong> {% trans "Main Market Road, Pune, Maharashtra — 411002, India" %}</p>
+                <p><strong class="text-[#3D2B33]">{% trans "Email:" %}</strong> <a href="mailto:support@siddhivinayakcollection.com" class="text-brand hover:underline">support@siddhivinayakcollection.com</a></p>
+                <p><strong class="text-[#3D2B33]">{% trans "Phone:" %}</strong> +91 98765 43210 ({% trans "Mon–Sat, 10:00 AM – 6:00 PM IST" %})</p>
             </div>
-            <a href="{% url 'pages:contact' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-full btn-sm px-6 glow-brand font-semibold flex-shrink-0">
-                {% trans "Contact Support" %}
-            </a>
-        </div>
+        </section>
 
     </div>
 </div>
