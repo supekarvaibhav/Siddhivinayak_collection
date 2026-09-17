@@ -25,6 +25,14 @@
          quantity: 1,
          mainImage: '{{ product.primary_image.image.url|default:'' }}',
          
+         init() {
+             const inStock = this.variants.filter(v => v.stock > 0);
+             const uniqueSizes = [...new Set(inStock.filter(v => v.size && v.size.trim() !== '').map(v => v.size))];
+             const uniqueColors = [...new Set(inStock.filter(v => v.color && v.color.trim() !== '').map(v => v.color))];
+             if (uniqueSizes.length === 1) this.selectedSize = uniqueSizes[0];
+             if (uniqueColors.length === 1) this.selectedColor = uniqueColors[0];
+         },
+         
          get matchingVariant() {
              return this.variants.find(v => 
                  (this.selectedSize === null || v.size === this.selectedSize) && 
