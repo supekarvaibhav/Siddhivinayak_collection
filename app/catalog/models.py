@@ -179,34 +179,33 @@ class Product(models.Model):
     @property
     def primary_image(self):
         """Return the primary product image or first available."""
-        img = self.images.filter(is_primary=True).first()
-        if not img:
-            img = self.images.first()
-        return img
+        all_images = list(self.images.all())
+        if not all_images:
+            return None
+        for img in all_images:
+            if img.is_primary:
+                return img
+        return all_images[0]
 
     @property
     def in_stock(self):
         """True if any variant has stock > 0."""
-        return self.variants.filter(stock__gt=0).exists()
+        return any(v.stock > 0 for v in self.variants.all())
 
     @property
     def available_sizes(self):
         """Return distinct sizes with stock."""
-        return (
-            self.variants.filter(stock__gt=0)
-            .values_list('size', flat=True)
-            .distinct()
-            .order_by('size')
-        )
+        return sorted({v.size for v in self.variants.all() if v.stock > 0 and v.size})
 
     @property
     def available_colors(self):
         """Return distinct colors with stock."""
-        return (
-            self.variants.filter(stock__gt=0)
-            .values('color', 'color_code')
-            .distinct()
-        )
+        colors = {}
+        for v in self.variants.all():
+            if v.stock > 0 and v.color:
+                if v.color not in colors:
+                    colors[v.color] = v.color_code
+        return [{'color': c, 'color_code': cc} for c, cc in colors.items()]
 
 
 class ProductVariant(models.Model):
