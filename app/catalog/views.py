@@ -6,25 +6,38 @@ from .models import Category, Product
 from offers.models import Banner, InstagramPost
 
 
+from django.core.cache import cache
+
 def home(request):
     """Homepage: banners, featured products, new arrivals, category highlights."""
-    banners = Banner.objects.active()
-    featured = Product.objects.filter(
-        is_active=True, is_featured=True
-    ).select_related('category').prefetch_related('images', 'variants')[:8]
-    new_arrivals = Product.objects.filter(
-        is_active=True, is_new_arrival=True
-    ).select_related('category').prefetch_related('images', 'variants')[:8]
-    root_categories = Category.objects.filter(
-        parent=None, is_active=True
-    ).prefetch_related('children')
-    instagram_posts = InstagramPost.objects.filter(is_active=True).order_by('display_order', '-created_at')[:6]
+    banners = cache.get('home_banners')
+    if banners is None:
+        banners = list(Banner.objects.active())
+        cache.set('home_banners', banners, 300)
+
+    featured = cache.get('home_featured')
+    if featured is None:
+        featured = list(Product.objects.filter(
+            is_active=True, is_featured=True
+        ).select_related('category').prefetch_related('images', 'variants')[:8])
+        cache.set('home_featured', featured, 300)
+
+    new_arrivals = cache.get('home_new_arrivals')
+    if new_arrivals is None:
+        new_arrivals = list(Product.objects.filter(
+            is_active=True, is_new_arrival=True
+        ).select_related('category').prefetch_related('images', 'variants')[:8])
+        cache.set('home_new_arrivals', new_arrivals, 300)
+
+    instagram_posts = cache.get('home_instagram_posts')
+    if instagram_posts is None:
+        instagram_posts = list(InstagramPost.objects.filter(is_active=True).order_by('display_order', '-created_at')[:6])
+        cache.set('home_instagram_posts', instagram_posts, 300)
 
     return render(request, 'home.html', {
         'banners': banners,
         'featured_products': featured,
         'new_arrivals': new_arrivals,
-        'root_categories': root_categories,
         'instagram_posts': instagram_posts,
     })
 
