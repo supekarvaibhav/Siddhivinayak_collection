@@ -2,12 +2,15 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from catalog.models import ProductVariant
 from .cart import Cart
 
 
 @require_POST
+@login_required
 def cart_add(request):
     """Add a variant to the cart. Expects variant_id and quantity in POST."""
     cart = Cart(request)
@@ -36,6 +39,7 @@ def cart_add(request):
 
 
 @require_POST
+@login_required
 def cart_update(request):
     """Update the quantity of a cart item."""
     cart = Cart(request)
@@ -56,6 +60,7 @@ def cart_update(request):
 
 
 @require_POST
+@login_required
 def cart_remove(request):
     """Remove an item from the cart entirely."""
     cart = Cart(request)
