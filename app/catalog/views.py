@@ -106,7 +106,9 @@ def product_detail(request, slug):
     )
     related = Product.objects.filter(
         category=product.category, is_active=True
-    ).exclude(pk=product.pk).prefetch_related('images', 'variants')[:4]
+    ).exclude(pk=product.pk).select_related(
+        'category'
+    ).prefetch_related('images', 'variants')[:4]
 
     # Check if user has wishlisted this product
     is_wishlisted = False
@@ -133,6 +135,13 @@ def search_view(request):
             is_active=True
         ).distinct().select_related('category').prefetch_related('images', 'variants')
 
+    # HTMX live search — return lightweight partial with limited results
+    if request.headers.get('HX-Request'):
+        return render(request, 'catalog/_search_results.html', {
+            'query': query,
+            'products': products[:5],
+        })
+
     paginator = Paginator(products, 12)
     page = request.GET.get('page')
     products_page = paginator.get_page(page)
@@ -141,3 +150,4 @@ def search_view(request):
         'query': query,
         'products': products_page,
     })
+

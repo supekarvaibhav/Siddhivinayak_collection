@@ -41,7 +41,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <!-- HTMX -->
-    <script src="https://unpkg.com/htmx.org@2.0.0"></script>
+    <script defer src="https://unpkg.com/htmx.org@2.0.0"></script>
     
     <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.0/dist/cdn.min.js"></script>
@@ -292,7 +292,7 @@
                     <li class="menu-title mt-4">{% trans "Shop by Category" %}</li>
                     {% for root in root_categories %}
                     <li>
-                        {% if root.children.exists %}
+                        {% if root.children.all %}
                         <details>
                             <summary class="font-medium">{{ root.name }}</summary>
                             <ul>

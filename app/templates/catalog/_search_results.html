@@ -1,0 +1,35 @@
+{% load i18n %}
+{% if products %}
+<ul class="menu p-2">
+    {% for product in products %}
+    <li>
+        <a href="{{ product.get_absolute_url }}" class="flex items-center gap-3 p-2 rounded-xl hover:bg-rose transition-colors">
+            {% if product.primary_image %}
+            <img src="{{ product.primary_image.image.url }}" alt="{{ product.name }}" class="w-12 h-14 object-cover rounded-lg flex-shrink-0 bg-rose/40">
+            {% else %}
+            <div class="w-12 h-14 rounded-lg bg-rose/40 flex items-center justify-center flex-shrink-0">
+                <i class="bi bi-image text-muted/40"></i>
+            </div>
+            {% endif %}
+            <div class="flex-grow min-w-0">
+                <div class="font-medium text-sm text-[#3D2B33] truncate">{{ product.name }}</div>
+                <div class="text-xs text-muted">{{ product.category.name }}</div>
+                <div class="text-sm font-bold text-brand">₹{{ product.effective_price }}</div>
+            </div>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+{% if products.paginator.count > 5 %}
+<div class="text-center p-3 border-t border-rose">
+    <a href="{% url 'catalog:search' %}?q={{ query }}" class="text-brand font-semibold text-sm hover:underline">
+        {% trans "View all" %} {{ products.paginator.count }} {% trans "results" %} →
+    </a>
+</div>
+{% endif %}
+{% elif query %}
+<div class="p-6 text-center text-muted">
+    <i class="bi bi-search text-2xl mb-2 block opacity-40"></i>
+    <p class="text-sm">{% trans "No products found for" %} "<span class="font-bold">{{ query }}</span>"</p>
+</div>
+{% endif %}

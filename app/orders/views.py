@@ -131,7 +131,10 @@ def order_confirmation(request, order_id):
 def order_detail(request, order_id):
     """View a single order's details and tracking."""
     order = get_object_or_404(
-        Order.objects.prefetch_related('items'),
+        Order.objects.prefetch_related(
+            'items__product__images',
+            'items__variant',
+        ),
         id=order_id, user=request.user
     )
     return render(request, 'orders/detail.html', {'order': order})
@@ -140,5 +143,5 @@ def order_detail(request, order_id):
 @login_required
 def order_history(request):
     """List all orders for the logged-in user."""
-    orders = Order.objects.filter(user=request.user).order_by('-created_at')
+    orders = Order.objects.filter(user=request.user).prefetch_related('items').order_by('-created_at')
     return render(request, 'orders/history.html', {'orders': orders})
