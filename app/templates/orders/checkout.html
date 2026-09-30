@@ -201,6 +201,9 @@
 <script>
     document.querySelectorAll('#newAddressModal input, #newAddressModal select, #newAddressModal textarea').forEach(el => {
         el.classList.add('input', 'input-bordered', 'border-rose', 'focus:border-brand', 'focus:ring-2', 'focus:ring-brand/20', 'rounded-xl', 'w-full');
+        el.style.backgroundColor = '#ffffff';
+        el.style.color = '#3D2B33';
+        el.style.colorScheme = 'light';
     });
 
     /* ── Use My Location: Geolocation API + OpenStreetMap Nominatim ── */
