@@ -158,14 +158,23 @@
 
 <!-- New Address Modal -->
 <dialog id="newAddressModal" class="modal modal-bottom sm:modal-middle">
-    <div class="modal-box p-0 overflow-hidden bg-white rounded-2xl sm:rounded-3xl border border-rose shadow-xl">
+    <div class="modal-box p-0 overflow-hidden bg-white rounded-2xl sm:rounded-3xl border border-rose shadow-xl max-h-[90vh] sm:max-h-[85vh] flex flex-col">
         <form method="dialog">
             <button class="btn btn-sm btn-circle btn-ghost text-muted hover:text-[#3D2B33] absolute right-3 top-3 z-10"><i class="bi bi-x-lg"></i></button>
         </form>
-        <div class="p-6 sm:p-8 bg-white">
+        <!-- Fixed header -->
+        <div class="p-6 sm:p-8 pb-2 sm:pb-2 bg-white flex-shrink-0">
             <span class="text-brand tracking-[0.2em] uppercase text-xs font-semibold block mb-1">{% trans "New Location" %}</span>
-            <h3 class="font-bold text-2xl font-serif text-[#3D2B33] mb-6">{% trans "Add New Address" %}</h3>
-            <form action="{% url 'accounts:address_add' %}" method="POST">
+            <h3 class="font-bold text-2xl font-serif text-[#3D2B33] mb-4">{% trans "Add New Address" %}</h3>
+            <!-- Use My Location Button -->
+            <button type="button" id="useLocationBtn" onclick="useMyLocation()" class="btn btn-sm btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl gap-1.5">
+                <i class="bi bi-geo-alt-fill"></i> {% trans "Use My Location" %}
+            </button>
+            <div id="locationStatus" class="hidden text-xs mt-2 px-1"></div>
+        </div>
+        <!-- Scrollable form body -->
+        <div class="p-6 sm:p-8 pt-3 sm:pt-3 bg-white overflow-y-auto flex-grow min-h-0">
+            <form action="{% url 'accounts:address_add' %}" method="POST" id="addressForm">
                 {% csrf_token %}
                 <input type="hidden" name="next" value="{% url 'orders:checkout' %}">
                 <div class="space-y-4">
@@ -192,6 +201,96 @@
 <script>
     document.querySelectorAll('#newAddressModal input, #newAddressModal select, #newAddressModal textarea').forEach(el => {
         el.classList.add('input', 'input-bordered', 'border-rose', 'focus:border-brand', 'focus:ring-2', 'focus:ring-brand/20', 'rounded-xl', 'w-full');
+        el.style.backgroundColor = '#ffffff';
+        el.style.color = '#3D2B33';
+        el.style.colorScheme = 'light';
     });
+
+    /* ── Use My Location: Geolocation API + OpenStreetMap Nominatim ── */
+    function useMyLocation() {
+        const btn = document.getElementById('useLocationBtn');
+        const status = document.getElementById('locationStatus');
+
+        if (!navigator.geolocation) {
+            showLocationStatus('Your browser does not support location services.', 'error');
+            return;
+        }
+
+        // Show loading state
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loading loading-spinner loading-xs"></span> Detecting location…';
+        showLocationStatus('Requesting your location…', 'info');
+
+        navigator.geolocation.getCurrentPosition(
+            function(position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                showLocationStatus('Location found! Fetching address…', 'info');
+
+                // Reverse geocode using OpenStreetMap Nominatim (free, no API key needed)
+                fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1&accept-language=en`, {
+                    headers: { 'User-Agent': 'SiddhivinayakCollection/1.0' }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    const addr = data.address || {};
+
+                    // Build address line 1 from available components
+                    const line1Parts = [
+                        addr.house_number,
+                        addr.road || addr.pedestrian || addr.footway,
+                        addr.neighbourhood || addr.suburb
+                    ].filter(Boolean);
+
+                    const line2Parts = [
+                        addr.village || addr.hamlet || addr.town,
+                        addr.county || addr.state_district
+                    ].filter(Boolean);
+
+                    // Fill form fields
+                    const form = document.getElementById('addressForm');
+                    const setVal = (name, value) => {
+                        const el = form.querySelector('[name="' + name + '"]');
+                        if (el && value) el.value = value;
+                    };
+
+                    setVal('address_line_1', line1Parts.join(', ') || (data.display_name ? data.display_name.split(',').slice(0, 3).join(',').trim() : ''));
+                    setVal('address_line_2', line2Parts.join(', '));
+                    setVal('city', addr.city || addr.town || addr.village || addr.county || '');
+                    setVal('state', addr.state || '');
+                    setVal('pincode', addr.postcode || '');
+
+                    showLocationStatus('✓ Address auto-filled from your location!', 'success');
+                    resetLocationBtn();
+                })
+                .catch(function(err) {
+                    console.error('Reverse geocoding failed:', err);
+                    showLocationStatus('Could not fetch address. Please enter manually.', 'error');
+                    resetLocationBtn();
+                });
+            },
+            function(error) {
+                var msg = 'Location access denied. Please allow location in your browser settings.';
+                if (error.code === 2) msg = 'Location unavailable. Please try again.';
+                if (error.code === 3) msg = 'Location request timed out. Please try again.';
+                showLocationStatus(msg, 'error');
+                resetLocationBtn();
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+        );
+
+        function resetLocationBtn() {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-geo-alt-fill"></i> {% trans "Use My Location" %}';
+        }
+
+        function showLocationStatus(message, type) {
+            status.classList.remove('hidden', 'text-brand', 'text-error', 'text-emerald-600');
+            if (type === 'success') status.classList.add('text-emerald-600');
+            else if (type === 'error') status.classList.add('text-error');
+            else status.classList.add('text-brand');
+            status.textContent = message;
+        }
+    }
 </script>
 {% endblock %}
