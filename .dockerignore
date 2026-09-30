@@ -1,0 +1,53 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+.Python
+
+# Environment
+.env
+*.env
+
+# Local media (use Cloudinary in production)
+app/media/
+
+# Collected static (regenerated at build/deploy)
+app/staticfiles/
+
+# Git
+.git/
+.gitignore
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Demo assets (not needed in container)
+demo products/
+Logo/
+
+# Node (if added later)
+node_modules/
+npm-debug.log
+
+# Migration lock docs (docs only)
+MIGRATION_LOCK.md
+CONTRIBUTING.md
+README.md

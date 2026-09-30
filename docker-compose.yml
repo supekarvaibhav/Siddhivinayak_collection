@@ -1,78 +1,22 @@
 services:
-  db:
-    image: postgres:15-alpine
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    environment:
-      - POSTGRES_DB=siddhivinayak_db
-      - POSTGRES_USER=siddhivinayak_user
-      - POSTGRES_PASSWORD=siddhivinayak_password
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U siddhivinayak_user -d siddhivinayak_db"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-
   web:
     build: .
-    # No bind mount — code baked into image (V: drive not reliably accessible by Docker WSL2)
-    command: bash -c "python manage.py migrate && python manage.py collectstatic --noinput && exec gunicorn siddhivinayak.wsgi:application --bind 0.0.0.0:8000 --workers 3"
-    volumes:
-      - static_volume:/app/app/staticfiles
+    command: >
+      bash -c "python manage.py migrate --noinput &&
+               python manage.py collectstatic --noinput &&
+               exec gunicorn siddhivinayak.wsgi:application
+               --bind 0.0.0.0:8000
+               --workers 2
+               --timeout 120
+               --access-logfile -
+               --error-logfile -"
     ports:
       - "8000:8000"
     env_file:
       - .env
-    environment:
-      - REDIS_URL=redis://redis:6379/0
-    dns:
-      - 8.8.8.8
-      - 8.8.4.4
-    depends_on:
-      redis:
-        condition: service_started
     restart: unless-stopped
-
-  celery_worker:
-    build: .
-    command: celery -A siddhivinayak worker -l info
-    working_dir: /app/app
-    # No bind mount — code baked into image
-    env_file:
-      - .env
-    environment:
-      - REDIS_URL=redis://redis:6379/0
-    dns:
-      - 8.8.8.8
-      - 8.8.4.4
-    depends_on:
-      - redis
-      - web
-    restart: unless-stopped
-
-  nginx:
-    build:
-      context: ./nginx
-      dockerfile: Dockerfile
-    ports:
-      - "80:80"
-      - "443:443"
     volumes:
       - static_volume:/app/app/staticfiles
-    depends_on:
-      - web
-    restart: unless-stopped
 
 volumes:
-  postgres_data:
-  redis_data:
   static_volume:

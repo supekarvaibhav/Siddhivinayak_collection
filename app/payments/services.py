@@ -39,8 +39,29 @@ def finalize_payment(order):
         order.status = Order.Status.PAID
         order.save(update_fields=['status'])
 
-    # Trigger background email task
-    from orders.tasks import send_order_confirmation_email
-    send_order_confirmation_email.delay(order.id)
+    try:
+        from django.core.mail import EmailMultiAlternatives
+        from django.template.loader import render_to_string
+        from django.conf import settings
+        if order.user and order.user.email:
+            subject = f"Order Confirmation - #{order.order_number}"
+            text_content = (
+                f"Hi {order.full_name},\n\n"
+                f"Thank you for your order #{order.order_number} at Siddhivinayak Collection.\n"
+                f"Your total is ₹{order.final_amount}.\n\n"
+                f"We will notify you once it ships."
+            )
+            html_content = render_to_string('emails/order_confirmation.html', {'order': order})
+            msg = EmailMultiAlternatives(
+                subject=subject,
+                body=text_content,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                to=[order.user.email]
+            )
+            msg.attach_alternative(html_content, "text/html")
+            msg.send()
+            logger.info(f"Order confirmation email sent for {order.order_number}")
+    except Exception as e:
+        logger.error(f"Failed to send confirmation email for {order.order_number}: {e}")
 
     return order
