@@ -1,5 +1,5 @@
-{% if cart.get_total_items > 0 %}
+{% if cart|length > 0 %}
     <span class="badge badge-sm indicator-item bg-brand text-white border-none font-semibold {% if mobile %}px-1 h-4 min-w-[1rem] -mt-1 -mr-1 text-[10px]{% else %}shadow-sm{% endif %}">
-        {{ cart.get_total_items }}
+        {{ cart|length }}
     </span>
 {% endif %}

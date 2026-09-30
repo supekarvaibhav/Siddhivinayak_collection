@@ -114,7 +114,14 @@ def address_delete(request, pk):
 @login_required
 def wishlist_view(request):
     """Display the user's wishlist."""
-    items = Wishlist.objects.filter(user=request.user).select_related('product')
+    items = Wishlist.objects.filter(
+        user=request.user
+    ).select_related(
+        'product__category'
+    ).prefetch_related(
+        'product__images',
+        'product__variants',
+    )
     return render(request, 'accounts/wishlist.html', {'products': [item.product for item in items]})
 
 
