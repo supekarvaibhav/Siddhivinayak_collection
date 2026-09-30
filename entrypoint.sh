@@ -1,11 +1,11 @@
 #!/bin/sh
 set -e
 
-echo 'Running database migrations...'
+echo Running database migrations...
 python manage.py migrate --noinput
 
-echo 'Collecting static files...'
+echo Collecting static files...
 python manage.py collectstatic --noinput
 
-echo 'Starting Gunicorn...'
-exec gunicorn siddhivinayak.wsgi:application --bind 0.0.0.0: --workers 2 --timeout 120 --access-logfile - --error-logfile -
+echo Startup complete. Handing off to gunicorn...
+exec gunicorn siddhivinayak.wsgi:application -c /app/gunicorn.conf.py

@@ -3,9 +3,7 @@ builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"
 
 [deploy]
-# CRITICAL: Railway runs startCommand in exec form (no shell), so $PORT
-# would be literal. We must wrap in /bin/sh -c to enable variable expansion.
-startCommand = "/bin/sh -c 'cd /app/app && python manage.py migrate --noinput && python manage.py collectstatic --noinput && exec gunicorn siddhivinayak.wsgi:application -c /app/gunicorn.conf.py'"
+startCommand = "gunicorn siddhivinayak.wsgi:application -c /app/gunicorn.conf.py"
 healthcheckPath = "/en/"
 healthcheckTimeout = 60
 restartPolicyType = "ON_FAILURE"
