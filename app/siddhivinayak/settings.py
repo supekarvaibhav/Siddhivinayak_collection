@@ -24,12 +24,17 @@ ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=Csv(
 if not DEBUG:
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
-    SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
+    # Set SECURE_SSL_REDIRECT=False on Railway/Render (they handle SSL at proxy)
+    # Set SECURE_SSL_REDIRECT=True on self-hosted VPS with your own nginx+SSL
+    SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=False, cast=bool)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
+    # Trust Railway/Render/Heroku proxy headers
+    USE_X_FORWARDED_HOST = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 # ──────────────────────────────────────────────
 # Application definition
 # ──────────────────────────────────────────────
@@ -199,22 +204,28 @@ LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
 # ──────────────────────────────────────────────
-# Caching & Sessions (Redis)
+# Cache & Sessions — Upstash Redis
 # ──────────────────────────────────────────────
-if config('USE_LOCAL_CACHE', default=False, cast=bool):
-    CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-            'LOCATION': 'unique-snowflake',
-        }
+# Get your free Redis URL from: https://console.upstash.com
+# Create a database → copy the "Redis URL" (starts with rediss://)
+# Add to .env: REDIS_URL=rediss://default:PASSWORD@HOST.upstash.io:6379
+#
+# Upstash free tier: 10,000 commands/day — more than enough for a new store.
+# Sessions, cart, homepage cache, Shiprocket token all stored in Redis.
+CACHES = {
+    'default': {
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': config('REDIS_URL', default='redis://127.0.0.1:6379/0'),
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+            # Required for Upstash TLS connections (rediss://)
+            'CONNECTION_POOL_KWARGS': {
+                'ssl_cert_reqs': None,
+            },
+        },
+        'KEY_PREFIX': 'sc',  # sc = siddhivinayak_collection (avoids key collisions)
     }
-else:
-    CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-            'LOCATION': config('REDIS_URL', default='redis://127.0.0.1:6379/0'),
-        }
-    }
+}
 SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
 SESSION_CACHE_ALIAS = 'default'
 CART_SESSION_ID = 'cart'
@@ -232,16 +243,7 @@ ADMIN_SITE_HEADER = 'Siddhivinayak Collection — Admin'
 ADMIN_SITE_TITLE = 'Siddhivinayak Admin'
 ADMIN_INDEX_TITLE = 'Store Management'
 
-# ──────────────────────────────────────────────
-# Celery Config
-# ──────────────────────────────────────────────
-CELERY_BROKER_URL = config('REDIS_URL', default='redis://127.0.0.1:6379/0')
-CELERY_RESULT_BACKEND = config('REDIS_URL', default='redis://127.0.0.1:6379/0')
-CELERY_ACCEPT_CONTENT = ['json']
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_TIMEZONE = TIME_ZONE
-if config('USE_LOCAL_CACHE', default=False, cast=bool):
-    CELERY_TASK_ALWAYS_EAGER = True
+
 
 # ──────────────────────────────────────────────
 # Email Config (Brevo / Sendinblue SMTP)

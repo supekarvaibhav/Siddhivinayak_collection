@@ -74,11 +74,18 @@ def payment_callback(request):
         cart = Cart(request)
         cart.clear()
 
-        # Trigger Shiprocket shipment creation via Celery
-        from orders.tasks import push_order_to_shiprocket
-        push_order_to_shiprocket.delay(order.id)
-
         messages.success(request, _('Payment successful! Your order has been placed.'))
+
+        from delivery.utils import create_shiprocket_order
+        try:
+            sr_order_id, sr_shipment_id = create_shiprocket_order(order)
+            if sr_order_id:
+                order.shiprocket_order_id = str(sr_order_id)
+                order.shiprocket_shipment_id = str(sr_shipment_id)
+                order.save(update_fields=['shiprocket_order_id', 'shiprocket_shipment_id'])
+        except Exception as e:
+            logger.warning(f'Shiprocket push failed for order {order.order_number}: {e}')
+
         return redirect('orders:confirmation', order_id=order.id)
     else:
         logger.warning(f'Payment signature verification failed for order {order.order_number}')

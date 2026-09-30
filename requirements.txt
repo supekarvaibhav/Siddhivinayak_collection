@@ -1,18 +1,30 @@
+# ─── Core Django ───────────────────────────────────────────────────────────────
 Django>=5.1,<5.2
 Pillow>=10.0
-django-modeltranslation>=0.19
-django-import-export>=4.0
+gunicorn>=22.0
+python-decouple>=3.8
+
+# ─── Database ──────────────────────────────────────────────────────────────────
+psycopg2-binary>=2.9
+dj-database-url>=2.1
+
+# ─── Storage & Media ───────────────────────────────────────────────────────────
 django-cloudinary-storage>=0.3.0
 cloudinary>=1.40
-redis>=5.0
-django-redis>=5.4
-django-htmx>=1.19
-sentry-sdk[django]>=2.0
+whitenoise>=6.5
+
+# ─── Payment & Shipping ────────────────────────────────────────────────────────
 razorpay>=1.4
 requests>=2.31
-python-decouple>=3.8
-dj-database-url>=2.1
-gunicorn>=22.0
-psycopg2-binary>=2.9
-whitenoise>=6.5
-celery>=5.4.0
+
+# ─── Django Extensions ─────────────────────────────────────────────────────────
+django-modeltranslation>=0.19
+django-import-export>=4.0
+django-htmx>=1.19
+
+# ─── Cache & Sessions (Upstash Redis) ──────────────────────────────────────────
+redis>=5.0
+django-redis>=5.4
+
+# ─── Monitoring ────────────────────────────────────────────────────────────────
+sentry-sdk[django]>=2.0
