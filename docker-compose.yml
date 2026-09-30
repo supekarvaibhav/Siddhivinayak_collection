@@ -3,13 +3,8 @@ services:
     build: .
     command: >
       bash -c "python manage.py migrate --noinput &&
-               python manage.py collectstatic --noinput &&
-               exec gunicorn siddhivinayak.wsgi:application
-               --bind 0.0.0.0:8000
-               --workers 2
-               --timeout 120
-               --access-logfile -
-               --error-logfile -"
+      python manage.py collectstatic --noinput &&
+      exec gunicorn siddhivinayak.wsgi:application -c /app/gunicorn.conf.py"
     ports:
       - "8000:8000"
     env_file:
