@@ -369,3 +369,27 @@ def auto_delete_category_image_on_delete(sender, instance, **kwargs):
     """Deletes image from Cloudinary when the Category is deleted."""
     if instance.image:
         instance.image.delete(save=False)
+
+# -----------------------------------------------------------------------------
+# Signals for Auto-Clearing Redis Cache
+# -----------------------------------------------------------------------------
+from django.core.cache import cache
+from django.db.models.signals import post_save
+
+def clear_catalog_cache(sender, **kwargs):
+    """
+    Instantly wipes the homepage Redis cache whenever a Product or Category 
+    is added, updated, or deleted. This prevents "ghost" products from showing up.
+    """
+    cache.delete_many([
+        'home_featured',
+        'home_new_arrivals',
+        'home_banners',
+        'home_instagram_posts'
+    ])
+
+# Connect the cache clearer to both save and delete actions for Products & Categories
+post_save.connect(clear_catalog_cache, sender=Product)
+post_delete.connect(clear_catalog_cache, sender=Product)
+post_save.connect(clear_catalog_cache, sender=Category)
+post_delete.connect(clear_catalog_cache, sender=Category)
