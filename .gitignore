@@ -9,3 +9,7 @@ media/
 staticfiles/
 .DS_Store
 *.log
+
+# Node / Tailwind build
+node_modules/
+app/static/css/tailwind.output.css

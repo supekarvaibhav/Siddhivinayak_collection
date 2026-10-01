@@ -7,46 +7,48 @@
     <title>{% block title %}Siddhivinayak Collection{% endblock %} | {% trans "One Stop Family Shop" %}</title>
     <meta name="description" content="{% block meta_description %}{% trans 'Shop the latest fashion for Kids, Mens & Womens at Siddhivinayak Collection. Quality clothing at best prices with home delivery across India.' %}{% endblock %}">
 
-    <!-- Google Fonts -->
+    <!-- ═══ Pre-built Tailwind CSS + DaisyUI (compiled at deploy time) ════════
+         Replaces the heavy CDN script that compiled Tailwind in the browser.
+         This single file is gzip-compressed by WhiteNoise (~20 KB on the wire
+         vs the old 360 KB Tailwind engine + separate DaisyUI download).
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <link rel="stylesheet" href="{% static 'css/tailwind.output.css' %}">
+
+    <!-- ═══ Google Fonts — non-render-blocking ═══════════════════════════════
+         The media="print" trick: browser downloads the font CSS without
+         blocking render. The onload handler switches it to media="all" once
+         the stylesheet is fully loaded so fonts apply instantly after load.
+         The <noscript> fallback covers JS-disabled environments.
+         display=swap is already in the URL so text shows in the system font
+         while the web font downloads — no invisible text (FOIT).
+    ══════════════════════════════════════════════════════════════════════════ -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preload" as="style"
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap">
+    </noscript>
 
-    <!-- Tailwind CSS + DaisyUI via CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.10.2/dist/full.min.css" rel="stylesheet" type="text/css" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand:   { DEFAULT: '#D4638F', dark: '#B84872', light: '#E899B8' },
-                        accent:  { DEFAULT: '#C8956E' },   // Champagne Gold
-                        rose:    { DEFAULT: '#F9E8EF' },   // Blush Mist
-                        blush:   { DEFAULT: '#FFF0F5' },   // Lavender Blush
-                        surface: { DEFAULT: '#FDECE4' },   // Warm Peach
-                        muted:   { DEFAULT: '#8B7E82' },   // Warm Taupe
-                    },
-                    fontFamily: {
-                        heading: ['Outfit', 'sans-serif'],
-                        body:    ['DM Sans', 'sans-serif'],
-                        serif:   ['Cormorant Garamond', 'serif']
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- ═══ Bootstrap Icons — non-render-blocking ════════════════════════════
+         Same media trick. Icons are decorative — they must not block render.
+    ══════════════════════════════════════════════════════════════════════════ -->
+    <link rel="preload" as="style"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+          onload="this.onload=null;this.rel='stylesheet'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    </noscript>
 
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
-    <!-- HTMX -->
+    <!-- ═══ HTMX + Alpine.js — deferred (non-blocking) ══════════════════════
+         defer ensures these scripts execute after HTML is parsed but before
+         DOMContentLoaded. The page renders fully without waiting for them.
+    ══════════════════════════════════════════════════════════════════════════ -->
     <script defer src="https://unpkg.com/htmx.org@2.0.0"></script>
-    
-    <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.0/dist/cdn.min.js"></script>
 
-    <!-- Design System Styles -->
+    <!-- Design System Styles (custom animations, glass-card, gradients, etc.) -->
     <style>
         body { font-family: 'DM Sans', sans-serif; background-color: #FDECE4; color: #3D2B33; }
         h1, h2, h3, h4, h5, h6, .font-heading { font-family: 'Outfit', sans-serif; }

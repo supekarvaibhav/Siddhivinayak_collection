@@ -1,0 +1,13 @@
+{
+  "name": "siddhivinayak-collection",
+  "version": "1.0.0",
+  "description": "Tailwind CSS build for Siddhivinayak Collection",
+  "scripts": {
+    "build:css": "tailwindcss -i ./app/static/css/tailwind.input.css -o ./app/static/css/tailwind.output.css --minify",
+    "watch:css": "tailwindcss -i ./app/static/css/tailwind.input.css -o ./app/static/css/tailwind.output.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.4",
+    "daisyui": "^4.10.2"
+  }
+}

@@ -1,0 +1,8 @@
+/* Tailwind CSS entry point for Siddhivinayak Collection
+   This file is compiled by the Tailwind CLI into tailwind.output.css
+   DO NOT import this file directly in templates — use tailwind.output.css
+*/
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
