@@ -345,3 +345,27 @@ class ProductVideo(models.Model):
 
     def __str__(self):
         return f'{self.product.name} — Video {self.display_order}'
+
+# -----------------------------------------------------------------------------
+# Signals for Auto-Deleting Media from Cloudinary
+# -----------------------------------------------------------------------------
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
+
+@receiver(post_delete, sender=ProductImage)
+def auto_delete_product_image_on_delete(sender, instance, **kwargs):
+    """Deletes image from Cloudinary when the ProductImage is deleted."""
+    if instance.image:
+        instance.image.delete(save=False)
+
+@receiver(post_delete, sender=ProductVideo)
+def auto_delete_product_video_on_delete(sender, instance, **kwargs):
+    """Deletes video from Cloudinary when the ProductVideo is deleted."""
+    if instance.video:
+        instance.video.delete(save=False)
+
+@receiver(post_delete, sender=Category)
+def auto_delete_category_image_on_delete(sender, instance, **kwargs):
+    """Deletes image from Cloudinary when the Category is deleted."""
+    if instance.image:
+        instance.image.delete(save=False)
