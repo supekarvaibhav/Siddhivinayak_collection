@@ -180,7 +180,12 @@
                         <li class="menu-title px-4 py-2">{% trans "Hi," %} {{ user.first_name|default:user.username }}</li>
                         <li><a href="{% url 'accounts:profile' %}"><i class="bi bi-person-badge"></i> {% trans "My Profile" %}</a></li>
                         <li><a href="{% url 'orders:history' %}"><i class="bi bi-box-seam"></i> {% trans "My Orders" %}</a></li>
-                        <li><a href="{% url 'accounts:logout' %}" class="text-error"><i class="bi bi-box-arrow-right"></i> {% trans "Logout" %}</a></li>
+                        <li>
+                            <form action="{% url 'accounts:logout' %}" method="post" class="p-0">
+                                {% csrf_token %}
+                                <button type="submit" class="text-error w-full text-left px-4 py-2"><i class="bi bi-box-arrow-right"></i> {% trans "Logout" %}</button>
+                            </form>
+                        </li>
                     {% else %}
                         <li><a href="{% url 'accounts:login' %}">{% trans "Login" %}</a></li>
                         <li><a href="{% url 'accounts:signup' %}">{% trans "Register" %}</a></li>
@@ -279,7 +284,10 @@
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <a href="{% url 'orders:history' %}" class="btn btn-outline btn-sm">{% trans "Orders" %}</a>
-                            <a href="{% url 'accounts:logout' %}" class="btn btn-outline btn-error btn-sm">{% trans "Logout" %}</a>
+                            <form action="{% url 'accounts:logout' %}" method="post" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline btn-error btn-sm w-full">{% trans "Logout" %}</button>
+                            </form>
                         </div>
                     {% else %}
                         <a href="{% url 'accounts:login' %}" class="btn btn-brand w-full mb-2">{% trans "Login" %}</a>

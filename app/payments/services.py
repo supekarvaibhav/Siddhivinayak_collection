@@ -1,4 +1,6 @@
 import logging
+from django.db.models.functions import Greatest
+from django.db.models import Value
 from django.db import transaction
 from django.db.models import F
 
@@ -26,9 +28,8 @@ def finalize_payment(order):
             if item.variant:
                 # Lock the variant row
                 variant = ProductVariant.objects.select_for_update().get(id=item.variant.id)
-                # Ensure we don't go below 0 (though F expressions can't use max directly easily without Case/When, 
-                # but assuming stock is checked at checkout, this is standard)
-                variant.stock = F('stock') - item.quantity
+                # Ensure we don't go below 0
+                variant.stock = Greatest(F('stock') - item.quantity, Value(0))
                 variant.save(update_fields=['stock'])
 
         # Increment coupon usage

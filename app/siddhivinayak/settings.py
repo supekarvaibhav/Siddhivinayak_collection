@@ -35,6 +35,8 @@ if not DEBUG:
     # Trust Railway/Render/Heroku proxy headers
     USE_X_FORWARDED_HOST = True
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    
+    CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='https://siddhivinayakcollection-production.up.railway.app', cast=Csv())
 # ──────────────────────────────────────────────
 # Application definition
 # ──────────────────────────────────────────────
@@ -187,6 +189,7 @@ else:
 # ──────────────────────────────────────────────
 RAZORPAY_KEY_ID = config('RAZORPAY_KEY_ID', default='')
 RAZORPAY_KEY_SECRET = config('RAZORPAY_KEY_SECRET', default='')
+RAZORPAY_WEBHOOK_SECRET = config('RAZORPAY_WEBHOOK_SECRET', default='')
 
 # ──────────────────────────────────────────────
 # Shiprocket
@@ -199,7 +202,7 @@ SHIPROCKET_PASSWORD = config('SHIPROCKET_PASSWORD', default='')
 # ──────────────────────────────────────────────
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-LOGIN_URL = 'accounts:login'
+LOGIN_URL = '/en/accounts/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 

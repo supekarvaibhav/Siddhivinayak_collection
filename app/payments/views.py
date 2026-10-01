@@ -101,6 +101,18 @@ def payment_webhook(request):
     This is a backup in case the client-side callback doesn't fire.
     """
     try:
+        webhook_secret = getattr(settings, 'RAZORPAY_WEBHOOK_SECRET', '')
+        if webhook_secret:
+            signature = request.headers.get('X-Razorpay-Signature')
+            client = get_razorpay_client()
+            try:
+                client.utility.verify_webhook_signature(
+                    request.body.decode('utf-8'), signature, webhook_secret
+                )
+            except razorpay.errors.SignatureVerificationError:
+                logger.warning('Webhook signature verification failed.')
+                return HttpResponseBadRequest('Invalid signature')
+
         payload = json.loads(request.body)
         event = payload.get('event')
 

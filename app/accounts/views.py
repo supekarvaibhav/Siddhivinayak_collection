@@ -36,14 +36,18 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
             messages.success(request, _('Welcome back!'))
-            # Redirect to 'next' param or home
-            next_url = request.GET.get('next', 'catalog:home')
-            return redirect(next_url)
+            # Redirect to 'next' param or home safely
+            next_url = request.GET.get('next', '')
+            from django.utils.http import url_has_allowed_host_and_scheme
+            if next_url and url_has_allowed_host_and_scheme(url=next_url, allowed_hosts={request.get_host()}):
+                return redirect(next_url)
+            return redirect('catalog:home')
     else:
         form = LoginForm()
     return render(request, 'accounts/login.html', {'form': form})
 
 
+@require_POST
 def logout_view(request):
     """Log out the current user."""
     logout(request)
