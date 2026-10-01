@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static i18n humanize %}
+{% load static i18n humanize cloudinary_extras %}
 
 {% block title %}{% trans "Home" %}{% endblock %}
 
@@ -16,7 +16,7 @@
         {% for banner in banners %}
         <div class="w-full h-full flex-shrink-0 bg-rose">
             {% if banner.link_url %}<a href="{{ banner.link_url }}" class="block w-full h-full">{% endif %}
-                <img src="{{ banner.image.url }}" class="w-full h-full object-contain md:object-cover" alt="{{ banner.title }}">
+                <img src="{% cloudinary_url banner.image.url 'banner' %}" class="w-full h-full object-contain md:object-cover" alt="{{ banner.title }}">
             {% if banner.link_url %}</a>{% endif %}
         </div>
         {% endfor %}
@@ -385,7 +385,7 @@
             {% if instagram_posts %}
                 {% for post in instagram_posts %}
                 <a href="{{ post.post_url|default:'https://www.instagram.com/siddhivinayak_collection21' }}" target="_blank" rel="noopener noreferrer" class="group relative aspect-square rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 block bg-[#3D2B33]">
-                    <img src="{{ post.image.url }}" alt="{{ post.title|default:'Siddhivinayak Collection' }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    <img src="{% cloudinary_url post.image.url 'thumbnail' %}" alt="{{ post.title|default:'Siddhivinayak Collection' }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                     <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-3.5 text-white">
                         <div class="flex justify-end">
                             <i class="bi bi-instagram text-xl text-[#E1306C]"></i>
