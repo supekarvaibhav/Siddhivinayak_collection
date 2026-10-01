@@ -1,10 +1,10 @@
-{% load i18n %}
+{% load i18n cloudinary_extras %}
 <div class="group h-full flex flex-col bg-white rounded-2xl overflow-hidden border border-rose hover:border-brand/30 shadow-sm hover:shadow-xl transition-all duration-400" x-data="{ wishlistHover: false }">
     <!-- Image Section -->
     <figure class="relative {% if magazine_layout %}h-full min-h-[400px]{% else %}aspect-[3/4]{% endif %} bg-rose overflow-hidden flex-grow">
         <a href="{{ product.get_absolute_url }}" class="block w-full h-full">
             {% if product.primary_image %}
-                <img src="{{ product.primary_image.image.url }}" alt="{{ product.primary_image.alt_text|default:product.name }}" class="object-cover w-full h-full group-hover:scale-108 transition-transform duration-700 ease-out">
+                <img src="{% cloudinary_url product.primary_image.image.url 'thumbnail' %}" alt="{{ product.primary_image.alt_text|default:product.name }}" class="object-cover w-full h-full group-hover:scale-108 transition-transform duration-700 ease-out">
             {% else %}
                 <div class="w-full h-full flex items-center justify-center bg-rose text-brand/20">
                     <i class="bi bi-image text-5xl"></i>
@@ -74,7 +74,7 @@
         <div class="flex flex-col sm:flex-row h-full max-h-[80vh]">
             <div class="w-full sm:w-1/2 bg-rose">
                 {% if product.primary_image %}
-                    <img src="{{ product.primary_image.image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                    <img src="{% cloudinary_url product.primary_image.image.url 'full' %}" alt="{{ product.name }}" class="w-full h-full object-cover">
                 {% endif %}
             </div>
             <div class="w-full sm:w-1/2 p-6 sm:p-8 flex flex-col overflow-y-auto">

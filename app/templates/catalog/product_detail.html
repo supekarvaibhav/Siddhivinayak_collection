@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load i18n cloudinary_extras %}
 
 {% block title %}{{ product.name }}{% endblock %}
 
@@ -23,7 +23,7 @@
          selectedSize: null,
          selectedColor: null,
          quantity: 1,
-         mainImage: '{{ product.primary_image.image.url|default:'' }}',
+         mainImage: '{% cloudinary_url product.primary_image.image.url "full" %}',
          
          init() {
              const inStock = this.variants.filter(v => v.stock > 0);
@@ -78,10 +78,10 @@
             <!-- Thumbnails -->
             <div class="flex md:flex-col gap-2 overflow-x-auto md:overflow-y-auto no-scrollbar md:w-20 md:h-[600px]">
                 {% for image in product.images.all %}
-                <button @click="mainImage = '{{ image.image.url }}'" 
+                <button @click="mainImage = '{% cloudinary_url image.image.url "full" %}'" 
                         class="w-16 h-20 md:w-20 md:h-24 flex-shrink-0 rounded-xl overflow-hidden border-2 transition-colors bg-rose"
-                        :class="mainImage === '{{ image.image.url }}' ? 'border-brand ring-2 ring-brand/20' : 'border-rose hover:border-brand/40'">
-                    <img src="{{ image.image.url }}" alt="Thumb" class="w-full h-full object-cover">
+                        :class="mainImage === '{% cloudinary_url image.image.url "full" %}' ? 'border-brand ring-2 ring-brand/20' : 'border-rose hover:border-brand/40'">
+                    <img src="{% cloudinary_url image.image.url 'thumbnail' %}" alt="Thumb" class="w-full h-full object-cover">
                 </button>
                 {% endfor %}
             </div>
