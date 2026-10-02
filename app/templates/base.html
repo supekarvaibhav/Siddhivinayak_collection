@@ -123,25 +123,25 @@
             <ul class="menu menu-horizontal px-1 gap-1 text-base font-medium">
                 <li><a href="{% url 'catalog:home' %}">{% trans "Home" %}</a></li>
                 
-                <!-- Mega Menu Dropdown -->
+                <!-- Shop Dropdown -->
                 <li class="dropdown dropdown-hover">
-                    <div tabindex="0" role="button" class="flex gap-1 items-center">
-                        {% trans "Shop" %} <i class="bi bi-chevron-down text-xs"></i>
-                    </div>
-                    <ul tabindex="0" class="dropdown-content z-[1] menu p-4 shadow-xl bg-white rounded-2xl w-[600px] grid grid-cols-3 gap-4 border border-rose">
-                        {% for root in root_categories|slice:":6" %}
-                        <div>
-                            <h3 class="font-bold text-brand mb-2 border-b pb-1"><a href="{{ root.get_absolute_url }}">{{ root.name }}</a></h3>
-                            <ul class="flex flex-col gap-1 text-sm text-muted">
-                                {% for child in root.children.all|slice:":5" %}
-                                <li><a href="{{ child.get_absolute_url }}" class="hover:text-brand hover:bg-transparent px-0 py-1">{{ child.name }}</a></li>
-                                {% endfor %}
-                            </ul>
-                        </div>
+                    <a href="{% url 'catalog:search' %}" tabindex="0" class="flex gap-1 items-center hover:bg-transparent hover:text-brand">
+                        {% trans "Shop" %} <i class="bi bi-chevron-down text-[10px] mt-0.5 opacity-70"></i>
+                    </a>
+                    <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow-xl bg-white rounded-2xl w-56 border border-rose mt-2">
+                        <li>
+                            <a href="{% url 'catalog:search' %}" class="font-bold text-brand hover:bg-brand/10 py-3">
+                                <i class="bi bi-grid-fill mr-1"></i> {% trans "Shop All Products" %}
+                            </a>
+                        </li>
+                        <div class="w-full h-px bg-rose my-1"></div>
+                        {% for root in root_categories|slice:":8" %}
+                        <li>
+                            <a href="{{ root.get_absolute_url }}" class="hover:text-brand hover:bg-rose/50 font-medium py-2.5">
+                                {{ root.name }}
+                            </a>
+                        </li>
                         {% endfor %}
-                        <div class="col-span-3 text-center mt-2 border-t pt-3">
-                            <a href="{% url 'catalog:search' %}" class="text-brand font-bold hover:underline">{% trans "View All Categories" %}</a>
-                        </div>
                     </ul>
                 </li>
                 
