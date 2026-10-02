@@ -123,10 +123,9 @@ def product_detail(request, slug):
 
 
 def search_view(request):
-    """Search products by name, description, or SKU."""
+    """Search products by name, description, or SKU. Shows all if no query."""
     query = request.GET.get('q', '').strip()
-    products = Product.objects.none()
-
+    
     if query:
         products = Product.objects.filter(
             Q(name__icontains=query) |
@@ -134,6 +133,32 @@ def search_view(request):
             Q(variants__sku__icontains=query),
             is_active=True
         ).distinct().select_related('category').prefetch_related('images', 'variants')
+    else:
+        # If HTMX dropdown asks for empty search, return nothing
+        if request.headers.get('HX-Request'):
+            products = Product.objects.none()
+        else:
+            # "Shop All" mode -> Show all active products
+            products = Product.objects.filter(is_active=True).select_related('category').prefetch_related('images', 'variants')
+
+    # Price range filter
+    min_price = request.GET.get('min_price')
+    max_price = request.GET.get('max_price')
+    if min_price:
+        products = products.filter(base_price__gte=min_price)
+    if max_price:
+        products = products.filter(base_price__lte=max_price)
+
+    # Sorting Logic
+    sort = request.GET.get('sort', 'newest')
+    if sort == 'price_low':
+        products = products.order_by('base_price')
+    elif sort == 'price_high':
+        products = products.order_by('-base_price')
+    elif sort == 'name':
+        products = products.order_by('name')
+    else:
+        products = products.order_by('-created_at')
 
     # HTMX live search — return lightweight partial with limited results
     if request.headers.get('HX-Request'):
@@ -149,5 +174,6 @@ def search_view(request):
     return render(request, 'catalog/search.html', {
         'query': query,
         'products': products_page,
+        'current_sort': sort,
     })
 

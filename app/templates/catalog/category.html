@@ -35,70 +35,14 @@
 
     <!-- Sidebar Filters -->
     <aside class="w-full lg:w-1/4" :class="filtersOpen ? 'block' : 'hidden lg:block'">
-        <div class="bg-rose p-6 rounded-2xl border border-rose shadow-sm sticky top-24">
-            <div class="flex justify-between items-center mb-6 lg:mb-4">
-                <h2 class="text-xl font-bold font-heading text-[#3D2B33]">{% trans "Filters" %}</h2>
-                <button @click="filtersOpen = false" class="btn btn-sm btn-circle bg-white hover:bg-brand hover:text-white border-none text-[#3D2B33] shadow-sm lg:hidden"><i class="bi bi-x-lg"></i></button>
-            </div>
-            
-            <form id="filter-form" method="GET" action="" hx-get="{{ request.path }}" hx-target="#product-grid-container" hx-select="#product-grid-container" hx-swap="outerHTML" hx-push-url="true" hx-indicator=".htmx-indicator">
-                
-                {% if subcategories %}
-                <div class="mb-6">
-                    <h3 class="font-bold text-xs uppercase tracking-[0.15em] text-brand mb-3">{% trans "Categories" %}</h3>
-                    <ul class="space-y-1.5">
-                        {% for sub in subcategories %}
-                        <li>
-                            <a href="{{ sub.get_absolute_url }}" class="hover:text-brand hover:bg-white/80 transition-colors block text-[#3D2B33]/80 px-3 py-1.5 rounded-xl text-sm font-medium">{{ sub.name }}</a>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                </div>
-                <div class="h-px bg-rose/60 border-t border-rose my-4"></div>
-                {% endif %}
-
-                <div class="mb-6">
-                    <h3 class="font-bold text-xs uppercase tracking-[0.15em] text-brand mb-3">{% trans "Price Range" %}</h3>
-                    <div class="flex items-center gap-2">
-                        <input type="number" name="min_price" class="input input-bordered input-sm w-full bg-white border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl text-sm text-[#3D2B33]" placeholder="Min" value="{{ request.GET.min_price }}">
-                        <span class="text-muted">-</span>
-                        <input type="number" name="max_price" class="input input-bordered input-sm w-full bg-white border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl text-sm text-[#3D2B33]" placeholder="Max" value="{{ request.GET.max_price }}">
-                    </div>
-                </div>
-                
-                <!-- Sort hidden field to sync with the main sort dropdown -->
-                <input type="hidden" name="sort" id="hidden-sort" value="{{ current_sort }}">
-
-                <div class="flex gap-2">
-                    <button type="submit" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl flex-1 shadow-sm font-medium">{% trans "Apply" %}</button>
-                    {% if request.GET %}
-                    <a href="{{ category.get_absolute_url }}" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl flex-none font-medium">{% trans "Clear" %}</a>
-                    {% endif %}
-                </div>
-            </form>
-        </div>
+        {% include 'catalog/_sidebar_filters.html' %}
     </aside>
 
     <!-- Product Grid Area -->
     <div class="w-full lg:w-3/4 flex flex-col" id="product-grid-container">
-        
-        <div class="flex justify-between items-center mb-6 hidden lg:flex bg-white p-4 rounded-2xl border border-rose shadow-sm">
-            <div class="text-muted text-sm">
-                {% trans "Showing" %} <span class="font-bold text-[#3D2B33]">{{ products.start_index }}-{{ products.end_index }}</span> {% trans "of" %} <span class="font-bold text-[#3D2B33]">{{ products.paginator.count }}</span> {% trans "results" %}
-            </div>
-            
-            <div class="flex items-center gap-3">
-                <span class="text-sm font-medium text-muted">{% trans "Sort by:" %}</span>
-                <select name="sort" class="select select-bordered select-sm min-w-[160px] bg-white border-rose rounded-xl text-[#3D2B33] focus:border-brand focus:ring-2 focus:ring-brand/20" onchange="document.getElementById('hidden-sort').value = this.value; document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
-                    <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>{% trans "Newest First" %}</option>
-                    <option value="price_low" {% if current_sort == 'price_low' %}selected{% endif %}>{% trans "Price: Low to High" %}</option>
-                    <option value="price_high" {% if current_sort == 'price_high' %}selected{% endif %}>{% trans "Price: High to Low" %}</option>
-                    <option value="name" {% if current_sort == 'name' %}selected{% endif %}>{% trans "Name: A to Z" %}</option>
-                </select>
-                <span class="htmx-indicator loading loading-spinner text-brand ml-2"></span>
-            </div>
+        <div class="mb-6 hidden lg:block text-muted text-sm px-2">
+            {% trans "Showing" %} <span class="font-bold text-[#3D2B33]">{{ products.start_index }}-{{ products.end_index }}</span> {% trans "of" %} <span class="font-bold text-[#3D2B33]">{{ products.paginator.count }}</span> {% trans "results" %}
         </div>
-
         <div class="grid grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 relative">
             {% for product in products %}
                 {% include 'catalog/_product_card.html' with product=product %}

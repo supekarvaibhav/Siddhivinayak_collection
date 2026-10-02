@@ -1,0 +1,82 @@
+{% load i18n %}
+<div class="bg-rose p-6 rounded-2xl border border-rose shadow-sm sticky top-24">
+    <div class="flex justify-between items-center mb-6 lg:mb-4">
+        <h2 class="text-xl font-bold font-heading text-[#3D2B33]">{% trans "Filters" %}</h2>
+        <button @click="filtersOpen = false" class="btn btn-sm btn-circle bg-white hover:bg-brand hover:text-white border-none text-[#3D2B33] shadow-sm lg:hidden"><i class="bi bi-x-lg"></i></button>
+    </div>
+    
+    <form id="filter-form" method="GET" action="{{ request.path }}" hx-get="{{ request.path }}" hx-target="#product-grid-container" hx-select="#product-grid-container" hx-swap="outerHTML" hx-push-url="true" hx-indicator=".htmx-indicator">
+        
+        <!-- Preserve Search Query if present -->
+        {% if query %}
+        <input type="hidden" name="q" value="{{ query }}">
+        {% endif %}
+
+        <!-- Main Categories & Sub Categories -->
+        <div class="mb-6">
+            <h3 class="font-bold text-xs uppercase tracking-[0.15em] text-brand mb-3">{% trans "Categories" %}</h3>
+            <ul class="space-y-2">
+                {% for root in root_categories %}
+                <li>
+                    <a href="{{ root.get_absolute_url }}" class="hover:text-brand transition-colors block text-[#3D2B33] px-3 py-1.5 rounded-xl text-sm font-bold {% if current_category == root or root in ancestors %}bg-rose/50 text-brand{% endif %}">
+                        {{ root.name }}
+                    </a>
+                    {% if root.children.exists %}
+                    <ul class="ml-4 mt-1 space-y-1 border-l-2 border-rose pl-2">
+                        {% for sub in root.children.all %}
+                        <li>
+                            <a href="{{ sub.get_absolute_url }}" class="hover:text-brand transition-colors block text-[#3D2B33]/80 px-2 py-1 rounded-lg text-sm font-medium {% if current_category == sub %}text-brand font-bold bg-rose/30{% endif %}">
+                                {{ sub.name }}
+                            </a>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="h-px bg-rose/60 border-t border-rose my-4"></div>
+
+        <!-- Sort Options -->
+        <div class="mb-6">
+            <h3 class="font-bold text-xs uppercase tracking-[0.15em] text-brand mb-3">{% trans "Sort By" %}</h3>
+            <div class="flex flex-col gap-3 px-3">
+                <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
+                    <input type="radio" name="sort" value="newest" class="radio radio-brand radio-sm" {% if current_sort == 'newest' or not current_sort %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                    <span class="group-hover:font-bold transition-all">{% trans "Newest Arrivals" %}</span>
+                </label>
+                <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
+                    <input type="radio" name="sort" value="price_low" class="radio radio-brand radio-sm" {% if current_sort == 'price_low' %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                    <span class="group-hover:font-bold transition-all">{% trans "Price: Low to High" %}</span>
+                </label>
+                <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
+                    <input type="radio" name="sort" value="price_high" class="radio radio-brand radio-sm" {% if current_sort == 'price_high' %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                    <span class="group-hover:font-bold transition-all">{% trans "Price: High to Low" %}</span>
+                </label>
+                <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
+                    <input type="radio" name="sort" value="name" class="radio radio-brand radio-sm" {% if current_sort == 'name' %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                    <span class="group-hover:font-bold transition-all">{% trans "Name: A to Z" %}</span>
+                </label>
+            </div>
+        </div>
+        <div class="h-px bg-rose/60 border-t border-rose my-4"></div>
+
+        <!-- Price Range Filter -->
+        <div class="mb-6">
+            <h3 class="font-bold text-xs uppercase tracking-[0.15em] text-brand mb-3">{% trans "Price Range" %}</h3>
+            <div class="flex items-center gap-2">
+                <input type="number" name="min_price" class="input input-bordered input-sm w-full bg-white border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl text-sm text-[#3D2B33]" placeholder="Min" value="{{ request.GET.min_price }}">
+                <span class="text-muted">-</span>
+                <input type="number" name="max_price" class="input input-bordered input-sm w-full bg-white border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl text-sm text-[#3D2B33]" placeholder="Max" value="{{ request.GET.max_price }}">
+            </div>
+        </div>
+        
+        <div class="flex gap-2">
+            <button type="submit" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl flex-1 shadow-sm font-medium">{% trans "Apply" %}</button>
+            {% if request.GET.min_price or request.GET.max_price or request.GET.sort or request.GET.q %}
+            <a href="{{ request.path }}{% if query %}?q={{ query }}{% endif %}" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl flex-none font-medium">{% trans "Clear" %}</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
