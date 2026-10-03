@@ -2,7 +2,7 @@ from django.shortcuts import render, get_object_or_404
 from django.db.models import Q, Min, Max
 from django.core.paginator import Paginator
 from django.utils.translation import gettext_lazy as _
-from .models import Category, Product
+from .models import Category, Product, Brand, ProductVariant
 from offers.models import Banner, InstagramPost
 
 
@@ -42,28 +42,28 @@ def home(request):
     })
 
 
-def category_view(request, slug):
-    """Category listing page with filters and pagination."""
-    category = get_object_or_404(Category, slug=slug, is_active=True)
-    products = category.get_all_products().select_related(
-        'category'
-    ).prefetch_related('images', 'variants')
+def apply_filters(request, products):
+    """Applies dynamic sidebar filters (size, color, brand, categories) to a product queryset."""
+    sizes = request.GET.getlist('size')
+    if sizes:
+        products = products.filter(variants__size__in=sizes, variants__stock__gt=0).distinct()
 
-    # Sub-categories for sidebar navigation
-    subcategories = category.children.filter(is_active=True)
+    colors = request.GET.getlist('color')
+    if colors:
+        products = products.filter(variants__color__in=colors, variants__stock__gt=0).distinct()
 
-    # ── Filters ──
-    # Size filter
-    size = request.GET.get('size')
-    if size:
-        products = products.filter(variants__size=size, variants__stock__gt=0).distinct()
+    brands = request.GET.getlist('brand')
+    if brands:
+        products = products.filter(brand__slug__in=brands)
 
-    # Color filter
-    color = request.GET.get('color')
-    if color:
-        products = products.filter(variants__color__iexact=color, variants__stock__gt=0).distinct()
+    ideal_fors = request.GET.getlist('ideal_for')
+    if ideal_fors:
+        products = products.filter(Q(category__slug__in=ideal_fors) | Q(category__parent__slug__in=ideal_fors))
 
-    # Price range filter
+    cats = request.GET.getlist('category')
+    if cats:
+        products = products.filter(category__slug__in=cats)
+
     min_price = request.GET.get('min_price')
     max_price = request.GET.get('max_price')
     if min_price:
@@ -71,7 +71,6 @@ def category_view(request, slug):
     if max_price:
         products = products.filter(base_price__lte=max_price)
 
-    # Sort
     sort = request.GET.get('sort', 'newest')
     if sort == 'price_low':
         products = products.order_by('base_price')
@@ -79,21 +78,47 @@ def category_view(request, slug):
         products = products.order_by('-base_price')
     elif sort == 'name':
         products = products.order_by('name')
-    else:  # newest
+    else:
         products = products.order_by('-created_at')
 
-    # Pagination
+    return products, sort
+
+def get_filter_context(request):
+    """Returns standard context for rendering sidebar filters."""
+    return {
+        'filter_brands': Brand.objects.all(),
+        'filter_colors': ProductVariant.objects.exclude(color='').values_list('color', flat=True).distinct().order_by('color'),
+        'filter_sizes': ProductVariant.objects.exclude(size='').values_list('size', flat=True).distinct().order_by('size'),
+        'filter_ideal_fors': Category.objects.filter(parent__isnull=True, is_active=True),
+        'filter_categories': Category.objects.filter(parent__isnull=False, is_active=True),
+        'selected_sizes': request.GET.getlist('size'),
+        'selected_colors': request.GET.getlist('color'),
+        'selected_brands': request.GET.getlist('brand'),
+        'selected_ideal_fors': request.GET.getlist('ideal_for'),
+        'selected_categories': request.GET.getlist('category'),
+    }
+
+def category_view(request, slug):
+    """Category listing page with filters and pagination."""
+    category = get_object_or_404(Category, slug=slug, is_active=True)
+    products = category.get_all_products().select_related(
+        'category'
+    ).prefetch_related('images', 'variants')
+
+    products, sort = apply_filters(request, products)
+
     paginator = Paginator(products, 12)
     page = request.GET.get('page')
     products_page = paginator.get_page(page)
 
-    return render(request, 'catalog/category.html', {
+    context = {
         'category': category,
-        'subcategories': subcategories,
         'products': products_page,
         'current_sort': sort,
         'ancestors': category.ancestors,
-    })
+    }
+    context.update(get_filter_context(request))
+    return render(request, 'catalog/category.html', context)
 
 
 def product_detail(request, slug):
@@ -134,34 +159,15 @@ def search_view(request):
             is_active=True
         ).distinct().select_related('category').prefetch_related('images', 'variants')
     else:
-        # If HTMX dropdown asks for empty search, return nothing
-        if request.headers.get('HX-Request'):
+        if request.headers.get('HX-Request') and not any(k in request.GET for k in ['size', 'color', 'brand', 'ideal_for', 'category', 'min_price', 'max_price', 'sort']):
             products = Product.objects.none()
         else:
-            # "Shop All" mode -> Show all active products
             products = Product.objects.filter(is_active=True).select_related('category').prefetch_related('images', 'variants')
 
-    # Price range filter
-    min_price = request.GET.get('min_price')
-    max_price = request.GET.get('max_price')
-    if min_price:
-        products = products.filter(base_price__gte=min_price)
-    if max_price:
-        products = products.filter(base_price__lte=max_price)
+    products, sort = apply_filters(request, products)
 
-    # Sorting Logic
-    sort = request.GET.get('sort', 'newest')
-    if sort == 'price_low':
-        products = products.order_by('base_price')
-    elif sort == 'price_high':
-        products = products.order_by('-base_price')
-    elif sort == 'name':
-        products = products.order_by('name')
-    else:
-        products = products.order_by('-created_at')
-
-    # HTMX live search — return lightweight partial with limited results
-    if request.headers.get('HX-Request'):
+    # HTMX live search — return lightweight partial with limited results (only if purely searching, not filtering)
+    if request.headers.get('HX-Request') and query and not any(k in request.GET for k in ['size', 'color', 'brand', 'ideal_for', 'category', 'min_price', 'max_price', 'sort']):
         return render(request, 'catalog/_search_results.html', {
             'query': query,
             'products': products[:5],
@@ -171,9 +177,11 @@ def search_view(request):
     page = request.GET.get('page')
     products_page = paginator.get_page(page)
 
-    return render(request, 'catalog/search.html', {
+    context = {
         'query': query,
         'products': products_page,
         'current_sort': sort,
-    })
+    }
+    context.update(get_filter_context(request))
+    return render(request, 'catalog/search.html', context)
 

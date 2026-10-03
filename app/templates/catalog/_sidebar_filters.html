@@ -1,82 +1,131 @@
 {% load i18n %}
-<div class="bg-rose p-6 rounded-2xl border border-rose shadow-sm sticky top-24">
-    <div class="flex justify-between items-center mb-6 lg:mb-4">
+<div class="bg-rose rounded-2xl border border-rose shadow-sm sticky top-24 overflow-hidden flex flex-col h-[calc(100vh-140px)]">
+    <div class="flex justify-between items-center p-4 border-b border-rose bg-white z-10 shrink-0">
         <h2 class="text-xl font-bold font-heading text-[#3D2B33]">{% trans "Filters" %}</h2>
-        <button @click="filtersOpen = false" class="btn btn-sm btn-circle bg-white hover:bg-brand hover:text-white border-none text-[#3D2B33] shadow-sm lg:hidden"><i class="bi bi-x-lg"></i></button>
+        <div class="flex gap-2">
+            {% if request.GET %}
+            <a href="{{ request.path }}{% if query %}?q={{ query }}{% endif %}" class="btn btn-xs btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-lg">{% trans "Reset" %}</a>
+            {% endif %}
+            <button @click="filtersOpen = false" class="btn btn-xs btn-circle bg-white hover:bg-brand hover:text-white border-none text-[#3D2B33] shadow-sm lg:hidden"><i class="bi bi-x-lg"></i></button>
+        </div>
     </div>
     
-    <form id="filter-form" method="GET" action="{{ request.path }}" hx-get="{{ request.path }}" hx-target="#product-grid-container" hx-select="#product-grid-container" hx-swap="outerHTML" hx-push-url="true" hx-indicator=".htmx-indicator">
+    <form id="filter-form" method="GET" action="{{ request.path }}" class="flex flex-1 overflow-hidden" hx-get="{{ request.path }}" hx-target="#product-grid-container" hx-select="#product-grid-container" hx-swap="outerHTML" hx-push-url="true" hx-indicator=".htmx-indicator">
         
         <!-- Preserve Search Query if present -->
         {% if query %}
         <input type="hidden" name="q" value="{{ query }}">
         {% endif %}
 
-        <!-- Main Categories & Sub Categories -->
-        <div class="mb-6">
-            <h3 class="font-bold text-xs uppercase tracking-[0.15em] text-brand mb-3">{% trans "Categories" %}</h3>
-            <ul class="space-y-2">
-                {% for root in root_categories %}
-                <li>
-                    <a href="{{ root.get_absolute_url }}" class="hover:text-brand transition-colors block text-[#3D2B33] px-3 py-1.5 rounded-xl text-sm font-bold {% if current_category == root or root in ancestors %}bg-rose/50 text-brand{% endif %}">
-                        {{ root.name }}
-                    </a>
-                    {% if root.children.exists %}
-                    <ul class="ml-4 mt-1 space-y-1 border-l-2 border-rose pl-2">
-                        {% for sub in root.children.all %}
-                        <li>
-                            <a href="{{ sub.get_absolute_url }}" class="hover:text-brand transition-colors block text-[#3D2B33]/80 px-2 py-1 rounded-lg text-sm font-medium {% if current_category == sub %}text-brand font-bold bg-rose/30{% endif %}">
-                                {{ sub.name }}
-                            </a>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-        </div>
-        <div class="h-px bg-rose/60 border-t border-rose my-4"></div>
+        <!-- Mobile/Desktop Layout using Alpine.js for Tabs -->
+        <div x-data="{ activeTab: 'ideal_for' }" class="flex w-full h-full">
+            
+            <!-- Left Tabs Side -->
+            <div class="w-2/5 md:w-1/3 bg-rose/30 border-r border-rose overflow-y-auto pb-20">
+                <button type="button" @click="activeTab = 'ideal_for'" class="w-full text-left px-3 py-4 text-sm font-semibold transition-colors border-l-4" :class="activeTab === 'ideal_for' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Ideal For" %}</button>
+                <button type="button" @click="activeTab = 'category'" class="w-full text-left px-3 py-4 text-sm font-semibold transition-colors border-l-4" :class="activeTab === 'category' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Categories" %}</button>
+                <button type="button" @click="activeTab = 'brand'" class="w-full text-left px-3 py-4 text-sm font-semibold transition-colors border-l-4" :class="activeTab === 'brand' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Brands" %}</button>
+                <button type="button" @click="activeTab = 'color'" class="w-full text-left px-3 py-4 text-sm font-semibold transition-colors border-l-4" :class="activeTab === 'color' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Colors" %}</button>
+                <button type="button" @click="activeTab = 'size'" class="w-full text-left px-3 py-4 text-sm font-semibold transition-colors border-l-4" :class="activeTab === 'size' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Sizes" %}</button>
+                <button type="button" @click="activeTab = 'price'" class="w-full text-left px-3 py-4 text-sm font-semibold transition-colors border-l-4" :class="activeTab === 'price' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Price" %}</button>
+                <button type="button" @click="activeTab = 'sort'" class="w-full text-left px-3 py-4 text-sm font-semibold transition-colors border-l-4" :class="activeTab === 'sort' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Sort By" %}</button>
+            </div>
 
-        <!-- Sort Options -->
-        <div class="mb-6">
-            <h3 class="font-bold text-xs uppercase tracking-[0.15em] text-brand mb-3">{% trans "Sort By" %}</h3>
-            <div class="flex flex-col gap-3 px-3">
-                <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
-                    <input type="radio" name="sort" value="newest" class="radio radio-brand radio-sm" {% if current_sort == 'newest' or not current_sort %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
-                    <span class="group-hover:font-bold transition-all">{% trans "Newest Arrivals" %}</span>
-                </label>
-                <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
-                    <input type="radio" name="sort" value="price_low" class="radio radio-brand radio-sm" {% if current_sort == 'price_low' %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
-                    <span class="group-hover:font-bold transition-all">{% trans "Price: Low to High" %}</span>
-                </label>
-                <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
-                    <input type="radio" name="sort" value="price_high" class="radio radio-brand radio-sm" {% if current_sort == 'price_high' %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
-                    <span class="group-hover:font-bold transition-all">{% trans "Price: High to Low" %}</span>
-                </label>
-                <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
-                    <input type="radio" name="sort" value="name" class="radio radio-brand radio-sm" {% if current_sort == 'name' %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
-                    <span class="group-hover:font-bold transition-all">{% trans "Name: A to Z" %}</span>
-                </label>
+            <!-- Right Options Side -->
+            <div class="w-3/5 md:w-2/3 bg-white overflow-y-auto pb-24 p-4">
+                
+                <!-- Ideal For Content -->
+                <div x-show="activeTab === 'ideal_for'" class="space-y-3">
+                    {% for root in filter_ideal_fors %}
+                    <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand">
+                        <input type="checkbox" name="ideal_for" value="{{ root.slug }}" class="checkbox checkbox-brand checkbox-sm rounded" {% if root.slug in selected_ideal_fors %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                        <span>{{ root.name }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <!-- Categories Content -->
+                <div x-show="activeTab === 'category'" class="space-y-3">
+                    {% for sub in filter_categories %}
+                    <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand">
+                        <input type="checkbox" name="category" value="{{ sub.slug }}" class="checkbox checkbox-brand checkbox-sm rounded" {% if sub.slug in selected_categories %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                        <span>{{ sub.name }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <!-- Brands Content -->
+                <div x-show="activeTab === 'brand'" class="space-y-3">
+                    {% for brand in filter_brands %}
+                    <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand">
+                        <input type="checkbox" name="brand" value="{{ brand.slug }}" class="checkbox checkbox-brand checkbox-sm rounded" {% if brand.slug in selected_brands %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                        <span>{{ brand.name }}</span>
+                    </label>
+                    {% empty %}
+                    <p class="text-xs text-muted">{% trans "No brands available." %}</p>
+                    {% endfor %}
+                </div>
+
+                <!-- Colors Content -->
+                <div x-show="activeTab === 'color'" class="space-y-3">
+                    {% for col in filter_colors %}
+                    <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand">
+                        <input type="checkbox" name="color" value="{{ col }}" class="checkbox checkbox-brand checkbox-sm rounded" {% if col in selected_colors %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                        <span>{{ col }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <!-- Sizes Content -->
+                <div x-show="activeTab === 'size'" class="space-y-3">
+                    {% for sz in filter_sizes %}
+                    <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand">
+                        <input type="checkbox" name="size" value="{{ sz }}" class="checkbox checkbox-brand checkbox-sm rounded" {% if sz in selected_sizes %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                        <span>{{ sz }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+
+                <!-- Price Range Content -->
+                <div x-show="activeTab === 'price'" class="space-y-4">
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-semibold text-muted">{% trans "Min Price" %}</label>
+                        <input type="number" name="min_price" class="input input-bordered input-sm w-full bg-white border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl text-sm text-[#3D2B33]" placeholder="₹0" value="{{ request.GET.min_price }}">
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-xs font-semibold text-muted">{% trans "Max Price" %}</label>
+                        <input type="number" name="max_price" class="input input-bordered input-sm w-full bg-white border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl text-sm text-[#3D2B33]" placeholder="₹5000" value="{{ request.GET.max_price }}">
+                    </div>
+                    <button type="submit" class="btn btn-sm bg-brand hover:bg-brand-dark text-white border-none rounded-xl w-full shadow-sm font-medium mt-2">{% trans "Apply Price" %}</button>
+                </div>
+
+                <!-- Sort Content -->
+                <div x-show="activeTab === 'sort'" class="space-y-3">
+                    <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
+                        <input type="radio" name="sort" value="newest" class="radio radio-brand radio-sm" {% if current_sort == 'newest' or not current_sort %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                        <span class="group-hover:font-bold transition-all">{% trans "Newest Arrivals" %}</span>
+                    </label>
+                    <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
+                        <input type="radio" name="sort" value="price_low" class="radio radio-brand radio-sm" {% if current_sort == 'price_low' %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                        <span class="group-hover:font-bold transition-all">{% trans "Price: Low to High" %}</span>
+                    </label>
+                    <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
+                        <input type="radio" name="sort" value="price_high" class="radio radio-brand radio-sm" {% if current_sort == 'price_high' %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                        <span class="group-hover:font-bold transition-all">{% trans "Price: High to Low" %}</span>
+                    </label>
+                    <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80 hover:text-brand group">
+                        <input type="radio" name="sort" value="name" class="radio radio-brand radio-sm" {% if current_sort == 'name' %}checked{% endif %} onchange="document.getElementById('filter-form').dispatchEvent(new Event('submit', {cancelable: true}));">
+                        <span class="group-hover:font-bold transition-all">{% trans "Name: A to Z" %}</span>
+                    </label>
+                </div>
+
             </div>
         </div>
-        <div class="h-px bg-rose/60 border-t border-rose my-4"></div>
 
-        <!-- Price Range Filter -->
-        <div class="mb-6">
-            <h3 class="font-bold text-xs uppercase tracking-[0.15em] text-brand mb-3">{% trans "Price Range" %}</h3>
-            <div class="flex items-center gap-2">
-                <input type="number" name="min_price" class="input input-bordered input-sm w-full bg-white border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl text-sm text-[#3D2B33]" placeholder="Min" value="{{ request.GET.min_price }}">
-                <span class="text-muted">-</span>
-                <input type="number" name="max_price" class="input input-bordered input-sm w-full bg-white border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl text-sm text-[#3D2B33]" placeholder="Max" value="{{ request.GET.max_price }}">
-            </div>
-        </div>
-        
-        <div class="flex gap-2">
-            <button type="submit" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl flex-1 shadow-sm font-medium">{% trans "Apply" %}</button>
-            {% if request.GET.min_price or request.GET.max_price or request.GET.sort or request.GET.q %}
-            <a href="{{ request.path }}{% if query %}?q={{ query }}{% endif %}" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl flex-none font-medium">{% trans "Clear" %}</a>
-            {% endif %}
+        <!-- Sticky Apply Button for Mobile/Desktop Bottom -->
+        <div class="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-rose shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex gap-2">
+            <button type="button" @click="filtersOpen = false" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl flex-1 lg:hidden">{% trans "Close" %}</button>
+            <button type="submit" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl flex-1 shadow-sm font-medium" @click="filtersOpen = false">{% trans "Apply Filters" %}</button>
         </div>
     </form>
 </div>

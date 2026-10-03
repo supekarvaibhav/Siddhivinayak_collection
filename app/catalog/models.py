@@ -77,6 +77,19 @@ class Category(models.Model):
         )
 
 
+class Brand(models.Model):
+    """Product brand (e.g. Nike, FabIndia)."""
+    name = models.CharField(_('name'), max_length=200, unique=True)
+    slug = models.SlugField(_('slug'), max_length=220, unique=True)
+
+    class Meta:
+        verbose_name = _('brand')
+        verbose_name_plural = _('brands')
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
 class Product(models.Model):
     """
     A product listing (e.g. "Men's Cotton Kurta").
@@ -89,6 +102,10 @@ class Product(models.Model):
     description = models.TextField(
         _('description'), blank=True,
         help_text=_('Detailed product description. Supports plain text.')
+    )
+    brand = models.ForeignKey(
+        Brand, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='products', verbose_name=_('brand')
     )
     category = models.ForeignKey(
         Category, on_delete=models.CASCADE,
