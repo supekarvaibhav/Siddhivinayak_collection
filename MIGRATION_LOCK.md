@@ -4,13 +4,13 @@ This file is used to prevent two developers from creating database migrations at
 
 ## Current Lock Status
 
-**LOCK STATUS: 🔴 LOCKED — Do NOT run makemigrations.**
+**LOCK STATUS: 🟢 FREE — No one is running migrations right now.**
 
 ```
-LOCKED BY  : Vaibhav
-APP        : cart
-STARTED AT : 2026-10-03 11:55 PM IST
-BRANCH     : feature/vaibhav-db-cart
+LOCKED BY  : None
+APP        : None
+STARTED AT : None
+BRANCH     : None
 ```
 
 ---
