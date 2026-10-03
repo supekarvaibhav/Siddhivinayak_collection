@@ -83,12 +83,15 @@ def apply_filters(request, products):
 
     return products, sort
 
-def get_filter_context(request):
-    """Returns standard context for rendering sidebar filters."""
+def get_filter_context(request, base_queryset=None):
+    """Returns standard context for rendering sidebar filters based on available products."""
+    if base_queryset is None:
+        base_queryset = Product.objects.filter(is_active=True)
+    
     return {
-        'filter_brands': Brand.objects.all(),
-        'filter_colors': ProductVariant.objects.exclude(color='').values_list('color', flat=True).distinct().order_by('color'),
-        'filter_sizes': ProductVariant.objects.exclude(size='').values_list('size', flat=True).distinct().order_by('size'),
+        'filter_brands': Brand.objects.filter(products__in=base_queryset).distinct().order_by('name'),
+        'filter_colors': ProductVariant.objects.filter(product__in=base_queryset).exclude(color='').values_list('color', flat=True).distinct().order_by('color'),
+        'filter_sizes': ProductVariant.objects.filter(product__in=base_queryset).exclude(size='').values_list('size', flat=True).distinct().order_by('size'),
         'filter_ideal_fors': Category.objects.filter(parent__isnull=True, is_active=True),
         'filter_categories': Category.objects.filter(parent__isnull=False, is_active=True),
         'selected_sizes': request.GET.getlist('size'),
@@ -101,7 +104,8 @@ def get_filter_context(request):
 def category_view(request, slug):
     """Category listing page with filters and pagination."""
     category = get_object_or_404(Category, slug=slug, is_active=True)
-    products = category.get_all_products().select_related(
+    base_products = category.get_all_products()
+    products = base_products.select_related(
         'category'
     ).prefetch_related('images', 'variants')
 
@@ -117,7 +121,7 @@ def category_view(request, slug):
         'current_sort': sort,
         'ancestors': category.ancestors,
     }
-    context.update(get_filter_context(request))
+    context.update(get_filter_context(request, base_queryset=base_products))
     return render(request, 'catalog/category.html', context)
 
 
@@ -152,18 +156,19 @@ def search_view(request):
     query = request.GET.get('q', '').strip()
     
     if query:
-        products = Product.objects.filter(
+        base_products = Product.objects.filter(
             Q(name__icontains=query) |
             Q(description__icontains=query) |
             Q(variants__sku__icontains=query),
             is_active=True
-        ).distinct().select_related('category').prefetch_related('images', 'variants')
+        ).distinct()
     else:
         if request.headers.get('HX-Request') and not any(k in request.GET for k in ['size', 'color', 'brand', 'ideal_for', 'category', 'min_price', 'max_price', 'sort']):
-            products = Product.objects.none()
+            base_products = Product.objects.none()
         else:
-            products = Product.objects.filter(is_active=True).select_related('category').prefetch_related('images', 'variants')
-
+            base_products = Product.objects.filter(is_active=True)
+            
+    products = base_products.select_related('category').prefetch_related('images', 'variants')
     products, sort = apply_filters(request, products)
 
     # HTMX live search — return lightweight partial with limited results (only if purely searching, not filtering)
@@ -182,6 +187,6 @@ def search_view(request):
         'products': products_page,
         'current_sort': sort,
     }
-    context.update(get_filter_context(request))
+    context.update(get_filter_context(request, base_queryset=base_products))
     return render(request, 'catalog/search.html', context)
 

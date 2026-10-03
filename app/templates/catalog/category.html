@@ -33,8 +33,11 @@
         </button>
     </div>
 
-    <!-- Sidebar Filters -->
-    <aside class="w-full lg:w-1/4" :class="filtersOpen ? 'block' : 'hidden lg:block'">
+    <!-- Mobile Filters Overlay -->
+    {% include 'catalog/_mobile_filters.html' %}
+
+    <!-- Sidebar Filters (Desktop Only) -->
+    <aside class="hidden lg:block lg:w-1/4">
         {% include 'catalog/_sidebar_filters.html' %}
     </aside>
 
