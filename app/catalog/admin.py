@@ -3,8 +3,15 @@ from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from import_export.admin import ImportExportModelAdmin
 from modeltranslation.admin import TranslationAdmin
-from .models import Category, Product, ProductVariant, ProductImage, ProductVideo
+from .models import Category, Product, ProductVariant, ProductImage, ProductVideo, Brand
 from .resources import ProductResource, ProductVariantResource
+
+@admin.register(Brand)
+class BrandAdmin(admin.ModelAdmin):
+    list_display = ('name', 'slug')
+    prepopulated_fields = {'slug': ('name',)}
+    search_fields = ('name',)
+
 
 
 # ── Inlines ──────────────────────────────────
@@ -60,18 +67,18 @@ class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
     resource_class = ProductResource
 
     list_display = (
-        'name', 'category', 'base_price', 'sale_display',
+        'name', 'brand', 'category', 'base_price', 'sale_display',
         'is_active', 'is_featured', 'stock_status', 'created_at',
     )
-    list_filter = ('category', 'is_active', 'is_featured', 'is_new_arrival')
+    list_filter = ('brand', 'category', 'is_active', 'is_featured', 'is_new_arrival')
     list_editable = ('is_active', 'is_featured')
-    search_fields = ('name', 'variants__sku')
+    search_fields = ('name', 'brand__name', 'variants__sku')
     prepopulated_fields = {'slug': ('name',)}
     date_hierarchy = 'created_at'
 
     fieldsets = (
         (None, {
-            'fields': ('name', 'slug', 'category', 'description'),
+            'fields': ('name', 'slug', 'brand', 'category', 'description'),
         }),
         (_('Pricing'), {
             'fields': ('base_price', 'sale_price', 'sale_start', 'sale_end'),

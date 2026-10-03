@@ -1,22 +1,47 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
-{% block title %}{% trans "Search Results for" %} "{{ query }}"{% endblock %}
+{% block title %}{% if query %}{% trans "Search Results for" %} "{{ query }}"{% else %}{% trans "All Products" %}{% endif %}{% endblock %}
 
 {% block content %}
 <div class="bg-rose py-10 sm:py-14 border-b border-rose text-center">
     <div class="max-w-4xl mx-auto px-4">
-        <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">{% trans "Search Collection" %}</span>
-        <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33] mb-3">{% trans "Search Results" %}</h1>
+        <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">{% if query %}{% trans "Search Collection" %}{% else %}{% trans "Complete Catalog" %}{% endif %}</span>
+        <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33] mb-3">{% if query %}{% trans "Search Results" %}{% else %}{% trans "All Products" %}{% endif %}</h1>
         <p class="text-muted text-base sm:text-lg">
-            {% trans "Showing results for" %} <span class="font-bold text-brand">"{{ query }}"</span> 
-            ({{ products.paginator.count }} {% trans "items found" %})
+            {% if query %}
+                {% trans "Showing results for" %} <span class="font-bold text-brand">"{{ query }}"</span> 
+            {% else %}
+                {% trans "Browsing our entire collection" %} 
+            {% endif %}
+            ({{ products.paginator.count }} {% trans "items" %})
         </p>
     </div>
 </div>
 
-<div class="max-w-7xl mx-auto px-4 py-12" id="search-grid-container">
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 relative">
+<div class="max-w-7xl mx-auto px-4 py-8 flex flex-col lg:flex-row gap-8" x-data="{ filtersOpen: false }">
+    
+    <!-- Mobile Filter Toggle -->
+    <div class="lg:hidden flex justify-between items-center bg-rose p-4 rounded-2xl border border-rose shadow-sm">
+        <div class="font-medium text-[#3D2B33]">
+            <span class="text-muted">{% trans "Showing" %}</span> <span class="font-bold text-[#3D2B33]">{{ products.paginator.count }}</span> {% trans "results" %}
+        </div>
+        <button @click="filtersOpen = !filtersOpen" class="btn btn-sm btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl">
+            <i class="bi bi-funnel mr-1"></i> {% trans "Filters" %}
+        </button>
+    </div>
+
+    <!-- Mobile Filters Overlay -->
+    {% include 'catalog/_mobile_filters.html' %}
+
+    <!-- Sidebar Filters (Desktop Only) -->
+    <aside class="hidden lg:block lg:w-1/4">
+        {% include 'catalog/_sidebar_filters.html' %}
+    </aside>
+
+    <!-- Product Grid Area -->
+    <div class="w-full lg:w-3/4 flex flex-col" id="product-grid-container">
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 relative">
         {% for product in products %}
             {% include 'catalog/_product_card.html' with product=product %}
         {% empty %}
@@ -53,5 +78,6 @@
         </div>
     </div>
     {% endif %}
+</div>
 </div>
 {% endblock %}

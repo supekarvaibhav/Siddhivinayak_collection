@@ -1,0 +1,142 @@
+{% load i18n %}
+<!-- Mobile Filters Modal (Full Screen / Bottom Sheet) -->
+<div x-show="filtersOpen" class="fixed inset-0 z-50 flex justify-end lg:hidden" style="display: none;">
+    <!-- Backdrop -->
+    <div x-show="filtersOpen" x-transition.opacity @click="filtersOpen = false" class="fixed inset-0 bg-[#3D2B33]/60 backdrop-blur-sm"></div>
+
+    <!-- Drawer -->
+    <div x-show="filtersOpen" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="translate-y-full md:translate-x-full md:translate-y-0"
+         x-transition:enter-end="translate-y-0 md:translate-x-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="translate-y-0 md:translate-x-0"
+         x-transition:leave-end="translate-y-full md:translate-x-full md:translate-y-0"
+         class="relative w-full h-[90vh] mt-[10vh] md:h-full md:mt-0 md:w-96 bg-rose flex flex-col rounded-t-3xl md:rounded-none shadow-2xl">
+        
+        <!-- Header -->
+        <div class="flex justify-between items-center p-4 border-b border-rose/60 bg-white rounded-t-3xl md:rounded-none shrink-0">
+            <h2 class="text-xl font-bold font-heading text-[#3D2B33]">{% trans "Filters" %}</h2>
+            <div class="flex gap-2 items-center">
+                {% if request.GET %}
+                <a href="{{ request.path }}{% if query %}?q={{ query }}{% endif %}" class="btn btn-xs btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-lg">{% trans "Clear" %}</a>
+                {% endif %}
+                <button @click="filtersOpen = false" class="btn btn-sm btn-circle bg-rose/50 hover:bg-brand hover:text-white border-none text-[#3D2B33]"><i class="bi bi-x-lg"></i></button>
+            </div>
+        </div>
+        
+        <!-- Filter Form -->
+        <form id="mobile-filter-form" method="GET" action="{{ request.path }}" class="flex flex-1 overflow-hidden" hx-get="{{ request.path }}" hx-target="#product-grid-container" hx-select="#product-grid-container" hx-swap="outerHTML" hx-push-url="true" hx-indicator=".htmx-indicator">
+            
+            {% if query %}
+            <input type="hidden" name="q" value="{{ query }}">
+            {% endif %}
+
+            <!-- Dual-Pane Layout -->
+            <div x-data="{ activeTab: 'ideal_for' }" class="flex w-full h-full">
+                
+                <!-- Left Tabs Side -->
+                <div class="w-2/5 bg-rose/40 border-r border-rose/60 overflow-y-auto pb-20">
+                    <button type="button" @click="activeTab = 'ideal_for'" class="w-full text-left px-3 py-4 text-sm font-bold transition-colors border-l-4" :class="activeTab === 'ideal_for' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Ideal For" %}</button>
+                    <button type="button" @click="activeTab = 'category'" class="w-full text-left px-3 py-4 text-sm font-bold transition-colors border-l-4" :class="activeTab === 'category' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Categories" %}</button>
+                    <button type="button" @click="activeTab = 'brand'" class="w-full text-left px-3 py-4 text-sm font-bold transition-colors border-l-4" :class="activeTab === 'brand' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Brands" %}</button>
+                    <button type="button" @click="activeTab = 'color'" class="w-full text-left px-3 py-4 text-sm font-bold transition-colors border-l-4" :class="activeTab === 'color' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Colors" %}</button>
+                    <button type="button" @click="activeTab = 'size'" class="w-full text-left px-3 py-4 text-sm font-bold transition-colors border-l-4" :class="activeTab === 'size' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Sizes" %}</button>
+                    <button type="button" @click="activeTab = 'price'" class="w-full text-left px-3 py-4 text-sm font-bold transition-colors border-l-4" :class="activeTab === 'price' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Price" %}</button>
+                    <button type="button" @click="activeTab = 'sort'" class="w-full text-left px-3 py-4 text-sm font-bold transition-colors border-l-4" :class="activeTab === 'sort' ? 'bg-white border-brand text-brand' : 'border-transparent text-muted hover:bg-white/50'">{% trans "Sort By" %}</button>
+                </div>
+
+                <!-- Right Options Side -->
+                <div class="w-3/5 bg-white overflow-y-auto pb-24 p-4">
+                    
+                    <div x-show="activeTab === 'ideal_for'" class="space-y-3">
+                        {% for root in filter_ideal_fors %}
+                        <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80">
+                            <input type="checkbox" name="ideal_for" value="{{ root.slug }}" class="checkbox checkbox-brand checkbox-sm rounded" {% if root.slug in selected_ideal_fors %}checked{% endif %}>
+                            <span>{{ root.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <div x-show="activeTab === 'category'" class="space-y-3">
+                        {% for sub in filter_categories %}
+                        <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80">
+                            <input type="checkbox" name="category" value="{{ sub.slug }}" class="checkbox checkbox-brand checkbox-sm rounded" {% if sub.slug in selected_categories %}checked{% endif %}>
+                            <span>{{ sub.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <div x-show="activeTab === 'brand'" class="space-y-3">
+                        {% for brand in filter_brands %}
+                        <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80">
+                            <input type="checkbox" name="brand" value="{{ brand.slug }}" class="checkbox checkbox-brand checkbox-sm rounded" {% if brand.slug in selected_brands %}checked{% endif %}>
+                            <span>{{ brand.name }}</span>
+                        </label>
+                        {% empty %}
+                        <p class="text-xs text-muted">{% trans "No brands available for current selection." %}</p>
+                        {% endfor %}
+                    </div>
+
+                    <div x-show="activeTab === 'color'" class="space-y-3">
+                        {% for col in filter_colors %}
+                        <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80">
+                            <input type="checkbox" name="color" value="{{ col }}" class="checkbox checkbox-brand checkbox-sm rounded" {% if col in selected_colors %}checked{% endif %}>
+                            <span>{{ col }}</span>
+                        </label>
+                        {% empty %}
+                        <p class="text-xs text-muted">{% trans "No colors available." %}</p>
+                        {% endfor %}
+                    </div>
+
+                    <div x-show="activeTab === 'size'" class="space-y-3">
+                        {% for sz in filter_sizes %}
+                        <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80">
+                            <input type="checkbox" name="size" value="{{ sz }}" class="checkbox checkbox-brand checkbox-sm rounded" {% if sz in selected_sizes %}checked{% endif %}>
+                            <span>{{ sz }}</span>
+                        </label>
+                        {% empty %}
+                        <p class="text-xs text-muted">{% trans "No sizes available." %}</p>
+                        {% endfor %}
+                    </div>
+
+                    <div x-show="activeTab === 'price'" class="space-y-4">
+                        <div class="flex flex-col gap-2">
+                            <label class="text-xs font-semibold text-muted">{% trans "Min Price" %}</label>
+                            <input type="number" name="min_price" class="input input-bordered input-sm w-full bg-white border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl text-sm text-[#3D2B33]" placeholder="Min" value="{{ request.GET.min_price }}">
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="text-xs font-semibold text-muted">{% trans "Max Price" %}</label>
+                            <input type="number" name="max_price" class="input input-bordered input-sm w-full bg-white border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl text-sm text-[#3D2B33]" placeholder="Max" value="{{ request.GET.max_price }}">
+                        </div>
+                    </div>
+
+                    <div x-show="activeTab === 'sort'" class="space-y-3">
+                        <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80">
+                            <input type="radio" name="sort" value="newest" class="radio radio-brand radio-sm" {% if current_sort == 'newest' or not current_sort %}checked{% endif %}>
+                            <span>{% trans "Newest Arrivals" %}</span>
+                        </label>
+                        <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80">
+                            <input type="radio" name="sort" value="price_low" class="radio radio-brand radio-sm" {% if current_sort == 'price_low' %}checked{% endif %}>
+                            <span>{% trans "Price: Low to High" %}</span>
+                        </label>
+                        <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80">
+                            <input type="radio" name="sort" value="price_high" class="radio radio-brand radio-sm" {% if current_sort == 'price_high' %}checked{% endif %}>
+                            <span>{% trans "Price: High to Low" %}</span>
+                        </label>
+                        <label class="cursor-pointer flex items-center gap-3 text-sm font-medium text-[#3D2B33]/80">
+                            <input type="radio" name="sort" value="name" class="radio radio-brand radio-sm" {% if current_sort == 'name' %}checked{% endif %}>
+                            <span>{% trans "Name: A to Z" %}</span>
+                        </label>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Sticky Apply Button for Mobile Bottom -->
+            <div class="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-rose/60 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-10 flex gap-2">
+                <button type="submit" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl flex-1 shadow-sm font-medium" @click="filtersOpen = false">{% trans "Apply Filters" %}</button>
+            </div>
+        </form>
+    </div>
+</div>
