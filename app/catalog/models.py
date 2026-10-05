@@ -289,7 +289,7 @@ class ProductVariant(models.Model):
         verbose_name = _('product variant')
         verbose_name_plural = _('product variants')
         ordering = ['size', 'color']
-        unique_together = [('product', 'size', 'color'), ('product', 'sku')]
+        unique_together = [('product', 'size', 'color')]
         indexes = [
             models.Index(fields=['product', 'size', 'color']),
             models.Index(fields=['stock']),

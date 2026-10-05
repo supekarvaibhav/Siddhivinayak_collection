@@ -35,12 +35,21 @@
          },
          
          updateGallery(color) {
-             // Images tagged for this color; fall back to untagged (blank color) images
-             const tagged = this.colorImages.filter(img => img.color === color);
-             const untagged = this.colorImages.filter(img => !img.color);
-             const gallery = tagged.length > 0 ? tagged : untagged;
+             const searchColor = color.trim().toLowerCase();
+             const tagged = this.colorImages.filter(img => img.color && img.color.trim().toLowerCase() === searchColor);
+             const untagged = this.colorImages.filter(img => !img.color || img.color.trim() === '');
+             
+             let gallery = tagged.length > 0 ? tagged : untagged;
+             if (gallery.length === 0) gallery = this.colorImages;
+             
              if (gallery.length > 0) this.mainImage = gallery[0].full;
-             this.galleryImages = gallery.length > 0 ? gallery : this.colorImages;
+             this.galleryImages = gallery;
+         },
+         
+         getColorThumb(color) {
+             const searchColor = color.trim().toLowerCase();
+             const img = this.colorImages.find(img => img.color && img.color.trim().toLowerCase() === searchColor);
+             return img ? `url('${img.thumb}')` : 'none';
          },
          
          galleryImages: [],
@@ -172,8 +181,8 @@
                         <label class="cursor-pointer group" title="{{ color.color }}">
                             <input type="radio" name="color" value="{{ color.color }}" class="peer sr-only" @change="selectedColor = '{{ color.color }}'; updateGallery('{{ color.color }}')">
                             <div class="relative">
-                                <div class="w-10 h-10 rounded-full border-2 border-rose/60 peer-checked:border-brand peer-checked:ring-2 peer-checked:ring-brand/30 shadow-sm transition-all hover:scale-105 group-[.peer:checked~&]:border-brand"
-                                     style="background-color: {{ color.color_code|default:'#cccccc' }};">
+                                <div class="w-12 h-12 rounded-full border-2 border-rose/60 peer-checked:border-brand peer-checked:ring-2 peer-checked:ring-brand/30 shadow-sm transition-all hover:scale-105 group-[.peer:checked~&]:border-brand bg-center bg-cover bg-no-repeat"
+                                     :style="`background-image: ${getColorThumb('{{ color.color }}')}; background-color: {{ color.color_code|default:'#f3f4f6' }};`">
                                 </div>
                             </div>
                         </label>
