@@ -281,15 +281,15 @@ class ProductVariant(models.Model):
         help_text=_('If set, this price is used instead of the product base price.')
     )
     sku = models.CharField(
-        _('SKU'), max_length=100, unique=True,
-        help_text=_('Unique stock keeping unit code.')
+        _('Product ID'), max_length=100,
+        help_text=_('Product ID code. Same for different colors, different for different sizes.')
     )
 
     class Meta:
         verbose_name = _('product variant')
         verbose_name_plural = _('product variants')
         ordering = ['size', 'color']
-        unique_together = ('product', 'size', 'color')
+        unique_together = [('product', 'size', 'color')]
         indexes = [
             models.Index(fields=['product', 'size', 'color']),
             models.Index(fields=['stock']),
@@ -311,7 +311,7 @@ class ProductVariant(models.Model):
 
 
 class ProductImage(models.Model):
-    """Product gallery image."""
+    """Product gallery image. Tag with a color to enable color-based image switching."""
 
     product = models.ForeignKey(
         Product, on_delete=models.CASCADE,
@@ -320,6 +320,10 @@ class ProductImage(models.Model):
     image = models.ImageField(
         _('image'), upload_to='products/images/',
         help_text=_('Recommended: 800×1000 px, JPG or WebP.')
+    )
+    color = models.CharField(
+        _('color'), max_length=50, blank=True,
+        help_text=_('Tag this image to a specific color variant (e.g. "Red"). Leave blank to show for all colors.')
     )
     alt_text = models.CharField(
         _('alt text'), max_length=200, blank=True,
