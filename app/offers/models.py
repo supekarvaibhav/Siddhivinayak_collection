@@ -33,11 +33,11 @@ class Banner(models.Model):
     )
     image = models.ImageField(
         _('banner image'), upload_to='banners/',
-        help_text=_('Recommended: 1920×600 px, JPG or WebP.')
+        help_text=_('Recommended: 1920×900 px, JPG or WebP.')
     )
     image_mobile = models.ImageField(
         _('mobile banner'), upload_to='banners/mobile/', blank=True,
-        help_text=_('Optional mobile-optimized image. 800×600 px.')
+        help_text=_('Optional mobile-optimized image. 800×800 px.')
     )
     link_url = models.URLField(
         _('link URL'), blank=True,
