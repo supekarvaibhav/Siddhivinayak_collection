@@ -34,11 +34,28 @@ def home(request):
         instagram_posts = list(InstagramPost.objects.filter(is_active=True).order_by('display_order', '-created_at')[:6])
         cache.set('home_instagram_posts', instagram_posts, 300)
 
+    # Category-specific product picks for homepage sections
+    mens_products = cache.get('home_mens')
+    if mens_products is None:
+        mens_products = list(Product.objects.filter(
+            is_active=True, category__slug='mens'
+        ).select_related('category').prefetch_related('images', 'variants')[:8])
+        cache.set('home_mens', mens_products, 300)
+
+    womens_products = cache.get('home_womens')
+    if womens_products is None:
+        womens_products = list(Product.objects.filter(
+            is_active=True, category__slug='womens'
+        ).select_related('category').prefetch_related('images', 'variants')[:8])
+        cache.set('home_womens', womens_products, 300)
+
     return render(request, 'home.html', {
         'banners': banners,
         'featured_products': featured,
         'new_arrivals': new_arrivals,
         'instagram_posts': instagram_posts,
+        'mens_products': mens_products,
+        'womens_products': womens_products,
     })
 
 
