@@ -7,27 +7,26 @@ from .models import User, Address
 class SignupForm(UserCreationForm):
     """Registration form with phone number."""
 
+    first_name = forms.CharField(
+        label=_('First Name'), required=True,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('First name')})
+    )
+    last_name = forms.CharField(
+        label=_('Last Name'), required=True,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Last name')})
+    )
     email = forms.EmailField(
         label=_('Email'), required=True,
-        widget=forms.EmailInput(attrs={
-            'class': 'form-control', 'placeholder': _('Email address')
-        })
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': _('Email address')})
     )
     phone = forms.CharField(
-        label=_('Phone Number'), max_length=15, required=False,
-        widget=forms.TextInput(attrs={
-            'class': 'form-control', 'placeholder': _('Mobile number')
-        })
+        label=_('Phone Number'), max_length=15, required=True,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Mobile number')})
     )
 
     class Meta:
         model = User
-        fields = ('username', 'email', 'phone', 'first_name', 'last_name', 'password1', 'password2')
-        widgets = {
-            'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Username')}),
-            'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('First name')}),
-            'last_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Last name')}),
-        }
+        fields = ('first_name', 'last_name', 'email', 'phone')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -38,15 +37,27 @@ class SignupForm(UserCreationForm):
             'class': 'form-control', 'placeholder': _('Confirm password')
         })
 
+    def save(self, commit=True):
+        import uuid
+        user = super().save(commit=False)
+        # Auto-generate username from email + uuid to ensure uniqueness
+        user.username = f"{user.email.split('@')[0]}_{uuid.uuid4().hex[:6]}"
+        user.email = self.cleaned_data.get('email')
+        if commit:
+            user.save()
+        return user
+
 
 class LoginForm(AuthenticationForm):
-    """Styled login form."""
+    """Styled login form using Email."""
+    
+    username = forms.EmailField(
+        label=_('Email'),
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': _('Email address')})
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs.update({
-            'class': 'form-control', 'placeholder': _('Username or Email')
-        })
         self.fields['password'].widget.attrs.update({
             'class': 'form-control', 'placeholder': _('Password')
         })
