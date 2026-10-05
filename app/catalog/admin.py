@@ -9,6 +9,9 @@ from .resources import ProductResource, ProductVariantResource
 
 # ── Custom Forms ──────────────────────────────
 
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
 class ProductAdminForm(forms.ModelForm):
     bulk_color = forms.CharField(
         label=_("Tag Color for Bulk Upload"),
@@ -18,7 +21,7 @@ class ProductAdminForm(forms.ModelForm):
     bulk_images = forms.FileField(
         label=_("Bulk Upload Images"),
         required=False,
-        widget=forms.ClearableFileInput(attrs={'multiple': True}),
+        widget=MultipleFileInput(attrs={'multiple': True}),
         help_text=_("Select multiple images at once from your computer. They will automatically be added to this product.")
     )
 
