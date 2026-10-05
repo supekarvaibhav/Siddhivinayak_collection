@@ -136,10 +136,15 @@ class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
 class ProductVariantAdmin(ImportExportModelAdmin):
     resource_class = ProductVariantResource
 
-    list_display = ('sku', 'product', 'size', 'color', 'stock', 'effective_price')
+    list_display = ('get_product_id', 'product', 'size', 'color', 'stock', 'effective_price')
     list_filter = ('size', 'product__category')
     search_fields = ('sku', 'product__name', 'color')
     list_editable = ('stock',)
+
+    def get_product_id(self, obj):
+        return obj.sku
+    get_product_id.short_description = _('Product ID')
+    get_product_id.admin_order_field = 'sku'
 
     actions = ['mark_out_of_stock']
 
