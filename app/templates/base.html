@@ -196,7 +196,9 @@
             <a href="{% url 'cart:detail' %}" class="btn btn-circle bg-[#D4638F] hover:bg-[#B84872] text-white border-2 border-[#D4638F] hover:border-[#B84872] shadow-lg shadow-[#D4638F]/40 hover:scale-110 transition-all duration-300 ring-2 ring-white ring-offset-1" title="{% trans 'Cart' %}">
                 <div class="indicator">
                     <i class="bi bi-cart3 text-xl"></i>
-                    {% include 'cart/_cart_badge.html' %}
+                    <div hx-get="{% url 'cart:badge' %}" hx-trigger="cartUpdated from:body" hx-swap="innerHTML">
+                        {% include 'cart/_cart_badge.html' %}
+                    </div>
                 </div>
             </a>
             
@@ -413,7 +415,7 @@
             <i class="bi bi-cart3 text-xl"></i>
             <span class="btm-nav-label text-[10px] mt-1">{% trans "Cart" %}</span>
             <!-- Mobile Badge Target -->
-            <div id="mobile-cart-badge" class="absolute top-2 right-4">
+            <div id="mobile-cart-badge" class="absolute top-2 right-4" hx-get="{% url 'cart:badge' %}?mobile=true" hx-trigger="cartUpdated from:body" hx-swap="innerHTML">
                 {% include 'cart/_cart_badge.html' with mobile=True %}
             </div>
         </a>

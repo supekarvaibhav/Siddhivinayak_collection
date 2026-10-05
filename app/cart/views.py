@@ -27,6 +27,16 @@ def cart_add(request):
 
     cart.add(variant, quantity=quantity)
 
+    if request.headers.get('HX-Request'):
+        from django.http import HttpResponse
+        response = HttpResponse(
+            f'''<div class="alert alert-success shadow-lg text-white" x-data="{{ show: true }}" x-show="show" x-init="setTimeout(() => show = false, 4000)">
+                  <div><i class="bi bi-check-circle text-xl"></i><span>{_('Added to cart!')}</span></div>
+                </div>'''
+        )
+        response['HX-Trigger'] = 'cartUpdated'
+        return response
+
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({
             'success': True,
@@ -84,3 +94,9 @@ def cart_detail(request):
     """Display the full cart page."""
     cart = Cart(request)
     return render(request, 'cart/detail.html', {'cart': cart})
+
+def cart_badge(request):
+    """Return just the cart badge snippet for HTMX live updates."""
+    # Context processor injects 'cart' automatically
+    mobile = request.GET.get('mobile') == 'true'
+    return render(request, 'cart/_cart_badge.html', {'mobile': mobile})
