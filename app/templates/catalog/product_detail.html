@@ -30,8 +30,16 @@
              const inStock = this.variants.filter(v => v.stock > 0);
              const uniqueSizes = [...new Set(inStock.filter(v => v.size && v.size.trim() !== '').map(v => v.size))];
              const uniqueColors = [...new Set(inStock.filter(v => v.color && v.color.trim() !== '').map(v => v.color))];
+             
              if (uniqueSizes.length === 1) this.selectedSize = uniqueSizes[0];
-             if (uniqueColors.length === 1) { this.selectedColor = uniqueColors[0]; this.updateGallery(uniqueColors[0]); }
+             
+             // Always auto-select the first available color so the gallery filters immediately on page load
+             if (uniqueColors.length > 0) {
+                 this.selectedColor = uniqueColors[0];
+                 this.updateGallery(uniqueColors[0]);
+             } else {
+                 this.updateGallery('');
+             }
          },
          
          updateGallery(color) {
@@ -163,7 +171,7 @@
                     <div class="flex flex-wrap gap-2">
                         {% for size in product.available_sizes %}
                         <label class="cursor-pointer">
-                            <input type="radio" name="size" value="{{ size }}" class="peer sr-only" @change="selectedSize = '{{ size }}'">
+                            <input type="radio" name="size" value="{{ size }}" class="peer sr-only" @change="selectedSize = '{{ size }}'" :checked="selectedSize === '{{ size }}'">
                             <div class="px-5 py-2 rounded-xl border-2 border-rose peer-checked:border-brand peer-checked:bg-brand/5 peer-checked:text-brand font-medium hover:border-brand/30 transition-colors text-[#3D2B33]">
                                 {{ size }}
                             </div>
@@ -179,7 +187,7 @@
                     <div class="flex flex-wrap gap-3">
                         {% for color in product.available_colors %}
                         <label class="cursor-pointer group" title="{{ color.color }}">
-                            <input type="radio" name="color" value="{{ color.color }}" class="peer sr-only" @change="selectedColor = '{{ color.color }}'; updateGallery('{{ color.color }}')">
+                            <input type="radio" name="color" value="{{ color.color }}" class="peer sr-only" @change="selectedColor = '{{ color.color }}'; updateGallery('{{ color.color }}')" :checked="selectedColor === '{{ color.color }}'">
                             <div class="relative">
                                 <div class="w-12 h-12 rounded-full border-2 border-rose/60 peer-checked:border-brand peer-checked:ring-2 peer-checked:ring-brand/30 shadow-sm transition-all hover:scale-105 group-[.peer:checked~&]:border-brand bg-center bg-cover bg-no-repeat"
                                      :style="`background-image: ${getColorThumb('{{ color.color }}')}; background-color: {{ color.color_code|default:'#f3f4f6' }};`">
