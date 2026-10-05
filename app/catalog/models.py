@@ -5,6 +5,7 @@ Category supports nested hierarchy (e.g. Mens > Ethnic Wear > Kurtas).
 Product has scheduled sale pricing (WooCommerce-style).
 ProductVariant holds size/color/stock combinations.
 """
+from decimal import Decimal
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -283,6 +284,25 @@ class ProductVariant(models.Model):
     sku = models.CharField(
         _('Product ID'), max_length=100,
         help_text=_('Product ID code. Same for different colors, different for different sizes.')
+    )
+
+    # Package dimensions for accurate shipping cost calculation
+    weight_kg = models.DecimalField(
+        _('weight (kg)'), max_digits=5, decimal_places=3,
+        default=Decimal('0.500'),
+        help_text=_('Shipping weight in kilograms (e.g. 0.350 for 350g).')
+    )
+    length_cm = models.PositiveSmallIntegerField(
+        _('length (cm)'), default=25,
+        help_text=_('Package length in cm.')
+    )
+    breadth_cm = models.PositiveSmallIntegerField(
+        _('breadth (cm)'), default=20,
+        help_text=_('Package breadth in cm.')
+    )
+    height_cm = models.PositiveSmallIntegerField(
+        _('height (cm)'), default=10,
+        help_text=_('Package height in cm.')
     )
 
     class Meta:

@@ -62,12 +62,19 @@ class Address(models.Model):
         return f'{self.full_name}, {self.city} - {self.pincode}'
 
     def save(self, *args, **kwargs):
-        # If this address is set as default, unset all other defaults
-        if self.is_default:
-            Address.objects.filter(
-                user=self.user, is_default=True
-            ).exclude(pk=self.pk).update(is_default=False)
-        super().save(*args, **kwargs)
+        """
+        Ensure only one default address per user.
+        Wrapped in transaction.atomic() to prevent race conditions
+        where two simultaneous saves could create multiple defaults.
+        """
+        from django.db import transaction
+        with transaction.atomic():
+            if self.is_default:
+                # Select for update to lock competing transactions
+                Address.objects.select_for_update().filter(
+                    user=self.user, is_default=True
+                ).exclude(pk=self.pk).update(is_default=False)
+            super().save(*args, **kwargs)
 
     @property
     def full_address(self):

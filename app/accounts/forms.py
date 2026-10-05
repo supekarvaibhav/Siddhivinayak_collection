@@ -86,3 +86,14 @@ class AddressForm(forms.ModelForm):
             'pincode': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Pincode')}),
             'is_default': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+
+class GuestCheckoutForm(forms.Form):
+    """For guest checkout — captures shipping info without requiring account creation."""
+    full_name = forms.CharField(max_length=120)
+    email = forms.EmailField()
+    phone = forms.CharField(max_length=15)
+    address_line_1 = forms.CharField(max_length=255)
+    address_line_2 = forms.CharField(max_length=255, required=False)
+    city = forms.CharField(max_length=100)
+    state = forms.CharField(max_length=100)
+    pincode = forms.CharField(max_length=10)

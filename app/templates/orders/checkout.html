@@ -14,50 +14,73 @@
         <div class="w-full lg:w-7/12 xl:w-2/3 flex flex-col gap-6">
             
             <!-- Address Selection -->
-            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-rose shadow-sm" x-data="{ selectedAddress: '{% if addresses %}{{ addresses.0.id }}{% endif %}' }">
+            <!-- Address Selection -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl border border-rose shadow-sm" x-data="{ checkoutType: '{% if user.is_authenticated %}account{% else %}guest{% endif %}', selectedAddress: '{% if addresses %}{{ addresses.0.id }}{% endif %}' }">
                 <h2 class="text-xl font-bold font-serif text-[#3D2B33] mb-6 flex items-center gap-2.5">
-                    <i class="bi bi-geo-alt text-brand"></i> {% trans "Shipping Address" %}
+                    <i class="bi bi-geo-alt text-brand"></i> {% trans "Shipping Information" %}
                 </h2>
                 
-                {% if addresses %}
                 <form method="POST" action="{% url 'orders:checkout' %}" id="checkout-form">
                     {% csrf_token %}
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {% for address in addresses %}
-                        <label class="cursor-pointer">
-                            <input type="radio" name="address_id" value="{{ address.id }}" class="peer sr-only" x-model="selectedAddress" {% if address.is_default %}checked{% endif %} required>
-                            <div class="h-full p-4 rounded-xl border-2 transition-all"
-                                 :class="selectedAddress == '{{ address.id }}' ? 'border-brand bg-rose/30 shadow-sm' : 'border-rose hover:border-brand/40 bg-white'">
-                                <div class="flex items-center gap-2 mb-2">
-                                    <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="selectedAddress == '{{ address.id }}' ? 'border-brand' : 'border-rose'">
-                                        <div class="w-2 h-2 rounded-full bg-brand" x-show="selectedAddress == '{{ address.id }}'"></div>
-                                    </div>
-                                    <span class="font-bold text-[#3D2B33]">{{ address.full_name }}</span>
-                                </div>
-                                <div class="pl-6 text-sm text-muted space-y-1">
-                                    <p>{{ address.phone }}</p>
-                                    <p>{{ address.address_line_1 }}</p>
-                                    {% if address.address_line_2 %}<p>{{ address.address_line_2 }}</p>{% endif %}
-                                    <p>{{ address.city }}, {{ address.state }} - {{ address.pincode }}</p>
-                                </div>
-                            </div>
-                        </label>
+                    <input type="hidden" name="checkout_type" :value="checkoutType">
+                    
+                    {% if not user.is_authenticated %}
+                    <div class="alert bg-rose/60 text-[#3D2B33] border border-rose mb-4 rounded-xl">
+                        <i class="bi bi-info-circle text-brand text-xl"></i>
+                        <span>{% trans "You are checking out as a guest. " %} <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}" class="font-bold underline text-brand">Login</a> to use saved addresses.</span>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        {% load widget_tweaks %}
+                        {% for field in guest_form %}
+                        <div class="form-control w-full">
+                            <label class="label pt-0 pb-1"><span class="label-text font-medium text-[#3D2B33]">{{ field.label }}</span></label>
+                            {{ field|add_class:"input input-bordered border-rose focus:border-brand focus:ring-2 focus:ring-brand/20 rounded-xl w-full" }}
+                            {% if field.errors %}
+                            <label class="label pb-0 pt-1"><span class="label-text-alt text-error">{{ field.errors|join:", " }}</span></label>
+                            {% endif %}
+                        </div>
                         {% endfor %}
                     </div>
+                    {% else %}
+                        {% if addresses %}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {% for address in addresses %}
+                            <label class="cursor-pointer">
+                                <input type="radio" name="address_id" value="{{ address.id }}" class="peer sr-only" x-model="selectedAddress" {% if address.is_default %}checked{% endif %} required>
+                                <div class="h-full p-4 rounded-xl border-2 transition-all"
+                                     :class="selectedAddress == '{{ address.id }}' ? 'border-brand bg-rose/30 shadow-sm' : 'border-rose hover:border-brand/40 bg-white'">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="selectedAddress == '{{ address.id }}' ? 'border-brand' : 'border-rose'">
+                                            <div class="w-2 h-2 rounded-full bg-brand" x-show="selectedAddress == '{{ address.id }}'"></div>
+                                        </div>
+                                        <span class="font-bold text-[#3D2B33]">{{ address.full_name }}</span>
+                                    </div>
+                                    <div class="pl-6 text-sm text-muted space-y-1">
+                                        <p>{{ address.phone }}</p>
+                                        <p>{{ address.address_line_1 }}</p>
+                                        {% if address.address_line_2 %}<p>{{ address.address_line_2 }}</p>{% endif %}
+                                        <p>{{ address.city }}, {{ address.state }} - {{ address.pincode }}</p>
+                                    </div>
+                                </div>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        
+                        <button type="button" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl btn-sm mt-6" onclick="document.getElementById('newAddressModal').showModal()">
+                            <i class="bi bi-plus text-lg"></i> {% trans "Add New Address" %}
+                        </button>
+                        {% else %}
+                        <div class="alert bg-rose/60 text-[#3D2B33] border border-rose mb-4 rounded-xl">
+                            <i class="bi bi-info-circle text-brand text-xl"></i>
+                            <span>{% trans "You don't have any saved addresses." %}</span>
+                        </div>
+                        <button type="button" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl" onclick="document.getElementById('newAddressModal').showModal()">
+                            <i class="bi bi-plus text-lg"></i> {% trans "Add New Address" %}
+                        </button>
+                        {% endif %}
+                    {% endif %}
                 </form>
-                
-                <button type="button" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl btn-sm mt-6" onclick="document.getElementById('newAddressModal').showModal()">
-                    <i class="bi bi-plus text-lg"></i> {% trans "Add New Address" %}
-                </button>
-                {% else %}
-                <div class="alert bg-rose/60 text-[#3D2B33] border border-rose mb-4 rounded-xl">
-                    <i class="bi bi-info-circle text-brand text-xl"></i>
-                    <span>{% trans "You don't have any saved addresses." %}</span>
-                </div>
-                <button type="button" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl" onclick="document.getElementById('newAddressModal').showModal()">
-                    <i class="bi bi-plus text-lg"></i> {% trans "Add New Address" %}
-                </button>
-                {% endif %}
             </div>
             
             <!-- Payment Info -->
@@ -148,7 +171,7 @@
                     <span class="text-2xl font-bold text-brand">₹{{ final_total }}</span>
                 </div>
                 
-                <button type="submit" form="checkout-form" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl w-full btn-lg shadow-lg shadow-brand/20 hover:scale-[1.02] transition-transform disabled:opacity-50 disabled:pointer-events-none" {% if not addresses %}disabled{% endif %}>
+                <button type="submit" form="checkout-form" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl w-full btn-lg shadow-lg shadow-brand/20 hover:scale-[1.02] transition-transform disabled:opacity-50 disabled:pointer-events-none" {% if user.is_authenticated and not addresses %}disabled{% endif %}>
                     {% trans "Place Order & Pay" %} <i class="bi bi-lock-fill ml-1"></i>
                 </button>
             </div>

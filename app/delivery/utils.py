@@ -84,11 +84,26 @@ def create_shiprocket_order(order):
         'order_items': items,
         'payment_method': 'Prepaid',
         'sub_total': str(order.final_amount),
-        'length': 25,  # Default package dimensions in cm
-        'breadth': 20,
-        'height': 10,
-        'weight': 0.5,  # Default weight in kg
     }
+
+    # Calculate total weight and use largest single-item dimensions
+    _items = list(order.items.all())
+    _variants = [i.variant for i in _items if i.variant]
+    if _variants:
+        total_weight = sum(
+            float(v.weight_kg) * i.quantity
+            for i, v in zip(_items, _variants)
+        )
+        max_length = max(v.length_cm for v in _variants)
+        max_breadth = max(v.breadth_cm for v in _variants)
+        total_height = sum(v.height_cm for v in _variants)
+    else:
+        total_weight, max_length, max_breadth, total_height = 0.5, 25, 20, 10
+
+    payload['length'] = max_length
+    payload['breadth'] = max_breadth
+    payload['height'] = min(total_height, 50)   # Cap at 50cm
+    payload['weight'] = round(max(total_weight, 0.1), 3)  # Min 100g
 
     url = f'{SHIPROCKET_BASE_URL}/orders/create/adhoc'
     try:

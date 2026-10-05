@@ -43,7 +43,8 @@ class BrandAdmin(admin.ModelAdmin):
 class ProductVariantInline(admin.TabularInline):
     model = ProductVariant
     extra = 1
-    fields = ('sku', 'size', 'color', 'color_code', 'stock', 'price_override')
+    fields = ('sku', 'size', 'color', 'color_code', 'stock', 'price_override',
+              'weight_kg', 'length_cm', 'breadth_cm', 'height_cm')
     show_change_link = True
 
     def get_extra(self, request, obj=None, **kwargs):
