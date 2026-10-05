@@ -1,3 +1,4 @@
+from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
@@ -5,6 +6,26 @@ from import_export.admin import ImportExportModelAdmin
 from modeltranslation.admin import TranslationAdmin
 from .models import Category, Product, ProductVariant, ProductImage, ProductVideo, Brand
 from .resources import ProductResource, ProductVariantResource
+
+# ── Custom Forms ──────────────────────────────
+
+class ProductAdminForm(forms.ModelForm):
+    bulk_color = forms.CharField(
+        label=_("Tag Color for Bulk Upload"),
+        required=False,
+        help_text=_("Type a color (e.g., 'White') to tag all images uploaded below. Leave blank for no color.")
+    )
+    bulk_images = forms.FileField(
+        label=_("Bulk Upload Images"),
+        required=False,
+        widget=forms.ClearableFileInput(attrs={'multiple': True}),
+        help_text=_("Select multiple images at once from your computer. They will automatically be added to this product.")
+    )
+
+    class Meta:
+        model = Product
+        fields = '__all__'
+
 
 @admin.register(Brand)
 class BrandAdmin(admin.ModelAdmin):
@@ -68,6 +89,7 @@ class CategoryAdmin(TranslationAdmin):
 @admin.register(Product)
 class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
     resource_class = ProductResource
+    form = ProductAdminForm
 
     list_display = (
         'name', 'brand', 'category', 'base_price', 'sale_display',
@@ -87,6 +109,10 @@ class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
             'fields': ('base_price', 'sale_price', 'sale_start', 'sale_end'),
             'description': _('Set sale_price + date range for automatic scheduled discounts.'),
         }),
+        (_('Bulk Image Upload'), {
+            'fields': ('bulk_color', 'bulk_images'),
+            'description': _('Quickly upload multiple images for a specific color variant. Hold CTRL/CMD to select multiple files.'),
+        }),
         (_('Visibility'), {
             'fields': ('is_active', 'is_featured', 'is_new_arrival'),
         }),
@@ -95,6 +121,26 @@ class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
     inlines = [ProductVariantInline, ProductImageInline, ProductVideoInline]
 
     actions = ['activate_products', 'deactivate_products', 'mark_featured']
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        
+        # Handle bulk images upload
+        images = request.FILES.getlist('bulk_images')
+        color = form.cleaned_data.get('bulk_color', '').strip()
+        
+        if images:
+            # Find the highest existing display order
+            last_order = obj.images.order_by('-display_order').first()
+            start_order = last_order.display_order + 1 if last_order else 0
+            
+            for i, img in enumerate(images):
+                ProductImage.objects.create(
+                    product=obj,
+                    image=img,
+                    color=color,
+                    display_order=start_order + i
+                )
 
     def sale_display(self, obj):
         if obj.is_on_sale:
