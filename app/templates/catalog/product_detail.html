@@ -20,6 +20,7 @@
 <div class="max-w-7xl mx-auto px-4 py-8 md:py-12" 
      x-data="{ 
          variants: JSON.parse(document.getElementById('variants-data').textContent),
+         colorImages: JSON.parse(document.getElementById('color-images-data').textContent),
          selectedSize: null,
          selectedColor: null,
          quantity: 1,
@@ -30,7 +31,23 @@
              const uniqueSizes = [...new Set(inStock.filter(v => v.size && v.size.trim() !== '').map(v => v.size))];
              const uniqueColors = [...new Set(inStock.filter(v => v.color && v.color.trim() !== '').map(v => v.color))];
              if (uniqueSizes.length === 1) this.selectedSize = uniqueSizes[0];
-             if (uniqueColors.length === 1) this.selectedColor = uniqueColors[0];
+             if (uniqueColors.length === 1) { this.selectedColor = uniqueColors[0]; this.updateGallery(uniqueColors[0]); }
+         },
+         
+         updateGallery(color) {
+             // Images tagged for this color; fall back to untagged (blank color) images
+             const tagged = this.colorImages.filter(img => img.color === color);
+             const untagged = this.colorImages.filter(img => !img.color);
+             const gallery = tagged.length > 0 ? tagged : untagged;
+             if (gallery.length > 0) this.mainImage = gallery[0].full;
+             this.galleryImages = gallery.length > 0 ? gallery : this.colorImages;
+         },
+         
+         galleryImages: [],
+         
+         get activeGallery() {
+             if (this.galleryImages.length > 0) return this.galleryImages;
+             return this.colorImages;
          },
          
          get matchingVariant() {
@@ -77,13 +94,13 @@
             
             <!-- Thumbnails -->
             <div class="flex md:flex-col gap-2 overflow-x-auto md:overflow-y-auto no-scrollbar md:w-20 md:h-[600px]">
-                {% for image in product.images.all %}
-                <button @click="mainImage = '{% cloudinary_url image.image.url "full" %}'" 
-                        class="w-16 h-20 md:w-20 md:h-24 flex-shrink-0 rounded-xl overflow-hidden border-2 transition-colors bg-rose"
-                        :class="mainImage === '{% cloudinary_url image.image.url "full" %}' ? 'border-brand ring-2 ring-brand/20' : 'border-rose hover:border-brand/40'">
-                    <img src="{% cloudinary_url image.image.url 'thumbnail' %}" alt="Thumb" class="w-full h-full object-cover">
-                </button>
-                {% endfor %}
+                <template x-for="img in activeGallery" :key="img.full">
+                    <button @click="mainImage = img.full" 
+                            class="w-16 h-20 md:w-20 md:h-24 flex-shrink-0 rounded-xl overflow-hidden border-2 transition-colors bg-rose"
+                            :class="mainImage === img.full ? 'border-brand ring-2 ring-brand/20' : 'border-rose hover:border-brand/40'">
+                        <img :src="img.thumb" alt="Thumb" class="w-full h-full object-cover">
+                    </button>
+                </template>
             </div>
             
             <!-- Main Image -->
@@ -152,10 +169,12 @@
                     <h3 class="font-bold text-[#3D2B33] mb-3">{% trans "Select Color" %}</h3>
                     <div class="flex flex-wrap gap-3">
                         {% for color in product.available_colors %}
-                        <label class="cursor-pointer" title="{{ color.color }}">
-                            <input type="radio" name="color" value="{{ color.color }}" class="peer sr-only" @change="selectedColor = '{{ color.color }}'">
-                            <div class="w-10 h-10 rounded-full border-2 border-rose/60 peer-checked:border-brand peer-checked:ring-2 peer-checked:ring-brand/30 shadow-sm transition-all hover:scale-105"
-                                 style="background-color: {{ color.color_code|default:'#cccccc' }};">
+                        <label class="cursor-pointer group" title="{{ color.color }}">
+                            <input type="radio" name="color" value="{{ color.color }}" class="peer sr-only" @change="selectedColor = '{{ color.color }}'; updateGallery('{{ color.color }}')">
+                            <div class="relative">
+                                <div class="w-10 h-10 rounded-full border-2 border-rose/60 peer-checked:border-brand peer-checked:ring-2 peer-checked:ring-brand/30 shadow-sm transition-all hover:scale-105 group-[.peer:checked~&]:border-brand"
+                                     style="background-color: {{ color.color_code|default:'#cccccc' }};">
+                                </div>
                             </div>
                         </label>
                         {% endfor %}
@@ -233,6 +252,19 @@
         "color": "{{ variant.color }}",
         "stock": {{ variant.stock }},
         "price": "{{ variant.effective_price }}"
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+]
+</script>
+
+<!-- Color-tagged image data for gallery switching -->
+<script id="color-images-data" type="application/json">
+[
+    {% for img in color_images_data %}
+    {
+        "full": "{{ img.full }}",
+        "thumb": "{{ img.thumb }}",
+        "color": "{{ img.color }}"
     }{% if not forloop.last %},{% endif %}
     {% endfor %}
 ]

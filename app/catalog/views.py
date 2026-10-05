@@ -127,6 +127,9 @@ def category_view(request, slug):
 
 def product_detail(request, slug):
     """Full product detail page."""
+    from django.templatetags.static import static
+    from catalog.templatetags.cloudinary_extras import cloudinary_url as cld_url
+
     product = get_object_or_404(
         Product.objects.select_related('category').prefetch_related(
             'images', 'videos', 'variants'
@@ -139,6 +142,21 @@ def product_detail(request, slug):
         'category'
     ).prefetch_related('images', 'variants')[:4]
 
+    # Build color-tagged image data for the gallery switcher
+    color_images_data = []
+    for img in product.images.all():
+        try:
+            full_url = cld_url(img.image.url, 'full')
+            thumb_url = cld_url(img.image.url, 'thumbnail')
+        except Exception:
+            full_url = img.image.url
+            thumb_url = img.image.url
+        color_images_data.append({
+            'full': full_url,
+            'thumb': thumb_url,
+            'color': img.color or '',
+        })
+
     # Check if user has wishlisted this product
     is_wishlisted = False
     if request.user.is_authenticated:
@@ -148,6 +166,7 @@ def product_detail(request, slug):
         'product': product,
         'related_products': related,
         'is_wishlisted': is_wishlisted,
+        'color_images_data': color_images_data,
     })
 
 

@@ -22,11 +22,14 @@ class ProductVariantInline(admin.TabularInline):
     fields = ('sku', 'size', 'color', 'color_code', 'stock', 'price_override')
     show_change_link = True
 
+    def get_extra(self, request, obj=None, **kwargs):
+        return 1 if obj else 3
+
 
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
     extra = 1
-    fields = ('image', 'image_preview', 'alt_text', 'is_primary', 'display_order')
+    fields = ('image', 'image_preview', 'color', 'alt_text', 'is_primary', 'display_order')
     readonly_fields = ('image_preview',)
 
     def image_preview(self, obj):
