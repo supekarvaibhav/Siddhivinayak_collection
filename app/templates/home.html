@@ -5,11 +5,11 @@
 
 {% block content %}
 
-<!-- ═══════════════════════════════════════════════
-     HERO — Cinematic crossfade + Ken Burns slider
-     Recommended banner size: 1920 × 800 px (JPG/WebP)
-     Mobile banner size:       800 × 600 px (optional)
-     ═══════════════════════════════════════════════ -->
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+     HERO â€” Cinematic crossfade + Ken Burns slider
+     Recommended banner size: 1920 Ã— 800 px (JPG/WebP)
+     Mobile banner size:       800 Ã— 600 px (optional)
+     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 <style>
 /* Ken Burns zoom animation applied to active slide image */
 @keyframes kenBurns {
@@ -57,7 +57,7 @@
     }"
     x-init="timer = setInterval(() => { active = (active + 1) % total; progressKey++; }, 5000)"
 >
-    <!-- ── Slides ── -->
+    <!-- â”€â”€ Slides â”€â”€ -->
     {% for banner in banners %}
     <div class="hero-slide" :class="{ 'active': active === {{ forloop.counter0 }} }">
         {% if banner.link_url %}<a href="{{ banner.link_url }}" class="block w-full h-full">{% endif %}
@@ -87,7 +87,7 @@
     </div>
     {% endfor %}
 
-    <!-- ── Left / Right Arrow Controls ── -->
+    <!-- â”€â”€ Left / Right Arrow Controls â”€â”€ -->
     {% if banners|length > 1 %}
     <button @click="prev()" aria-label="Previous"
         class="hero-arrow absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20
@@ -106,7 +106,7 @@
         <i class="bi bi-chevron-right text-lg md:text-xl"></i>
     </button>
 
-    <!-- ── Dot indicators + progress bar ── -->
+    <!-- â”€â”€ Dot indicators + progress bar â”€â”€ -->
     <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
         {% for banner in banners %}
         <button
@@ -128,13 +128,13 @@
 </section>
 
 {% else %}
-<!-- ── Fallback Hero (no banners uploaded yet) ── -->
-<!-- Upload banners at: /admin/ → Offers → Banners  |  Recommended: 1920 × 800 px JPG/WebP -->
-<section class="relative w-full flex items-center justify-center bg-gradient-to-br from-[#F9F5F0] via-[#F2EDE7] to-[#EDE3DA] overflow-hidden"
-    style="height: clamp(320px, 75vh, 760px);">
-    <!-- Subtle decorative circle -->
-    <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-brand/5"></div>
-    <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-accent/5"></div>
+<!-- â”€â”€ Fallback Hero (no banners uploaded yet) â”€â”€ -->
+<!-- Upload banners at: /admin/ â†’ Offers â†’ Banners  |  Recommended: 1920 Ã— 800 px JPG/WebP -->
+<section class="relative w-full flex items-center justify-center overflow-hidden"
+    style="height: clamp(320px, 75vh, 760px); background: linear-gradient(135deg, #F8F0FC 0%, #F2E4F7 40%, #EDD5F4 70%, #E8CCF0 100%);">
+    <!-- Subtle decorative circles in logo hues -->
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full opacity-20" style="background: radial-gradient(circle, #C8168A, transparent)"></div>
+    <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full opacity-15" style="background: radial-gradient(circle, #7B2D8B, transparent)"></div>
     <div class="relative text-center px-6 z-10">
         <p class="text-xs font-bold tracking-[0.3em] uppercase text-brand mb-4">{% trans "New Season 2026" %}</p>
         <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif font-bold text-[#3D2B33] leading-[1.05] mb-6">
@@ -142,7 +142,7 @@
             <em class="not-italic text-brand">{% trans "Collection" %}</em>
         </h1>
         <p class="text-base md:text-lg text-muted max-w-sm mx-auto mb-10 leading-relaxed">
-            {% trans "One Stop Family Shop — Curated fashion for everyone." %}
+            {% trans "One Stop Family Shop â€” Curated fashion for everyone." %}
         </p>
         <a href="{% url 'catalog:search' %}"
             class="inline-flex items-center gap-3 bg-[#3D2B33] hover:bg-brand text-white px-10 py-4 rounded-full font-bold text-base tracking-wide transition-all duration-300 shadow-xl hover:shadow-brand/30 hover:scale-105">
@@ -153,10 +153,10 @@
 {% endif %}
 
 
-<!-- ═══════════════════════════════════════════════
-     SHOP BY CATEGORY — Clean image grid
-     ═══════════════════════════════════════════════ -->
-<section class="py-14 md:py-20 bg-white">
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+     SHOP BY CATEGORY â€” Clean image grid
+     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<section style="background-color:#FBF6FD;" class="py-14 md:py-20">
     <div class="max-w-7xl mx-auto px-4">
         <div class="text-center mb-10 md:mb-14">
             <h2 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33]">{% trans "Shop by Category" %}</h2>
@@ -214,11 +214,11 @@
 </section>
 
 
-<!-- ═══════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      NEW ARRIVALS
-     ═══════════════════════════════════════════════ -->
+     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 {% if new_arrivals %}
-<section class="py-14 md:py-20 bg-[#FAF7F4]">
+<section style="background-color:#F4EDF9;" class="py-14 md:py-20">
     <div class="max-w-7xl mx-auto px-4">
         <div class="flex justify-between items-end mb-10">
             <div>
@@ -242,11 +242,11 @@
 {% endif %}
 
 
-<!-- ═══════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      MEN'S COLLECTION
-     ═══════════════════════════════════════════════ -->
+     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 {% if mens_products %}
-<section class="py-14 md:py-20 bg-white">
+<section style="background-color:#FBF6FD;" class="py-14 md:py-20">
     <div class="max-w-7xl mx-auto px-4">
         <div class="flex justify-between items-end mb-10">
             <div>
@@ -270,11 +270,11 @@
 {% endif %}
 
 
-<!-- ═══════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      WOMEN'S COLLECTION
-     ═══════════════════════════════════════════════ -->
+     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 {% if womens_products %}
-<section class="py-14 md:py-20 bg-[#FAF7F4]">
+<section style="background-color:#F4EDF9;" class="py-14 md:py-20">
     <div class="max-w-7xl mx-auto px-4">
         <div class="flex justify-between items-end mb-10">
             <div>
@@ -298,11 +298,11 @@
 {% endif %}
 
 
-<!-- ═══════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      FEATURED PRODUCTS
-     ═══════════════════════════════════════════════ -->
+     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 {% if featured_products %}
-<section class="py-14 md:py-20 bg-white">
+<section style="background-color:#FBF6FD;" class="py-14 md:py-20">
     <div class="max-w-7xl mx-auto px-4">
         <div class="flex justify-between items-end mb-10">
             <div>
@@ -326,17 +326,17 @@
 {% endif %}
 
 
-<!-- ═══════════════════════════════════════════════
-     TRUST BAR + NEWSLETTER — Compact footer section
-     ═══════════════════════════════════════════════ -->
-<section class="py-12 bg-[#3D2B33] text-white">
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+     TRUST BAR + NEWSLETTER â€” Compact footer section
+     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+<section class="py-12 text-white" style="background: linear-gradient(135deg, #4A1A5C 0%, #7B2D8B 50%, #9B2080 100%);">
     <div class="max-w-7xl mx-auto px-4">
         <!-- Trust indicators -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-12">
             <div class="text-center">
                 <i class="bi bi-truck text-2xl text-brand mb-2 block"></i>
                 <div class="font-semibold text-sm">{% trans "Free Shipping" %}</div>
-                <div class="text-xs text-white/60 mt-0.5">{% trans "Orders above ₹999" %}</div>
+                <div class="text-xs text-white/60 mt-0.5">{% trans "Orders above â‚¹999" %}</div>
             </div>
             <div class="text-center">
                 <i class="bi bi-shield-check text-2xl text-brand mb-2 block"></i>
@@ -370,3 +370,4 @@
 </section>
 
 {% endblock %}
+
