@@ -10,8 +10,9 @@ from accounts.models import Address
 from accounts.forms import AddressForm, GuestCheckoutForm
 from offers.models import Coupon
 
+@login_required
 def checkout(request):
-    """Checkout page: supports both logged-in users and guests."""
+    """Checkout page: forces user to log in before proceeding."""
     cart = Cart(request)
     if cart.is_empty:
         messages.warning(request, _('Your cart is empty.'))
@@ -124,6 +125,7 @@ def checkout(request):
 
 from django_ratelimit.decorators import ratelimit
 
+@login_required
 @ratelimit(key='ip', rate='20/h', method='POST', block=True)
 def apply_coupon(request):
     """Apply a coupon code during checkout."""
@@ -143,7 +145,7 @@ def apply_coupon(request):
 
     return redirect('orders:checkout')
 
-
+@login_required
 def remove_coupon(request):
     """Remove applied coupon."""
     if 'coupon_code' in request.session:
