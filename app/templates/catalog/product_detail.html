@@ -24,7 +24,7 @@
          selectedSize: null,
          selectedColor: null,
          quantity: 1,
-         mainImage: '{% cloudinary_url product.primary_image.image.url "full" %}',
+         mainImage: '{% if product.primary_image %}{% cloudinary_url product.primary_image.image.url "full" %}{% endif %}',
          
          init() {
              const inStock = this.variants.filter(v => v.stock > 0);
