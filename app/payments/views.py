@@ -10,19 +10,26 @@ from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
 from orders.models import Order
 from cart.cart import Cart
-from .utils import create_razorpay_order, verify_payment_signature
+from .utils import create_razorpay_order, verify_payment_signature, get_razorpay_client
+import razorpay
 from .services import finalize_payment
 
 logger = logging.getLogger(__name__)
 
 
-@login_required
 def initiate_payment(request, order_id):
     """
     Create a Razorpay order and render the checkout page with
     the Razorpay checkout.js modal.
     """
-    order = get_object_or_404(Order, id=order_id, user=request.user, status='pending')
+    if request.user.is_authenticated:
+        order = get_object_or_404(Order, id=order_id, user=request.user, status='pending')
+    else:
+        guest_order_id = request.session.get('guest_order_id')
+        if guest_order_id != order_id:
+            from django.http import Http404
+            raise Http404
+        order = get_object_or_404(Order, id=order_id, user__isnull=True, status='pending')
 
     try:
         rz_order = create_razorpay_order(order.final_amount, order.order_number)
@@ -76,15 +83,26 @@ def payment_callback(request):
 
         messages.success(request, _('Payment successful! Your order has been placed.'))
 
+        # Push to Shiprocket asynchronously — user does not wait for this
+        import threading
         from delivery.utils import create_shiprocket_order
-        try:
-            sr_order_id, sr_shipment_id = create_shiprocket_order(order)
-            if sr_order_id:
-                order.shiprocket_order_id = str(sr_order_id)
-                order.shiprocket_shipment_id = str(sr_shipment_id)
-                order.save(update_fields=['shiprocket_order_id', 'shiprocket_shipment_id'])
-        except Exception as e:
-            logger.warning(f'Shiprocket push failed for order {order.order_number}: {e}')
+
+        def _push_to_shiprocket(order_id):
+            """Run Shiprocket order push in a background thread."""
+            from orders.models import Order as _Order
+            try:
+                _order = _Order.objects.get(id=order_id)
+                sr_order_id, sr_shipment_id = create_shiprocket_order(_order)
+                if sr_order_id:
+                    _order.shiprocket_order_id = str(sr_order_id)
+                    _order.shiprocket_shipment_id = str(sr_shipment_id)
+                    _order.save(update_fields=['shiprocket_order_id', 'shiprocket_shipment_id'])
+                    logger.info(f'Shiprocket order created for {_order.order_number}: {sr_order_id}')
+            except Exception as e:
+                logger.error(f'Shiprocket background push failed for order {order_id}: {e}')
+
+        thread = threading.Thread(target=_push_to_shiprocket, args=(order.id,), daemon=True)
+        thread.start()
 
         return redirect('orders:confirmation', order_id=order.id)
     else:

@@ -10,12 +10,15 @@ from .cart import Cart
 
 
 @require_POST
-@login_required
 def cart_add(request):
     """Add a variant to the cart. Expects variant_id and quantity in POST."""
     cart = Cart(request)
     variant_id = request.POST.get('variant_id')
-    quantity = int(request.POST.get('quantity', 1))
+    try:
+        quantity = int(request.POST.get('quantity', 1))
+        quantity = max(1, min(quantity, 99))
+    except (ValueError, TypeError):
+        quantity = 1
 
     variant = get_object_or_404(ProductVariant, id=variant_id)
 
@@ -49,12 +52,15 @@ def cart_add(request):
 
 
 @require_POST
-@login_required
 def cart_update(request):
     """Update the quantity of a cart item."""
     cart = Cart(request)
     variant_id = request.POST.get('variant_id')
-    quantity = int(request.POST.get('quantity', 1))
+    try:
+        quantity = int(request.POST.get('quantity', 1))
+        quantity = max(1, min(quantity, 99))
+    except (ValueError, TypeError):
+        quantity = 1
 
     variant = get_object_or_404(ProductVariant, id=variant_id)
     cart.add(variant, quantity=quantity, override_quantity=True)
@@ -70,7 +76,6 @@ def cart_update(request):
 
 
 @require_POST
-@login_required
 def cart_remove(request):
     """Remove an item from the cart entirely."""
     cart = Cart(request)

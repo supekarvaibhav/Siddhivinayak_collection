@@ -8,6 +8,9 @@ from .forms import SignupForm, LoginForm, ProfileForm, AddressForm
 from .models import Address, Wishlist
 
 
+from django_ratelimit.decorators import ratelimit
+
+@ratelimit(key='ip', rate='5/h', method='POST', block=True)
 def signup_view(request):
     """Register a new customer account."""
     if request.user.is_authenticated:
@@ -25,6 +28,7 @@ def signup_view(request):
     return render(request, 'accounts/signup.html', {'form': form})
 
 
+@ratelimit(key='ip', rate='10/m', method='POST', block=True)
 def login_view(request):
     """Log in an existing user."""
     if request.user.is_authenticated:

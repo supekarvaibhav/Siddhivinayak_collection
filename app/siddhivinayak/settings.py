@@ -57,6 +57,8 @@ INSTALLED_APPS = [
     'cloudinary_storage',
     'cloudinary',
     'django_htmx',
+    'django_ratelimit',
+    'widget_tweaks',
 
     # Project apps
     'accounts',
@@ -268,3 +270,7 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = config('BREVO_SMTP_LOGIN', default='')
 EMAIL_HOST_PASSWORD = config('BREVO_SMTP_PASSWORD', default='')
 DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@siddhivinayak.com')
+
+# django-ratelimit settings
+handler429 = 'catalog.views.ratelimited_error'
+

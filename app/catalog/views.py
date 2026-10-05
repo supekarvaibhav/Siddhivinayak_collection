@@ -120,7 +120,10 @@ def get_filter_context(request, base_queryset=None):
 
 def category_view(request, slug):
     """Category listing page with filters and pagination."""
-    category = get_object_or_404(Category, slug=slug, is_active=True)
+    category = get_object_or_404(
+        Category.objects.select_related('parent__parent__parent'),
+        slug=slug, is_active=True
+    )
     base_products = category.get_all_products()
     products = base_products.select_related(
         'category'
@@ -225,4 +228,10 @@ def search_view(request):
     }
     context.update(get_filter_context(request, base_queryset=base_products))
     return render(request, 'catalog/search.html', context)
+
+
+from django.core.exceptions import PermissionDenied
+def ratelimited_error(request, exception=None):
+    from django.shortcuts import render
+    return render(request, '429.html', status=429)
 

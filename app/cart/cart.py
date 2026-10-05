@@ -219,6 +219,11 @@ class Cart:
         self.save()
 
     def _session_iter(self):
+        """
+        Iterate over cart items, enriching each with variant/product objects.
+        Always uses the CURRENT database price (not the frozen session price)
+        to prevent price exploitation via stale sessions.
+        """
         variant_ids = [item['variant_id'] for item in self._session_cart.values()]
         variants = ProductVariant.objects.filter(
             id__in=variant_ids,
@@ -228,20 +233,34 @@ class Cart:
         for key, item in self._session_cart.items():
             variant = variant_map.get(item['variant_id'])
             if variant:
+                live_price = variant.effective_price  # Always current DB price
                 yield {
                     'key': key,
                     'variant': variant,
                     'product': variant.product,
                     'quantity': item['quantity'],
-                    'price': Decimal(item['price']),
-                    'total_price': Decimal(item['price']) * item['quantity'],
+                    'price': live_price,
+                    'price_at_add': Decimal(item['price']),  # Keep for reference/display
+                    'total_price': live_price * item['quantity'],
                 }
 
     def _session_len(self):
         return sum(item['quantity'] for item in self._session_cart.values())
 
     def _session_total(self):
-        return sum(
-            Decimal(item['price']) * item['quantity']
-            for item in self._session_cart.values()
-        )
+        """
+        Grand total using LIVE database prices.
+        We re-query variants here to get current effective prices.
+        """
+        variant_ids = [item['variant_id'] for item in self._session_cart.values()]
+        variants = ProductVariant.objects.filter(
+            id__in=variant_ids
+        ).select_related('product')
+        variant_map = {v.id: v for v in variants}
+
+        total = Decimal('0.00')
+        for item in self._session_cart.values():
+            variant = variant_map.get(item['variant_id'])
+            if variant:
+                total += variant.effective_price * item['quantity']
+        return total

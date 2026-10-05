@@ -8,8 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initAutoAlertDismiss();
     initQuantityInputs();
     initGalleryThumbs();
-    initAddToCartAjax();
-    initWishlistToggle();
 });
 
 // ── Navbar scroll effect ──

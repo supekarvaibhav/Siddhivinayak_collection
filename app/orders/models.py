@@ -116,7 +116,7 @@ class Order(models.Model):
     def _generate_order_number():
         """Generate a human-readable order number: SC-YYYYMMDD-XXXX"""
         date_part = timezone.now().strftime('%Y%m%d')
-        unique_part = uuid.uuid4().hex[:4].upper()
+        unique_part = uuid.uuid4().hex[:6].upper()
         return f'SC-{date_part}-{unique_part}'
 
     @property

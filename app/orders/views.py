@@ -3,22 +3,21 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
 from django.http import JsonResponse
+from django.db import transaction
 from cart.cart import Cart
 from .models import Order, OrderItem
 from accounts.models import Address
-from accounts.forms import AddressForm
+from accounts.forms import AddressForm, GuestCheckoutForm
 from offers.models import Coupon
 
-
-@login_required
 def checkout(request):
-    """Checkout page: select address, apply coupon, review order."""
+    """Checkout page: supports both logged-in users and guests."""
     cart = Cart(request)
     if cart.is_empty:
         messages.warning(request, _('Your cart is empty.'))
         return redirect('catalog:home')
 
-    addresses = request.user.addresses.all()
+    addresses = request.user.addresses.all() if request.user.is_authenticated else []
     coupon_discount = 0
     coupon_code = request.session.get('coupon_code')
     applied_coupon = None
@@ -31,67 +30,101 @@ def checkout(request):
         except Coupon.DoesNotExist:
             del request.session['coupon_code']
 
-    shipping = 0  # Free shipping for now; can add logic later
+    shipping = 0
     final_total = cart.total_price - coupon_discount + shipping
 
     if request.method == 'POST':
-        address_id = request.POST.get('address_id')
-        if not address_id:
-            messages.error(request, _('Please select a shipping address.'))
-            return redirect('orders:checkout')
+        checkout_type = request.POST.get('checkout_type', 'account')
 
-        address = get_object_or_404(Address, id=address_id, user=request.user)
+        if checkout_type == 'guest':
+            guest_form = GuestCheckoutForm(request.POST)
+            if not guest_form.is_valid():
+                return render(request, 'orders/checkout.html', {
+                    'cart': cart, 'addresses': addresses,
+                    'address_form': AddressForm(), 'guest_form': guest_form,
+                    'coupon_discount': coupon_discount,
+                    'shipping': shipping, 'final_total': final_total,
+                    'is_guest': True,
+                })
+            d = guest_form.cleaned_data
+            shipping_data = {
+                'full_name': d['full_name'], 'email': d['email'], 'phone': d['phone'],
+                'address_line_1': d['address_line_1'], 'address_line_2': d['address_line_2'],
+                'city': d['city'], 'state': d['state'], 'pincode': d['pincode']
+            }
+        else:
+            if not request.user.is_authenticated:
+                return redirect(f"{redirect('accounts:login').url}?next={redirect('orders:checkout').url}")
+            address_id = request.POST.get('address_id')
+            if not address_id:
+                messages.error(request, _('Please select a shipping address.'))
+                return redirect('orders:checkout')
+            address = get_object_or_404(Address, id=address_id, user=request.user)
+            shipping_data = {
+                'full_name': address.full_name,
+                'email': request.user.email,
+                'phone': address.phone,
+                'address_line_1': address.address_line_1,
+                'address_line_2': address.address_line_2,
+                'city': address.city,
+                'state': address.state,
+                'pincode': address.pincode,
+            }
 
-        # Create the order
-        order = Order.objects.create(
-            user=request.user,
-            full_name=address.full_name,
-            email=request.user.email,
-            phone=address.phone,
-            address_line_1=address.address_line_1,
-            address_line_2=address.address_line_2,
-            city=address.city,
-            state=address.state,
-            pincode=address.pincode,
-            total_amount=cart.total_price,
-            discount_amount=coupon_discount,
-            shipping_amount=shipping,
-            final_amount=final_total,
-            coupon=applied_coupon,
-        )
+        from catalog.models import ProductVariant
+        cart_items = list(cart)
 
-        # Create order items (snapshot)
-        for item in cart:
-            OrderItem.objects.create(
-                order=order,
-                product=item['product'],
-                variant=item['variant'],
-                product_name=item['product'].name,
-                variant_info=f"{item['variant'].size} / {item['variant'].color}",
-                quantity=item['quantity'],
-                unit_price=item['price'],
-                total_price=item['total_price'],
+        with transaction.atomic():
+            for item in cart_items:
+                try:
+                    variant = ProductVariant.objects.select_for_update().get(id=item['variant'].id)
+                except ProductVariant.DoesNotExist:
+                    messages.error(request, _('A product in your cart is no longer available.'))
+                    return redirect('cart:detail')
+                if variant.stock < item['quantity']:
+                    messages.error(request, _(f"Only {variant.stock} unit(s) of '{item['product'].name}' available."))
+                    return redirect('cart:detail')
+
+            order = Order.objects.create(
+                user=request.user if request.user.is_authenticated else None,
+                total_amount=cart.total_price,
+                discount_amount=coupon_discount,
+                shipping_amount=shipping,
+                final_amount=final_total,
+                coupon=applied_coupon,
+                **shipping_data,
             )
+            for item in cart_items:
+                OrderItem.objects.create(
+                    order=order, product=item['product'], variant=item['variant'],
+                    product_name=item['product'].name,
+                    variant_info=f"{item['variant'].size} / {item['variant'].color}",
+                    quantity=item['quantity'],
+                    unit_price=item['price'], total_price=item['total_price'],
+                )
 
-        # Clear coupon from session
+        # Track guest order in session for payment security
+        if not request.user.is_authenticated:
+            request.session['guest_order_id'] = order.id
+
         if 'coupon_code' in request.session:
             del request.session['coupon_code']
 
-        # Redirect to payment
         return redirect('payments:initiate', order_id=order.id)
 
     return render(request, 'orders/checkout.html', {
-        'cart': cart,
-        'addresses': addresses,
+        'cart': cart, 'addresses': addresses,
         'address_form': AddressForm(),
-        'coupon_discount': coupon_discount,
-        'coupon_code': coupon_code,
-        'shipping': shipping,
-        'final_total': final_total,
+        'guest_form': GuestCheckoutForm(),
+        'coupon_discount': coupon_discount, 'coupon_code': coupon_code,
+        'shipping': shipping, 'final_total': final_total,
+        'is_guest': not request.user.is_authenticated,
     })
 
 
-@login_required
+from django_ratelimit.decorators import ratelimit
+
+@ratelimit(key='ip', rate='20/h', method='POST', block=True)
 def apply_coupon(request):
     """Apply a coupon code during checkout."""
     if request.method == 'POST':
@@ -111,7 +144,6 @@ def apply_coupon(request):
     return redirect('orders:checkout')
 
 
-@login_required
 def remove_coupon(request):
     """Remove applied coupon."""
     if 'coupon_code' in request.session:

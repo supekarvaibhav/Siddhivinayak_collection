@@ -2,7 +2,44 @@
 {% load i18n cloudinary_extras %}
 
 {% block title %}{{ product.name }}{% endblock %}
+{% block meta_description %}{{ product.description|truncatewords:20|striptags }}{% endblock %}
 
+{% block og_tags %}
+<meta property="og:title" content="{{ product.name }}">
+<meta property="og:description" content="{{ product.description|truncatewords:20|striptags }}">
+<meta property="og:type" content="product">
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+{% if product.primary_image %}
+<meta property="og:image" content="{{ product.primary_image.url }}">
+{% endif %}
+{% endblock %}
+
+{% block json_ld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.name }}",
+  "image": [
+    "{% if product.primary_image %}{{ product.primary_image.url }}{% endif %}"
+  ],
+  "description": "{{ product.description|striptags }}",
+  "sku": "{{ product.id }}",
+  "brand": {
+    "@type": "Brand",
+    "name": "{{ product.brand.name|default:'Siddhivinayak Collection' }}"
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": "{{ request.build_absolute_uri }}",
+    "priceCurrency": "INR",
+    "price": "{{ product.effective_price }}",
+    "availability": "https://schema.org/{% if product.in_stock %}InStock{% else %}OutOfStock{% endif %}",
+    "itemCondition": "https://schema.org/NewCondition"
+  }
+}
+</script>
+{% endblock %}
 {% block content %}
 <!-- Breadcrumbs -->
 <div class="bg-rose py-4 border-b border-rose">
