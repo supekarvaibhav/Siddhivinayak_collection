@@ -6,46 +6,147 @@
 {% block content %}
 
 <!-- ═══════════════════════════════════════════════
-     HERO — Full-width banner carousel
+     HERO — Cinematic crossfade + Ken Burns slider
+     Recommended banner size: 1920 × 800 px (JPG/WebP)
+     Mobile banner size:       800 × 600 px (optional)
      ═══════════════════════════════════════════════ -->
+<style>
+/* Ken Burns zoom animation applied to active slide image */
+@keyframes kenBurns {
+    0%   { transform: scale(1.08) translate(0px, 0px); }
+    50%  { transform: scale(1.14) translate(-10px, -6px); }
+    100% { transform: scale(1.08) translate(0px, 0px); }
+}
+/* Crossfade slide: fade + subtle upward drift */
+@keyframes heroFadeIn {
+    0%   { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s cubic-bezier(.4,0,.2,1); pointer-events: none; }
+.hero-slide.active { opacity: 1; pointer-events: auto; }
+.hero-slide.active .hero-img { animation: kenBurns 8s ease-in-out infinite; }
+.hero-slide .hero-overlay-text { animation: heroFadeIn 1s ease-out both 0.3s; }
+/* Arrow button pulse on hover */
+.hero-arrow { transition: transform 0.2s, background 0.2s; }
+.hero-arrow:hover { transform: scale(1.12); }
+/* Progress bar */
+@keyframes progressBar {
+    from { width: 0%; }
+    to   { width: 100%; }
+}
+.hero-progress-bar { animation: progressBar 5s linear forwards; }
+</style>
 
 {% if banners %}
-<section class="relative w-full h-[50vh] md:h-[70vh] lg:h-[85vh] overflow-hidden bg-[#F9F5F0]" x-data="{ activeSlide: 0, interval: null, slides: {{ banners|length }} }" x-init="interval = setInterval(() => { activeSlide = (activeSlide + 1) % slides }, 5000)">
-    <div class="relative w-full h-full flex transition-transform duration-700 ease-in-out" :style="'transform: translateX(-' + (activeSlide * 100) + '%)'">
-        {% for banner in banners %}
-        <div class="w-full h-full flex-shrink-0">
-            {% if banner.link_url %}<a href="{{ banner.link_url }}" class="block w-full h-full">{% endif %}
-                <img src="{% cloudinary_url banner.image.url 'banner' %}" class="w-full h-full object-cover" alt="{{ banner.title }}">
-            {% if banner.link_url %}</a>{% endif %}
+<section
+    class="relative w-full overflow-hidden bg-[#1a1008]"
+    style="height: clamp(320px, 80vh, 820px);"
+    x-data="{
+        active: 0,
+        total: {{ banners|length }},
+        timer: null,
+        progressKey: 0,
+        go(idx) {
+            this.active = (idx + this.total) % this.total;
+            this.progressKey++;
+            clearInterval(this.timer);
+            this.timer = setInterval(() => { this.active = (this.active + 1) % this.total; this.progressKey++; }, 5000);
+        },
+        next() { this.go(this.active + 1); },
+        prev() { this.go(this.active - 1); }
+    }"
+    x-init="timer = setInterval(() => { active = (active + 1) % total; progressKey++; }, 5000)"
+>
+    <!-- ── Slides ── -->
+    {% for banner in banners %}
+    <div class="hero-slide" :class="{ 'active': active === {{ forloop.counter0 }} }">
+        {% if banner.link_url %}<a href="{{ banner.link_url }}" class="block w-full h-full">{% endif %}
+            <!-- Mobile image (if supplied), else same image -->
+            <picture>
+                {% if banner.image_mobile %}
+                <source media="(max-width: 767px)" srcset="{% cloudinary_url banner.image_mobile.url 'banner' %}">
+                {% endif %}
+                <img
+                    src="{% cloudinary_url banner.image.url 'banner' %}"
+                    alt="{{ banner.title }}"
+                    class="hero-img w-full h-full object-cover object-center"
+                    draggable="false"
+                >
+            </picture>
+            <!-- Dark gradient overlay for text readability -->
+            <div class="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-black/50"></div>
+        {% if banner.link_url %}</a>{% endif %}
+
+        {% if banner.title %}
+        <!-- Optional overlay text (admin title) -->
+        <div class="hero-overlay-text absolute bottom-16 md:bottom-20 left-6 md:left-16 text-white select-none">
+            <p class="text-xs md:text-sm font-bold tracking-[0.25em] uppercase text-white/70 mb-2">{% trans "New Collection" %}</p>
+            <h2 class="text-3xl md:text-5xl lg:text-6xl font-serif font-bold leading-tight drop-shadow-lg max-w-xl">{{ banner.title }}</h2>
         </div>
-        {% endfor %}
+        {% endif %}
     </div>
+    {% endfor %}
+
+    <!-- ── Left / Right Arrow Controls ── -->
     {% if banners|length > 1 %}
-    <button @click="activeSlide = activeSlide === 0 ? slides - 1 : activeSlide - 1; clearInterval(interval)" class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/70 hover:bg-white flex items-center justify-center shadow-lg backdrop-blur-sm transition-all">
-        <i class="bi bi-chevron-left text-[#3D2B33]"></i>
+    <button @click="prev()" aria-label="Previous"
+        class="hero-arrow absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20
+               w-11 h-11 md:w-14 md:h-14 rounded-full
+               bg-white/20 hover:bg-white/90 border border-white/30
+               flex items-center justify-center
+               shadow-lg backdrop-blur-md text-white hover:text-[#3D2B33]">
+        <i class="bi bi-chevron-left text-lg md:text-xl"></i>
     </button>
-    <button @click="activeSlide = (activeSlide + 1) % slides; clearInterval(interval)" class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/70 hover:bg-white flex items-center justify-center shadow-lg backdrop-blur-sm transition-all">
-        <i class="bi bi-chevron-right text-[#3D2B33]"></i>
+    <button @click="next()" aria-label="Next"
+        class="hero-arrow absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20
+               w-11 h-11 md:w-14 md:h-14 rounded-full
+               bg-white/20 hover:bg-white/90 border border-white/30
+               flex items-center justify-center
+               shadow-lg backdrop-blur-md text-white hover:text-[#3D2B33]">
+        <i class="bi bi-chevron-right text-lg md:text-xl"></i>
     </button>
-    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-10">
+
+    <!-- ── Dot indicators + progress bar ── -->
+    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
         {% for banner in banners %}
-        <button @click="activeSlide = {{ forloop.counter0 }}; clearInterval(interval)" class="w-8 h-1 rounded-full transition-all duration-300" :class="activeSlide === {{ forloop.counter0 }} ? 'bg-[#3D2B33] w-12' : 'bg-white/60 hover:bg-white'"></button>
+        <button
+            @click="go({{ forloop.counter0 }})"
+            class="relative w-7 h-1.5 rounded-full overflow-hidden transition-all duration-500"
+            :class="active === {{ forloop.counter0 }} ? 'bg-white/30 w-10' : 'bg-white/40'"
+            aria-label="Go to slide {{ forloop.counter }}"
+        >
+            <!-- animated progress fill for active dot -->
+            <span
+                x-show="active === {{ forloop.counter0 }}"
+                :key="progressKey"
+                class="hero-progress-bar absolute inset-y-0 left-0 bg-white rounded-full"
+            ></span>
+        </button>
         {% endfor %}
     </div>
     {% endif %}
 </section>
 
 {% else %}
-<!-- Fallback Hero -->
-<section class="relative bg-[#F9F5F0] h-[50vh] md:h-[70vh] flex items-center justify-center">
-    <div class="text-center px-6">
-        <h1 class="text-4xl md:text-6xl lg:text-7xl font-serif font-bold text-[#3D2B33] leading-tight mb-6">
+<!-- ── Fallback Hero (no banners uploaded yet) ── -->
+<!-- Upload banners at: /admin/ → Offers → Banners  |  Recommended: 1920 × 800 px JPG/WebP -->
+<section class="relative w-full flex items-center justify-center bg-gradient-to-br from-[#F9F5F0] via-[#F2EDE7] to-[#EDE3DA] overflow-hidden"
+    style="height: clamp(320px, 75vh, 760px);">
+    <!-- Subtle decorative circle -->
+    <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-brand/5"></div>
+    <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-accent/5"></div>
+    <div class="relative text-center px-6 z-10">
+        <p class="text-xs font-bold tracking-[0.3em] uppercase text-brand mb-4">{% trans "New Season 2026" %}</p>
+        <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif font-bold text-[#3D2B33] leading-[1.05] mb-6">
             {% trans "Siddhivinayak" %}<br>
-            <span class="text-brand">{% trans "Collection" %}</span>
+            <em class="not-italic text-brand">{% trans "Collection" %}</em>
         </h1>
-        <p class="text-muted text-lg max-w-md mx-auto mb-8">{% trans "One Stop Family Shop — Curated fashion for everyone." %}</p>
-        <a href="{% url 'catalog:search' %}" class="inline-flex items-center gap-2 bg-[#3D2B33] hover:bg-brand text-white px-8 py-3 rounded-full font-semibold transition-colors">
-            {% trans "Shop Now" %} <i class="bi bi-arrow-right"></i>
+        <p class="text-base md:text-lg text-muted max-w-sm mx-auto mb-10 leading-relaxed">
+            {% trans "One Stop Family Shop — Curated fashion for everyone." %}
+        </p>
+        <a href="{% url 'catalog:search' %}"
+            class="inline-flex items-center gap-3 bg-[#3D2B33] hover:bg-brand text-white px-10 py-4 rounded-full font-bold text-base tracking-wide transition-all duration-300 shadow-xl hover:shadow-brand/30 hover:scale-105">
+            {% trans "Explore Now" %} <i class="bi bi-arrow-right text-lg"></i>
         </a>
     </div>
 </section>
