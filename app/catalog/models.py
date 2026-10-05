@@ -281,8 +281,8 @@ class ProductVariant(models.Model):
         help_text=_('If set, this price is used instead of the product base price.')
     )
     sku = models.CharField(
-        _('SKU'), max_length=100, unique=True,
-        help_text=_('Unique stock keeping unit code.')
+        _('Product ID'), max_length=100, unique=True,
+        help_text=_('Unique product identifier code.')
     )
 
     class Meta:
