@@ -305,3 +305,5 @@ SOCIALACCOUNT_PROVIDERS = {
 
 # Custom Allauth Adapter for routing admins
 ACCOUNT_ADAPTER = 'accounts.adapters.CustomAccountAdapter'
+
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
