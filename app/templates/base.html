@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Siddhivinayak Collection{% endblock %} | {% trans "One Stop Family Shop" %}</title>
+    <title>Siddhivinayak Collection</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'images/main_logo.jpg' %}">
     <meta name="description" content="{% block meta_description %}{% trans 'Shop the latest fashion for Kids, Mens & Womens at Siddhivinayak Collection. Quality clothing at best prices with home delivery across India.' %}{% endblock %}">
 
     {% block og_tags %}
@@ -134,11 +135,24 @@
                 <li><a href="{% url 'catalog:home' %}">{% trans "Home" %}</a></li>
                 
                 <!-- Shop Dropdown -->
-                <li class="dropdown dropdown-hover">
-                    <a href="{% url 'catalog:search' %}" tabindex="0" class="flex gap-1 items-center hover:bg-transparent hover:text-brand">
+                <li x-data="{ open: false, leaveTimer: null }"
+                    @mouseenter="clearTimeout(leaveTimer); open = true"
+                    @mouseleave="leaveTimer = setTimeout(() => open = false, 300)"
+                    class="relative">
+                    <a href="{% url 'catalog:search' %}" class="flex gap-1 items-center hover:bg-transparent hover:text-brand">
                         {% trans "Shop" %} <i class="bi bi-chevron-down text-[10px] mt-0.5 opacity-70"></i>
                     </a>
-                    <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow-xl bg-white rounded-2xl w-56 border border-rose mt-2">
+                    <ul x-show="open"
+                        x-transition:enter="transition ease-out duration-150"
+                        x-transition:enter-start="opacity-0 -translate-y-2"
+                        x-transition:enter-end="opacity-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-100"
+                        x-transition:leave-start="opacity-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 -translate-y-2"
+                        @mouseenter="clearTimeout(leaveTimer)"
+                        @mouseleave="leaveTimer = setTimeout(() => open = false, 300)"
+                        class="absolute left-0 top-full z-[999] menu p-2 shadow-xl bg-white rounded-2xl w-56 border border-rose mt-2"
+                        style="display:none;">
                         <li>
                             <a href="{% url 'catalog:search' %}" class="font-bold text-brand hover:bg-brand/10 py-3">
                                 <i class="bi bi-grid-fill mr-1"></i> {% trans "Shop All Products" %}
