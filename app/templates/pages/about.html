@@ -49,10 +49,125 @@
     </section>
 
     <!-- Founder Note -->
-    <section class="max-w-5xl mx-auto bg-white rounded-3xl border border-rose p-8 shadow-sm flex flex-col md:flex-row items-center gap-8">
-        <div class="w-48 h-48 md:w-64 md:h-64 flex-shrink-0 bg-rose rounded-full overflow-hidden border-4 border-brand/20">
-            <img src="{% static 'images/owner.jpg' %}" alt="Shivraj Gund" class="w-full h-full object-cover">
+    <style>
+        /* ── Owner Photo: gradient ring + glow + hover effects ── */
+        .owner-photo-wrapper {
+            position: relative;
+            width: 12rem;   /* w-48 */
+            height: 12rem;  /* h-48 */
+            flex-shrink: 0;
+            border-radius: 9999px;
+        }
+
+        @media (min-width: 768px) {
+            .owner-photo-wrapper {
+                width: 16rem;   /* md:w-64 */
+                height: 16rem;  /* md:h-64 */
+            }
+        }
+
+        /* Animated gradient border ring */
+        .owner-photo-wrapper::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #c0427a, #f4a0c8, #e0789e, #c0427a);
+            background-size: 300% 300%;
+            animation: gradientSpin 4s ease infinite;
+            z-index: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        /* Outer glow shadow ring */
+        .owner-photo-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #c0427a55, #f4a0c855, transparent);
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            filter: blur(8px);
+        }
+
+        .owner-photo-wrapper:hover::after {
+            opacity: 1;
+        }
+
+        @keyframes gradientSpin {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Inner photo container */
+        .owner-photo-inner {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            height: 100%;
+            border-radius: 9999px;
+            overflow: hidden;
+            background-color: #f8d7e3;
+        }
+
+        /* The photo itself */
+        .owner-photo-inner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 9999px;
+            transition: transform 0.5s ease, filter 0.4s ease;
+            filter: brightness(1) saturate(1.05);
+        }
+
+        /* Gradient overlay that appears on hover */
+        .owner-photo-inner::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: linear-gradient(
+                160deg,
+                rgba(192, 66, 122, 0.25) 0%,
+                rgba(244, 160, 200, 0.1) 50%,
+                rgba(61, 43, 51, 0.35) 100%
+            );
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 2;
+        }
+
+        .owner-photo-wrapper:hover .owner-photo-inner::after {
+            opacity: 1;
+        }
+
+        /* Slight zoom + warm-up on hover (no size change) */
+        .owner-photo-wrapper:hover .owner-photo-inner img {
+            transform: scale(1.04);
+            filter: brightness(1.08) saturate(1.2);
+        }
+
+        /* Card glow on hover */
+        .founder-card {
+            transition: box-shadow 0.4s ease, transform 0.3s ease;
+        }
+        .founder-card:hover {
+            box-shadow: 0 12px 40px rgba(192, 66, 122, 0.15), 0 4px 16px rgba(0,0,0,0.06);
+            transform: translateY(-2px);
+        }
+    </style>
+
+    <section class="founder-card max-w-5xl mx-auto bg-white rounded-3xl border border-rose p-8 shadow-sm flex flex-col md:flex-row items-center gap-8">
+        <!-- Owner photo with gradient ring + hover effects -->
+        <div class="owner-photo-wrapper">
+            <div class="owner-photo-inner">
+                <img src="{% static 'images/owner.jpg' %}" alt="Shivraj Gund">
+            </div>
         </div>
+
         <div class="flex-grow text-center md:text-left">
             <i class="bi bi-quote text-5xl text-brand/30 block mb-2"></i>
             <p class="text-xl md:text-2xl font-serif text-[#3D2B33] italic mb-6">
