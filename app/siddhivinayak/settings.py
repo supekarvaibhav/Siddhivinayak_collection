@@ -286,8 +286,19 @@ AUTHENTICATION_BACKENDS = ['accounts.backends.EmailBackend', 'django.contrib.aut
 
 
 # Allauth Settings
-SITE_ID = 1
 SOCIALACCOUNT_LOGIN_ON_GET = True
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_AUTHENTICATION_METHOD = 'email'
+
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'APP': {
+            'client_id': '1059046203482-n38sdb9liltjufqai45bp9u72u0vd1sb.apps.googleusercontent.com',
+            'secret': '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',
+            'key': ''
+        },
+        'SCOPE': ['profile', 'email'],
+        'AUTH_PARAMS': {'access_type': 'online'}
+    }
+}
