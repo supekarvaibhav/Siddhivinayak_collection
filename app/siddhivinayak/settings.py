@@ -328,3 +328,6 @@ LOGGING = {
         },
     },
 }
+
+# Fix for Railway HTTPS Proxy
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
