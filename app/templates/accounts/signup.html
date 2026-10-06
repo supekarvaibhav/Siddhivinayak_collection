@@ -149,6 +149,14 @@
 
             <div class="divider my-8 text-muted text-sm before:bg-rose after:bg-rose">{% trans "or" %}</div>
 
+            {% load socialaccount %}
+            <div class="mb-8">
+                <a href="{% provider_login_url 'google' %}" class="btn btn-outline border-rose hover:bg-rose hover:border-rose w-full rounded-full text-[#3D2B33]">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" class="w-5 h-5 mr-2">
+                    {% trans "Continue with Google" %}
+                </a>
+            </div>
+
             <div class="text-center">
                 <p class="text-muted text-sm mb-0">
                     {% trans "Already have an account?" %} 
