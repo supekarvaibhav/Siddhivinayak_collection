@@ -8,6 +8,7 @@ from django.http import JsonResponse, HttpResponseBadRequest
 from django.conf import settings
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
+from django_ratelimit.decorators import ratelimit
 from orders.models import Order
 from cart.cart import Cart
 from .utils import create_razorpay_order, verify_payment_signature, get_razorpay_client
@@ -17,6 +18,7 @@ from .services import finalize_payment
 logger = logging.getLogger(__name__)
 
 
+@ratelimit(key='ip', rate='10/h', method='ALL', block=True)
 def initiate_payment(request, order_id):
     """
     Create a Razorpay order and render the checkout page with
@@ -51,12 +53,13 @@ def initiate_payment(request, order_id):
     return render(request, 'payments/checkout.html', context)
 
 
-@login_required
+@ratelimit(key='ip', rate='20/h', method='POST', block=True)
 @require_POST
 def payment_callback(request):
     """
     Handle the client-side callback after Razorpay checkout.js succeeds.
     Verify signature and mark order as paid.
+    Supports both logged-in users and guest checkout.
     """
     razorpay_order_id = request.POST.get('razorpay_order_id')
     payment_id = request.POST.get('razorpay_payment_id')
@@ -65,9 +68,18 @@ def payment_callback(request):
     if not all([razorpay_order_id, payment_id, signature]):
         return HttpResponseBadRequest('Missing payment parameters.')
 
-    order = get_object_or_404(
-        Order, razorpay_order_id=razorpay_order_id, user=request.user
-    )
+    # Verify order ownership: logged-in user OR guest session
+    if request.user.is_authenticated:
+        order = get_object_or_404(
+            Order, razorpay_order_id=razorpay_order_id, user=request.user
+        )
+    else:
+        guest_order_id = request.session.get('guest_order_id')
+        if not guest_order_id:
+            return HttpResponseBadRequest('Invalid session.')
+        order = get_object_or_404(
+            Order, razorpay_order_id=razorpay_order_id, id=guest_order_id, user__isnull=True
+        )
 
     if verify_payment_signature(razorpay_order_id, payment_id, signature):
         order.razorpay_payment_id = payment_id
@@ -104,32 +116,53 @@ def payment_callback(request):
         thread = threading.Thread(target=_push_to_shiprocket, args=(order.id,), daemon=True)
         thread.start()
 
-        return redirect('orders:confirmation', order_id=order.id)
+        # Redirect: logged-in users go to confirmation page, guests go to a success URL
+        if request.user.is_authenticated:
+            return redirect('orders:confirmation', order_id=order.id)
+        else:
+            # Clean up guest session
+            if 'guest_order_id' in request.session:
+                del request.session['guest_order_id']
+            messages.success(request, _(f'Order #{order.order_number} placed successfully!'))
+            return redirect('catalog:home')
     else:
         logger.warning(f'Payment signature verification failed for order {order.order_number}')
         messages.error(request, _('Payment verification failed. Please contact support.'))
-        return redirect('orders:detail', order_id=order.id)
+        if request.user.is_authenticated:
+            return redirect('orders:detail', order_id=order.id)
+        else:
+            return redirect('catalog:home')
 
 
 @csrf_exempt
 @require_POST
+@ratelimit(key='ip', rate='60/m', method='POST', block=True)
 def payment_webhook(request):
     """
     Razorpay webhook endpoint for async payment verification.
     This is a backup in case the client-side callback doesn't fire.
+
+    Security: Rejects all requests if RAZORPAY_WEBHOOK_SECRET is not configured.
     """
     try:
         webhook_secret = getattr(settings, 'RAZORPAY_WEBHOOK_SECRET', '')
-        if webhook_secret:
-            signature = request.headers.get('X-Razorpay-Signature')
-            client = get_razorpay_client()
-            try:
-                client.utility.verify_webhook_signature(
-                    request.body.decode('utf-8'), signature, webhook_secret
-                )
-            except razorpay.errors.SignatureVerificationError:
-                logger.warning('Webhook signature verification failed.')
-                return HttpResponseBadRequest('Invalid signature')
+        if not webhook_secret:
+            logger.warning('Webhook received but RAZORPAY_WEBHOOK_SECRET is not configured. Rejecting.')
+            return JsonResponse({'status': 'error', 'message': 'Webhook not configured'}, status=403)
+
+        signature = request.headers.get('X-Razorpay-Signature')
+        if not signature:
+            logger.warning('Webhook received without X-Razorpay-Signature header.')
+            return HttpResponseBadRequest('Missing signature header')
+
+        client = get_razorpay_client()
+        try:
+            client.utility.verify_webhook_signature(
+                request.body.decode('utf-8'), signature, webhook_secret
+            )
+        except razorpay.errors.SignatureVerificationError:
+            logger.warning('Webhook signature verification failed.')
+            return HttpResponseBadRequest('Invalid signature')
 
         payload = json.loads(request.body)
         event = payload.get('event')
