@@ -1,8 +1,6 @@
 {% extends 'base.html' %}
 {% load static i18n %}
 
-{% block title %}{% trans "About Us" %} | Siddhivinayak Collection{% endblock %}
-
 {% block content %}
 <!-- ═══════════════════════════════════════════════
      HERO BANNER
@@ -13,7 +11,7 @@
             {% trans "About" %} <span class="text-gradient">{% trans "Siddhivinayak Collection" %}</span>
         </h1>
         <p class="text-muted text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
-            {% trans "Proudly serving the Parbhani community." %}
+            {% trans "A family store built on trust, quality, and a love for fashion." %}
         </p>
     </div>
 </section>
@@ -29,11 +27,14 @@
             {% trans "Our Story" %}
         </span>
         <h2 class="font-serif text-3xl md:text-4xl font-bold text-[#3D2B33] leading-snug mb-6">
-            {% trans "From Experience to Entrepreneurship" %}
+            {% trans "How It All Started" %}
         </h2>
-        <div class="text-muted leading-relaxed text-lg">
+        <div class="text-muted leading-relaxed text-lg space-y-4">
             <p>
-                {% trans "After dedicating 2 years to mastering the nuances of the clothing retail business at another shop, our founder decided it was time to bring a unique vision to life. On October 19th, 2023, Siddhivinayak Collection opened its doors, built on a foundation of deep industry knowledge and a passion for customer satisfaction." %}
+                {% trans "Before opening Siddhivinayak Collection, our founder spent 2 years working hands-on in a clothing retail shop — learning everything from how to source good fabric to understanding what customers actually look for when they walk through the door." %}
+            </p>
+            <p>
+                {% trans "On 19th October 2023, we opened our own store with one simple goal: give every customer — from kids to elders — clothing they feel good in, at a price that feels fair. No over-pricing, no compromise on quality." %}
             </p>
         </div>
     </section>
@@ -72,29 +73,29 @@
                 <div class="w-12 h-12 rounded-full bg-rose flex items-center justify-center text-brand text-xl mx-auto mb-4">
                     <i class="bi bi-star"></i>
                 </div>
-                <h3 class="font-bold text-[#3D2B33] mb-2">[Quality Focus]</h3>
-                <p class="text-sm text-muted">[Add text about fabric quality and checks here]</p>
+                <h3 class="font-bold text-[#3D2B33] mb-2">{% trans "Quality You Can Feel" %}</h3>
+                <p class="text-sm text-muted">{% trans "Every item is personally checked before it hits the shelf. We only stock fabrics and finishes we'd wear ourselves." %}</p>
             </div>
             <div class="bg-white p-6 rounded-2xl border border-rose text-center hover:shadow-md transition-shadow">
                 <div class="w-12 h-12 rounded-full bg-rose flex items-center justify-center text-brand text-xl mx-auto mb-4">
                     <i class="bi bi-tag"></i>
                 </div>
-                <h3 class="font-bold text-[#3D2B33] mb-2">[Honest Pricing]</h3>
-                <p class="text-sm text-muted">[Add text about transparent and fair pricing here]</p>
+                <h3 class="font-bold text-[#3D2B33] mb-2">{% trans "Honest Prices" %}</h3>
+                <p class="text-sm text-muted">{% trans "No hidden markups or festival gimmicks. What you see is what you pay — always." %}</p>
             </div>
             <div class="bg-white p-6 rounded-2xl border border-rose text-center hover:shadow-md transition-shadow">
                 <div class="w-12 h-12 rounded-full bg-rose flex items-center justify-center text-brand text-xl mx-auto mb-4">
                     <i class="bi bi-collection"></i>
                 </div>
-                <h3 class="font-bold text-[#3D2B33] mb-2">[Wide Range]</h3>
-                <p class="text-sm text-muted">[Add text about diverse styles and options here]</p>
+                <h3 class="font-bold text-[#3D2B33] mb-2">{% trans "Something for Everyone" %}</h3>
+                <p class="text-sm text-muted">{% trans "Kids, men, women — we carry styles and sizes for the whole family under one roof." %}</p>
             </div>
             <div class="bg-white p-6 rounded-2xl border border-rose text-center hover:shadow-md transition-shadow">
                 <div class="w-12 h-12 rounded-full bg-rose flex items-center justify-center text-brand text-xl mx-auto mb-4">
                     <i class="bi bi-person-heart"></i>
                 </div>
-                <h3 class="font-bold text-[#3D2B33] mb-2">[Personal Service]</h3>
-                <p class="text-sm text-muted">[Add text about personalized shopping experience here]</p>
+                <h3 class="font-bold text-[#3D2B33] mb-2">{% trans "We Know Our Customers" %}</h3>
+                <p class="text-sm text-muted">{% trans "We're not a faceless website. We remember faces, preferences, and sizes — that's the store difference." %}</p>
             </div>
         </div>
     </section>
@@ -103,7 +104,7 @@
     <section class="bg-rose rounded-3xl p-8 md:p-12 text-center">
         <h2 class="font-serif text-3xl font-bold text-[#3D2B33] mb-4">{% trans "Our Collections" %}</h2>
         <p class="text-muted max-w-2xl mx-auto mb-8">
-            [Add a brief description of the types of clothing you sell: sarees, kurtas, menswear, kidswear, etc.]
+            {% trans "From everyday casuals to festive wear — sarees, kurtis, salwar suits, men's shirts and trousers, kids' dresses and more. If it's clothing, we've got it covered." %}
         </p>
         <a href="{% url 'catalog:home' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-full px-8">{% trans "Explore Shop" %}</a>
     </section>
@@ -112,7 +113,7 @@
     <section>
         <div class="text-center mb-10">
             <h2 class="font-serif text-3xl font-bold text-[#3D2B33] mb-2">{% trans "Inside Our Store" %}</h2>
-            <p class="text-muted">Take a look at where the magic happens.</p>
+            <p class="text-muted">{% trans "Come visit us and see for yourself." %}</p>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
             {% if store_images %}
@@ -122,7 +123,6 @@
                 </div>
                 {% endfor %}
             {% else %}
-                <!-- Placeholders -->
                 {% for i in "123456" %}
                 <div class="aspect-square rounded-2xl overflow-hidden bg-rose border border-rose/50 flex items-center justify-center text-muted">
                     <i class="bi bi-image text-3xl opacity-50"></i>
@@ -137,12 +137,11 @@
         <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-brand/10 text-brand text-2xl mb-4">
             <i class="bi bi-shield-check"></i>
         </div>
-        <h2 class="font-serif text-3xl font-bold text-[#3D2B33] mb-4">{% trans "Trust & Quality Assurance" %}</h2>
+        <h2 class="font-serif text-3xl font-bold text-[#3D2B33] mb-4">{% trans "We Stand Behind What We Sell" %}</h2>
         <p class="text-muted leading-relaxed mb-6">
-            Every piece at Siddhivinayak Collection goes through strict quality checks before it reaches your hands. We stand by the quality of our fabrics and craftsmanship. 
-            Not completely satisfied? We offer a hassle-free return and exchange process.
+            {% trans "If something's not right with what you received, just reach out. We're not a big corporation — we're a small store that values your trust more than anything. Returns and exchanges are handled quickly and without any hassle." %}
         </p>
-        <a href="{% url 'pages:refund_policy' %}" class="text-brand font-bold hover:underline">Read our Full Return Policy <i class="bi bi-arrow-right text-xs"></i></a>
+        <a href="{% url 'pages:refund_policy' %}" class="text-brand font-bold hover:underline">{% trans "Read our Return Policy" %} <i class="bi bi-arrow-right text-xs"></i></a>
     </section>
 
 </div>
@@ -152,10 +151,10 @@
      ═══════════════════════════════════════════════ -->
 <section class="bg-[#3D2B33] text-white py-16">
     <div class="max-w-4xl mx-auto px-4 text-center">
-        <h2 class="font-serif text-3xl md:text-4xl font-bold mb-4">Ready to upgrade your wardrobe?</h2>
-        <p class="text-white/80 mb-8">Visit our store in Parbhani or shop online today.</p>
+        <h2 class="font-serif text-3xl md:text-4xl font-bold mb-4">{% trans "Ready to find something you love?" %}</h2>
+        <p class="text-white/80 mb-8">{% trans "Browse online or come see us in store." %}</p>
         <a href="{% url 'catalog:home' %}" class="btn bg-brand hover:bg-brand-light text-white border-none rounded-full px-10 btn-lg shadow-lg hover:scale-105 transition-transform mb-12">
-            Browse Our Collection
+            {% trans "Browse Our Collection" %}
         </a>
 
         <!-- Contact & Social Proof -->
