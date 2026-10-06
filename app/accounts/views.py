@@ -40,11 +40,16 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
             messages.success(request, _('Welcome back!'))
-            # Redirect to 'next' param or home safely
+            # Redirect to 'next' param safely
             next_url = request.GET.get('next', '')
             from django.utils.http import url_has_allowed_host_and_scheme
             if next_url and url_has_allowed_host_and_scheme(url=next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
+            
+            # Auto-route admins to the admin dashboard
+            if user.is_staff or user.is_superuser:
+                return redirect('admin:index')
+                
             return redirect('catalog:home')
     else:
         form = LoginForm()

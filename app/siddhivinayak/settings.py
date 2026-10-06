@@ -321,3 +321,6 @@ SOCIALACCOUNT_PROVIDERS = {
         'AUTH_PARAMS': {'access_type': 'online'}
     }
 }
+
+# Custom Allauth Adapter for routing admins
+ACCOUNT_ADAPTER = 'accounts.adapters.CustomAccountAdapter'
