@@ -17,6 +17,7 @@ admin.site.index_title = settings.ADMIN_INDEX_TITLE
 # Non-i18n URLs (webhooks, API endpoints that shouldn't have language prefix)
 urlpatterns = [
     path('payments/webhook/', include('payments.webhook_urls')),
+    path('auth/', include('allauth.urls')),
     path('i18n/', include('django.conf.urls.i18n')),
 ]
 
