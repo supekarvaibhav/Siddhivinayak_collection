@@ -11,6 +11,7 @@ dj-database-url>=2.1
 # ─── Storage & Media ───────────────────────────────────────────────────────────
 django-cloudinary-storage>=0.3.0
 cloudinary>=1.40
+django-cleanup>=8.1
 whitenoise>=6.5
 
 # ─── Payment & Shipping ────────────────────────────────────────────────────────
