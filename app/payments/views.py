@@ -33,6 +33,19 @@ def initiate_payment(request, order_id):
             raise Http404
         order = get_object_or_404(Order, id=order_id, user__isnull=True, status='pending')
 
+    # If order is completely free (e.g., 100% discount), bypass Razorpay
+    if order.final_amount <= 0:
+        finalize_payment(order)
+        cart = Cart(request)
+        cart.clear()
+        messages.success(request, _('Order placed successfully!'))
+        if request.user.is_authenticated:
+            return redirect('orders:confirmation', order_id=order.id)
+        else:
+            if 'guest_order_id' in request.session:
+                del request.session['guest_order_id']
+            return redirect('catalog:home')
+
     try:
         rz_order = create_razorpay_order(order.final_amount, order.order_number)
         order.razorpay_order_id = rz_order['id']
