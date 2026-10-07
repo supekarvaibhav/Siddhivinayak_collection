@@ -1,4 +1,4 @@
-﻿"""
+"""
 Django settings for Siddhivinayak Collection e-commerce project.
 
 All secrets and environment-specific values are loaded from .env
@@ -37,6 +37,9 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     
     CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='https://siddhivinayakcollection-production.up.railway.app', cast=Csv())
+
+# Fix for Razorpay/Third-party popups in Django 4.0+
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Application definition
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -73,6 +76,9 @@ INSTALLED_APPS = [
     'delivery',
     'offers',
     'pages',
+
+    # Must be placed at the end of INSTALLED_APPS
+    'django_cleanup.apps.CleanupConfig',
 ]
 
 MIDDLEWARE = [
