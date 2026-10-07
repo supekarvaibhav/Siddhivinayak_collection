@@ -89,7 +89,7 @@
             <!-- Mobile image (if supplied), else same image -->
             <picture>
                 {% if banner.image_mobile %}
-                <source media="(max-width: 767px)" srcset="{% cloudinary_url banner.image_mobile.url 'banner' %}">
+                <source media="(max-width: 767px)" srcset="{% cloudinary_url banner.image_mobile.url 'mobile_banner' %}">
                 {% endif %}
                 <img
                     src="{% cloudinary_url banner.image.url 'banner' %}"
