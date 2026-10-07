@@ -39,7 +39,7 @@ def initiate_payment(request, order_id):
         order.save(update_fields=['razorpay_order_id'])
     except Exception as e:
         logger.error(f'Razorpay order creation failed: {e}')
-        messages.error(request, _('Payment initialization failed. Please try again.'))
+        messages.error(request, _('Payment initialization failed: ') + str(e))
         return redirect('orders:checkout')
 
     context = {
