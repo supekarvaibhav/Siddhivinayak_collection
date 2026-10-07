@@ -27,11 +27,13 @@
 .hero-slide.active { opacity: 1; pointer-events: auto; }
 .hero-slide.active .hero-img { animation: kenBurns 8s ease-in-out infinite; }
 .hero-slide .hero-overlay-text { animation: heroFadeIn 1s ease-out both 0.3s; }
-/* Hover zoom-out — pauses Ken Burns and scales image down to 1.0 */
+/* Hover zoom-out — pauses Ken Burns and adds a smooth darken effect */
 .hero-section:hover .hero-slide.active .hero-img {
-    animation: none;
-    transform: scale(1.0);
-    transition: transform 0.8s cubic-bezier(.25,.46,.45,.94);
+    animation-play-state: paused;
+    filter: brightness(0.85);
+}
+.hero-img {
+    transition: filter 0.4s ease;
 }
 /* Arrow controls */
 .hero-arrow { transition: transform 0.25s, background 0.25s, box-shadow 0.25s; }
@@ -61,6 +63,8 @@
         total: {{ banners|length }},
         timer: null,
         progressKey: 0,
+        touchStartX: 0,
+        touchEndX: 0,
         go(idx) {
             this.active = (idx + this.total) % this.total;
             this.progressKey++;
@@ -68,9 +72,15 @@
             this.timer = setInterval(() => { this.active = (this.active + 1) % this.total; this.progressKey++; }, 5000);
         },
         next() { this.go(this.active + 1); },
-        prev() { this.go(this.active - 1); }
+        prev() { this.go(this.active - 1); },
+        handleSwipe() {
+            if (this.touchEndX < this.touchStartX - 50) this.next();
+            if (this.touchEndX > this.touchStartX + 50) this.prev();
+        }
     }"
     x-init="timer = setInterval(() => { active = (active + 1) % total; progressKey++; }, 5000)"
+    @touchstart="touchStartX = $event.changedTouches[0].screenX"
+    @touchend="touchEndX = $event.changedTouches[0].screenX; handleSwipe()"
 >
     <!-- â”€â”€ Slides â”€â”€ -->
     {% for banner in banners %}
@@ -108,28 +118,28 @@
     {% if banners|length > 1 %}
     <button @click="prev()" aria-label="Previous"
         class="hero-arrow absolute left-3 md:left-8 top-1/2 -translate-y-1/2 z-20
-               w-8 h-8 md:w-12 md:h-12 rounded-full
+               hidden md:flex w-12 h-12 rounded-full
                bg-white/20 hover:bg-white/90 border border-white/30
-               flex items-center justify-center
+               items-center justify-center
                shadow-lg backdrop-blur-md text-white hover:text-[#3D2B33]">
-        <i class="bi bi-chevron-left text-sm md:text-lg"></i>
+        <i class="bi bi-chevron-left text-lg"></i>
     </button>
     <button @click="next()" aria-label="Next"
         class="hero-arrow absolute right-3 md:right-8 top-1/2 -translate-y-1/2 z-20
-               w-8 h-8 md:w-12 md:h-12 rounded-full
+               hidden md:flex w-12 h-12 rounded-full
                bg-white/20 hover:bg-white/90 border border-white/30
-               flex items-center justify-center
+               items-center justify-center
                shadow-lg backdrop-blur-md text-white hover:text-[#3D2B33]">
-        <i class="bi bi-chevron-right text-sm md:text-lg"></i>
+        <i class="bi bi-chevron-right text-lg"></i>
     </button>
 
     <!-- â”€â”€ Dot indicators + progress bar â”€â”€ -->
-    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
+    <div class="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 md:gap-3">
         {% for banner in banners %}
         <button
             @click="go({{ forloop.counter0 }})"
-            class="relative w-7 h-1.5 rounded-full overflow-hidden transition-all duration-500"
-            :class="active === {{ forloop.counter0 }} ? 'bg-white/30 w-10' : 'bg-white/40'"
+            class="relative w-5 md:w-7 h-1 md:h-1.5 rounded-full overflow-hidden transition-all duration-500"
+            :class="active === {{ forloop.counter0 }} ? 'bg-white/30 w-8 md:w-10' : 'bg-white/40'"
             aria-label="Go to slide {{ forloop.counter }}"
         >
             <!-- animated progress fill for active dot -->
