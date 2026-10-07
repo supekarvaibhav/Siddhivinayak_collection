@@ -51,6 +51,9 @@ def initiate_payment(request, order_id):
         order.razorpay_order_id = rz_order['id']
         order.save(update_fields=['razorpay_order_id'])
     except Exception as e:
+        from django.http import Http404
+        if isinstance(e, Http404):
+            raise
         logger.error(f'Razorpay order creation failed: {e}')
         messages.error(request, _('Payment initialization failed: ') + str(e))
         return redirect('orders:checkout')
