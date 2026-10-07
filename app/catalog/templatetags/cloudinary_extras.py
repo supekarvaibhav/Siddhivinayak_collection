@@ -50,6 +50,8 @@ PRESETS = {
     'cart':      'f_auto,q_auto,w_300,c_limit',
     # Category banners / homepage hero
     'banner':    'f_auto,q_auto,w_1600,c_limit',
+    # Mobile hero banners
+    'mobile_banner': 'f_auto,q_auto,w_800,c_limit',
 }
 
 # Matches the /upload/ segment so we can inject params after it
