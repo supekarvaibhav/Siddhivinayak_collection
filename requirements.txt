@@ -33,3 +33,5 @@ django-ratelimit>=4.1
 django-widget-tweaks>=1.5
 django-allauth>=65.19.7
 PyJWT>=2.8.0
+
+django-mptt>=0.16.0

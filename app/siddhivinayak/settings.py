@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
 
     # Third-party
+    'mptt',
     'import_export',
     'cloudinary_storage',
     'cloudinary',
