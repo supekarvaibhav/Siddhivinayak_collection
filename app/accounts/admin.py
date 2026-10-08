@@ -21,7 +21,7 @@ class UserAdmin(BaseUserAdmin):
 
     list_display = (
         'username', 'email', 'first_name', 'last_name',
-        'phone', 'preferred_language', 'is_active',
+        'is_staff', 'is_superuser', 'is_active',
     )
     list_filter = BaseUserAdmin.list_filter + ('preferred_language',)
     search_fields = ('username', 'email', 'first_name', 'last_name', 'phone')
@@ -37,6 +37,17 @@ class UserAdmin(BaseUserAdmin):
         }),
     )
     inlines = [AddressInline]
+    actions = ['make_admin', 'revoke_admin']
+
+    @admin.action(description=_("Promote to Admin (Grants Staff & Superuser status)"))
+    def make_admin(self, request, queryset):
+        updated = queryset.update(is_staff=True, is_superuser=True)
+        self.message_user(request, _(f"{updated} user(s) successfully promoted to Admin."))
+
+    @admin.action(description=_("Demote from Admin (Revokes Staff & Superuser status)"))
+    def revoke_admin(self, request, queryset):
+        updated = queryset.update(is_staff=False, is_superuser=False)
+        self.message_user(request, _(f"{updated} user(s) successfully demoted from Admin."))
 
 
 @admin.register(Address)
