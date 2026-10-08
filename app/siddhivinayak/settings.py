@@ -369,6 +369,7 @@ JAZZMIN_SETTINGS = {
     "default_icon_children": "fas fa-circle",
     "related_modal_active": True,
     "show_ui_builder": True,
+    "order_with_respect_to": ["catalog", "orders", "offers", "accounts", "socialaccount", "auth"],
 }
 
 JAZZMIN_UI_TWEAKS = {
