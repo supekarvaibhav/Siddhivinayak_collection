@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     # modeltranslation MUST come before django.contrib.admin
     'modeltranslation',
 
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -56,6 +57,7 @@ INSTALLED_APPS = [
     'django.contrib.humanize',
 
     # Third-party
+    'mptt',
     'import_export',
     'cloudinary_storage',
     'cloudinary',
@@ -357,3 +359,44 @@ LOGGING = {
 # Fix for Railway HTTPS Proxy
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+
+# -----------------------------------------------------------------------------
+# Jazzmin Admin Configuration
+# -----------------------------------------------------------------------------
+JAZZMIN_SETTINGS = {
+    "site_title": "Siddhivinayak Admin",
+    "site_header": "Siddhivinayak",
+    "site_brand": "Siddhivinayak Collection",
+    "welcome_sign": "Welcome to Siddhivinayak Admin",
+    "copyright": "Siddhivinayak Collection Ltd",
+    "search_model": ["catalog.Product", "accounts.User"],
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "hide_apps": [],
+    "hide_models": [],
+    "icons": {
+        "accounts.User": "fas fa-users",
+        "accounts.Address": "fas fa-map-marker-alt",
+        "accounts.Wishlist": "fas fa-heart",
+        "catalog.Product": "fas fa-box",
+        "catalog.Category": "fas fa-tags",
+        "catalog.Brand": "fas fa-industry",
+        "catalog.ProductVariant": "fas fa-list-ol",
+        "catalog.ProductImage": "fas fa-image",
+        "catalog.ProductVideo": "fas fa-video",
+        "orders.Order": "fas fa-shopping-cart",
+        "orders.OrderItem": "fas fa-receipt",
+        "offers.Coupon": "fas fa-ticket-alt",
+        "offers.Banner": "fas fa-images",
+        "offers.InstagramPost": "fab fa-instagram",
+    },
+    "default_icon_parents": "fas fa-chevron-circle-right",
+    "default_icon_children": "fas fa-circle",
+    "related_modal_active": True,
+    "show_ui_builder": True,
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "theme": "lumen",
+    "dark_mode_theme": "darkly",
+}

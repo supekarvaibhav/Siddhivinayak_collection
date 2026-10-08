@@ -11,9 +11,10 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
+from mptt.models import MPTTModel, TreeForeignKey
 
 
-class Category(models.Model):
+class Category(MPTTModel):
     """
     Hierarchical product category.
     Root categories: Kids, Mens, Womens.
@@ -22,7 +23,7 @@ class Category(models.Model):
 
     name = models.CharField(_('name'), max_length=200)
     slug = models.SlugField(_('slug'), max_length=220, unique=True)
-    parent = models.ForeignKey(
+    parent = TreeForeignKey(
         'self', on_delete=models.CASCADE,
         null=True, blank=True,
         related_name='children',
@@ -40,7 +41,9 @@ class Category(models.Model):
     class Meta:
         verbose_name = _('category')
         verbose_name_plural = _('categories')
-        ordering = ['display_order', 'name']
+
+    class MPTTMeta:
+        order_insertion_by = ['name']
 
     def __str__(self):
         if self.parent:
@@ -57,24 +60,14 @@ class Category(models.Model):
 
     @property
     def ancestors(self):
-        """Return list of ancestor categories for breadcrumbs."""
-        ancestors = []
-        current = self.parent
-        while current:
-            ancestors.insert(0, current)
-            current = current.parent
-        return ancestors
+        """Return list of ancestor categories for breadcrumbs (MPTT optimized)."""
+        return self.get_ancestors()
 
     def get_all_products(self):
-        """Return products from this category and all descendants."""
-        categories = [self]
-        children = list(self.children.filter(is_active=True))
-        while children:
-            child = children.pop(0)
-            categories.append(child)
-            children.extend(list(child.children.filter(is_active=True)))
+        """Return products from this category and all descendants (MPTT optimized)."""
+        descendants = self.get_descendants(include_self=True).filter(is_active=True)
         return Product.objects.filter(
-            category__in=categories, is_active=True
+            category__in=descendants, is_active=True
         )
 
 
