@@ -188,6 +188,9 @@
                 <ul tabindex="0" class="menu dropdown-content mt-3 z-[1] p-2 shadow-lg bg-white rounded-2xl w-52 border border-rose">
                     {% if user.is_authenticated %}
                         <li class="menu-title px-4 py-2">{% trans "Hi," %} {{ user.first_name|default:user.username }}</li>
+                        {% if user.is_staff or user.is_superuser %}
+                        <li><a href="{% url 'admin:index' %}" class="text-brand font-semibold"><i class="bi bi-speedometer2"></i> {% trans "Admin Dashboard" %}</a></li>
+                        {% endif %}
                         <li><a href="{% url 'accounts:profile' %}"><i class="bi bi-person-badge"></i> {% trans "My Profile" %}</a></li>
                         <li><a href="{% url 'orders:history' %}"><i class="bi bi-box-seam"></i> {% trans "My Orders" %}</a></li>
                         <li>
@@ -294,6 +297,11 @@
                                 <div class="text-xs text-muted">{{ user.email }}</div>
                             </div>
                         </div>
+                        {% if user.is_staff or user.is_superuser %}
+                        <div class="mb-3">
+                            <a href="{% url 'admin:index' %}" class="btn bg-brand hover:bg-brand-dark text-white w-full btn-sm border-none shadow-sm"><i class="bi bi-speedometer2"></i> {% trans "Admin Dashboard" %}</a>
+                        </div>
+                        {% endif %}
                         <div class="grid grid-cols-2 gap-2">
                             <a href="{% url 'orders:history' %}" class="btn btn-outline btn-sm">{% trans "Orders" %}</a>
                             <form action="{% url 'accounts:logout' %}" method="post" class="inline">
