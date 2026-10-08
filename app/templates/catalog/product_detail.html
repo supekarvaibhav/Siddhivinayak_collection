@@ -170,7 +170,7 @@
         <div class="w-full lg:w-1/2 flex flex-col">
             <div class="flex justify-between items-start mb-2">
                 <a href="{{ product.category.get_absolute_url }}" class="text-xs font-bold text-brand uppercase tracking-[0.2em] hover:underline">
-                    {{ product.category.name }}
+                    {% if product.brand %}{{ product.brand.name }}{% else %}{{ product.category.name }}{% endif %}
                 </a>
                 
                 <!-- Wishlist Toggle (HTMX) -->
