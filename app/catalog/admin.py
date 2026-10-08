@@ -100,7 +100,7 @@ class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
         'is_active', 'is_featured', 'stock_status', 'created_at',
     )
     list_filter = ('brand', 'category', 'is_active', 'is_featured', 'is_new_arrival')
-    list_editable = ('is_active', 'is_featured')
+    list_editable = ('base_price', 'is_active', 'is_featured')
     search_fields = ('name', 'brand__name', 'variants__sku')
     prepopulated_fields = {'slug': ('name',)}
     date_hierarchy = 'created_at'
