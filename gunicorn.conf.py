@@ -4,11 +4,7 @@ import os
 _port = os.environ.get("PORT") or "8000"
 
 bind = "0.0.0.0:{}".format(_port)
-import multiprocessing
-workers = multiprocessing.cpu_count() * 2 + 1
-worker_class = 'gevent'
+workers = 3
 timeout = 120
 accesslog = "-"
 errorlog = "-"
-
-
