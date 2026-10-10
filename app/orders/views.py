@@ -1,4 +1,5 @@
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import render
+from django.db.models import F, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
@@ -85,6 +86,9 @@ def checkout(request):
                 if variant.stock < item['quantity']:
                     messages.error(request, _(f"Only {variant.stock} unit(s) of '{item['product'].name}' available."))
                     return redirect('cart:detail')
+                
+                variant.stock = F('stock') - item['quantity']
+                variant.save(update_fields=['stock'])
 
             order = Order.objects.create(
                 user=request.user if request.user.is_authenticated else None,
@@ -179,3 +183,5 @@ def order_history(request):
     """List all orders for the logged-in user."""
     orders = Order.objects.filter(user=request.user).prefetch_related('items').order_by('-created_at')
     return render(request, 'orders/history.html', {'orders': orders})
+
+

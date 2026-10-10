@@ -23,15 +23,6 @@ def finalize_payment(order):
         if order.status == Order.Status.PAID:
             return order
 
-        # Deduct stock for each item securely
-        for item in order.items.all():
-            if item.variant:
-                # Lock the variant row
-                variant = ProductVariant.objects.select_for_update().get(id=item.variant.id)
-                # Ensure we don't go below 0
-                variant.stock = Greatest(F('stock') - item.quantity, Value(0))
-                variant.save(update_fields=['stock'])
-
         # Increment coupon usage
         if order.coupon:
             order.coupon.times_used = F('times_used') + 1
@@ -74,3 +65,4 @@ def finalize_payment(order):
     threading.Thread(target=_send_confirmation_email, args=(order.id,), daemon=True).start()
 
     return order
+

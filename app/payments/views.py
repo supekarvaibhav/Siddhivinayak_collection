@@ -120,6 +120,10 @@ def payment_webhook(request):
     """
     try:
         webhook_secret = getattr(settings, 'RAZORPAY_WEBHOOK_SECRET', '')
+        if not webhook_secret:
+            logger.error('RAZORPAY_WEBHOOK_SECRET is not set in environment.')
+            return HttpResponseBadRequest('Webhook secret missing')
+
         if webhook_secret:
             signature = request.headers.get('X-Razorpay-Signature')
             client = get_razorpay_client()
@@ -154,3 +158,4 @@ def payment_webhook(request):
     except Exception as e:
         logger.error(f'Webhook error: {e}')
         return JsonResponse({'status': 'error'}, status=500)
+

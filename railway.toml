@@ -4,7 +4,8 @@ dockerfilePath = "Dockerfile"
 
 [deploy]
 startCommand = "gunicorn siddhivinayak.wsgi:application -c /app/gunicorn.conf.py"
-healthcheckPath = "/en/"
+healthcheckPath = "/health/"
 healthcheckTimeout = 60
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 3
+
