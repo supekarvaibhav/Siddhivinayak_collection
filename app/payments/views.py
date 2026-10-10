@@ -163,6 +163,21 @@ def payment_webhook(request):
     try:
         webhook_secret = getattr(settings, 'RAZORPAY_WEBHOOK_SECRET', '')
         if not webhook_secret:
+<<<<<<< HEAD
+            logger.error('RAZORPAY_WEBHOOK_SECRET is not set in environment.')
+            return HttpResponseBadRequest('Webhook secret missing')
+
+        if webhook_secret:
+            signature = request.headers.get('X-Razorpay-Signature')
+            client = get_razorpay_client()
+            try:
+                client.utility.verify_webhook_signature(
+                    request.body.decode('utf-8'), signature, webhook_secret
+                )
+            except razorpay.errors.SignatureVerificationError:
+                logger.warning('Webhook signature verification failed.')
+                return HttpResponseBadRequest('Invalid signature')
+=======
             logger.warning('Webhook received but RAZORPAY_WEBHOOK_SECRET is not configured. Rejecting.')
             return JsonResponse({'status': 'error', 'message': 'Webhook not configured'}, status=403)
 
@@ -179,6 +194,7 @@ def payment_webhook(request):
         except razorpay.errors.SignatureVerificationError:
             logger.warning('Webhook signature verification failed.')
             return HttpResponseBadRequest('Invalid signature')
+>>>>>>> origin/main
 
         payload = json.loads(request.body)
         event = payload.get('event')
@@ -203,3 +219,4 @@ def payment_webhook(request):
     except Exception as e:
         logger.error(f'Webhook error: {e}')
         return JsonResponse({'status': 'error'}, status=500)
+

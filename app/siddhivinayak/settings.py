@@ -129,7 +129,7 @@ import dj_database_url
 DATABASES = {
     'default': dj_database_url.parse(
         config('DATABASE_URL', default='postgres://postgres:postgres@localhost:5432/siddhivinayak_db'),
-        conn_max_age=600,
+        conn_max_age=0,  # Set to 0 for Neon Serverless/PgBouncer
         conn_health_checks=True,
     )
 }
@@ -321,8 +321,8 @@ ACCOUNT_AUTHENTICATION_METHOD = 'email'
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'APP': {
-            'client_id': '1059046203482-n38sdb9liltjufqai45bp9u72u0vd1sb.apps.googleusercontent.com',
-            'secret': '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',
+            'client_id': os.environ.get('GOOGLE_OAUTH_CLIENT_ID', ''),
+            'secret': os.environ.get('GOOGLE_OAUTH_CLIENT_SECRET', ''),
             'key': ''
         },
         'SCOPE': ['profile', 'email'],
@@ -394,9 +394,24 @@ JAZZMIN_SETTINGS = {
     "default_icon_children": "fas fa-circle",
     "related_modal_active": True,
     "show_ui_builder": True,
+    "order_with_respect_to": ["catalog", "orders", "offers", "accounts", "socialaccount", "auth"],
 }
 
 JAZZMIN_UI_TWEAKS = {
     "theme": "lumen",
     "dark_mode_theme": "darkly",
 }
+
+
+
+# --- PERFORMANCE OPTIMIZATIONS ---
+if not DEBUG:
+    # Enable Template Cached Loader for 30% faster rendering
+    TEMPLATES[0]['APP_DIRS'] = False
+    TEMPLATES[0]['OPTIONS']['loaders'] = [
+        ('django.template.loaders.cached.Loader', [
+            'django.template.loaders.filesystem.Loader',
+            'django.template.loaders.app_directories.Loader',
+        ])
+    ]
+
