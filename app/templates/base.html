@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Siddhivinayak Collection{% endblock %} | {% trans "One Stop Family Shop" %}</title>
+    <title>Siddhivinayak Collection</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'images/main_logo.jpg' %}">
     <meta name="description" content="{% block meta_description %}{% trans 'Shop the latest fashion for Kids, Mens & Womens at Siddhivinayak Collection. Quality clothing at best prices with home delivery across India.' %}{% endblock %}">
 
     {% block og_tags %}
@@ -134,11 +135,24 @@
                 <li><a href="{% url 'catalog:home' %}">{% trans "Home" %}</a></li>
                 
                 <!-- Shop Dropdown -->
-                <li class="dropdown dropdown-hover">
-                    <a href="{% url 'catalog:search' %}" tabindex="0" class="flex gap-1 items-center hover:bg-transparent hover:text-brand">
+                <li x-data="{ open: false, leaveTimer: null }"
+                    @mouseenter="clearTimeout(leaveTimer); open = true"
+                    @mouseleave="leaveTimer = setTimeout(() => open = false, 300)"
+                    class="relative">
+                    <a href="{% url 'catalog:search' %}" class="flex gap-1 items-center hover:bg-transparent hover:text-brand">
                         {% trans "Shop" %} <i class="bi bi-chevron-down text-[10px] mt-0.5 opacity-70"></i>
                     </a>
-                    <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow-xl bg-white rounded-2xl w-56 border border-rose mt-2">
+                    <ul x-show="open"
+                        x-transition:enter="transition ease-out duration-150"
+                        x-transition:enter-start="opacity-0 -translate-y-2"
+                        x-transition:enter-end="opacity-100 translate-y-0"
+                        x-transition:leave="transition ease-in duration-100"
+                        x-transition:leave-start="opacity-100 translate-y-0"
+                        x-transition:leave-end="opacity-0 -translate-y-2"
+                        @mouseenter="clearTimeout(leaveTimer)"
+                        @mouseleave="leaveTimer = setTimeout(() => open = false, 300)"
+                        class="absolute left-0 top-full z-[999] menu p-2 shadow-xl bg-white rounded-2xl w-56 border border-rose mt-2"
+                        style="display:none;">
                         <li>
                             <a href="{% url 'catalog:search' %}" class="font-bold text-brand hover:bg-brand/10 py-3">
                                 <i class="bi bi-grid-fill mr-1"></i> {% trans "Shop All Products" %}
@@ -411,10 +425,11 @@
                 <a href="{% url 'pages:terms_of_service' %}" class="link link-hover hover:text-brand-light">{% trans "Terms of Service" %}</a>
             </nav>
         </div>
-        <div class="footer footer-center p-6 bg-[#2E1F26] text-white/50 border-t border-white/10">
-            <aside>
+        <div class="footer footer-center p-6 pb-24 lg:pb-6 bg-[#2E1F26] text-white/50 border-t border-white/10">
+            <aside class="space-y-1">
                 {% now "Y" as current_year %}
-                <p>{% blocktrans %}© {{ current_year }} Siddhivinayak Collection. All rights reserved.{% endblocktrans %}</p>
+                <p>&copy; {{ current_year }} Siddhivinayak Collection. {% trans "All rights reserved." %}</p>
+                <p class="text-[11px] uppercase tracking-widest opacity-60 mt-1">{% trans "Designed & Developed by" %} <span class="font-bold text-white/80">Vaibhav Supekar</span> &amp; <span class="font-bold text-white/80">Omkar Shinde</span></p>
             </aside>
         </div>
     </footer>
@@ -447,8 +462,8 @@
 
 
     <!-- Floating WhatsApp Button -->
-    <a href="https://wa.me/919876543210" target="_blank" class="fixed bottom-20 lg:bottom-8 right-4 lg:right-8 bg-[#25D366] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg shadow-[#25D366]/30 hover:scale-110 transition-transform z-50">
-        <i class="bi bi-whatsapp text-3xl"></i>
+    <a href="https://wa.me/919403552121" target="_blank" class="fixed bottom-24 lg:bottom-8 right-4 lg:right-8 bg-[#25D366] text-white w-12 h-12 lg:w-14 lg:h-14 rounded-full flex items-center justify-center shadow-lg shadow-[#25D366]/30 hover:scale-110 transition-transform z-50">
+        <i class="bi bi-whatsapp text-2xl lg:text-3xl"></i>
     </a>
 
     {% block extra_js %}{% endblock %}

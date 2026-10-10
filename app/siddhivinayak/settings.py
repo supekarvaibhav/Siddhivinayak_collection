@@ -37,6 +37,9 @@ if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     
     CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='https://siddhivinayakcollection-production.up.railway.app', cast=Csv())
+
+# Fix for Razorpay/Third-party popups in Django 4.0+
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Application definition
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -75,6 +78,9 @@ INSTALLED_APPS = [
     'delivery',
     'offers',
     'pages',
+
+    # Must be placed at the end of INSTALLED_APPS
+    'django_cleanup.apps.CleanupConfig',
 ]
 
 MIDDLEWARE = [
@@ -229,8 +235,16 @@ if DEBUG:
         'default': {
             'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
             'LOCATION': 'unique-snowflake',
-        }
+        },
+        # Dedicated cache alias for django-ratelimit in DEBUG mode.
+        # DummyCache satisfies the system check (unlike LocMemCache which
+        # is not considered a "shared" cache and raises E003).
+        'ratelimit': {
+            'BACKEND': 'django.core.cache.backends.dummy.DummyCache',
+        },
     }
+    # Point ratelimit at the dummy backend so E003 is not raised.
+    RATELIMIT_USE_CACHE = 'ratelimit'
 else:
     CACHES = {
         'default': {
@@ -280,6 +294,17 @@ DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@siddhivinayak
 
 # django-ratelimit settings
 handler429 = 'catalog.views.ratelimited_error'
+# In DEBUG mode (local / Docker dev) there is no Redis, so we use LocMemCache.
+# django-ratelimit 4.x raises E003/W001 for any non-Redis/Memcached backend,
+# including LocMemCache and DummyCache — even when RATELIMIT_ENABLE=False.
+# Silence those checks in DEBUG so the server can start without Redis.
+# In production (DEBUG=False) Redis is configured and the checks pass normally.
+RATELIMIT_ENABLE = not DEBUG
+if DEBUG:
+    SILENCED_SYSTEM_CHECKS = [
+        'django_ratelimit.E003',
+        'django_ratelimit.W001',
+    ]
 
 AUTHENTICATION_BACKENDS = ['accounts.backends.EmailBackend', 'django.contrib.auth.backends.ModelBackend', 'allauth.account.auth_backends.AuthenticationBackend']
 
