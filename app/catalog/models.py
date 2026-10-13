@@ -6,6 +6,7 @@ Product has scheduled sale pricing (WooCommerce-style).
 ProductVariant holds size/color/stock combinations.
 """
 from decimal import Decimal
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -427,6 +428,33 @@ class ProductVariant(models.Model):
     @property
     def in_stock(self):
         return self.stock > 0
+
+    def clean(self):
+        super().clean()
+        if self.sku and self.size:
+            sku_clean = self.sku.strip()
+            # Rule: Product ID (SKU) CANNOT be the same for different sizes,
+            # but CAN be the same for different colors of the same size.
+            if getattr(self, 'product_id', None):
+                conflicts = ProductVariant.objects.filter(
+                    product_id=self.product_id,
+                    sku__iexact=sku_clean
+                ).exclude(size=self.size)
+                if self.pk:
+                    conflicts = conflicts.exclude(pk=self.pk)
+                conflict = conflicts.first()
+                if conflict:
+                    raise ValidationError({
+                        'sku': _(
+                            f"Product ID '{sku_clean}' is already assigned to size '{conflict.size}' for this product. "
+                            f"Different sizes cannot share the same Product ID, but multiple colors of size '{conflict.size}' can."
+                        )
+                    })
+
+    def save(self, *args, **kwargs):
+        if self.sku:
+            self.sku = self.sku.strip()
+        super().save(*args, **kwargs)
 
 
 class ProductImage(models.Model):

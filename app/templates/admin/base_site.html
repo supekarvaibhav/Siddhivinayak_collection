@@ -2085,6 +2085,274 @@
         border-color: #E07AA5 !important;
     }
 
+    /* ══════════════════════════════════════════════════════════════
+       PRODUCT IMAGES COLOR COMPATIBILITY
+    ══════════════════════════════════════════════════════════════ */
+    .product-image-color-toolbar {
+        background: linear-gradient(135deg, var(--rose-blush) 0%, #FFFFFF 100%) !important;
+        border: 1.5px solid var(--border-color) !important;
+        border-radius: 12px !important;
+        padding: 12px 16px !important;
+        margin-bottom: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        box-shadow: 0 2px 8px rgba(200, 66, 106, 0.05) !important;
+    }
+    .product-image-color-toolbar .toolbar-left {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+    }
+    .product-image-color-toolbar .toolbar-title {
+        font-weight: 700 !important;
+        font-size: 0.88rem !important;
+        color: var(--plum-dark) !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+    .product-image-color-toolbar .toolbar-pills {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+    .image-variant-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        background: #ffffff !important;
+        border: 1.5px solid var(--border-color) !important;
+        padding: 4px 11px !important;
+        border-radius: 20px !important;
+        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+        color: var(--text-dark) !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+        user-select: none !important;
+    }
+    .image-variant-pill:hover {
+        border-color: var(--rose-primary) !important;
+        background: var(--rose-blush) !important;
+        color: var(--rose-deep) !important;
+        transform: translateY(-1px) !important;
+    }
+    .image-variant-pill.active {
+        border-color: var(--rose-deep) !important;
+        background: var(--rose-deep) !important;
+        color: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(200, 66, 106, 0.28) !important;
+    }
+    .image-variant-pill .pill-dot {
+        width: 13px !important;
+        height: 13px !important;
+        border-radius: 50% !important;
+        border: 1px solid rgba(0,0,0,0.2) !important;
+        display: inline-block !important;
+        flex-shrink: 0 !important;
+    }
+    .image-row-color-wrap {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        min-width: 175px !important;
+    }
+    .image-row-quick-pills {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 4px !important;
+    }
+    .image-mini-chip {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        font-size: 0.74rem !important;
+        font-weight: 600 !important;
+        padding: 2px 7px !important;
+        border-radius: 12px !important;
+        border: 1px solid var(--border-color) !important;
+        background: #ffffff !important;
+        color: var(--text-dark) !important;
+        cursor: pointer !important;
+        transition: all 0.15s ease !important;
+        white-space: nowrap !important;
+        user-select: none !important;
+    }
+    .image-mini-chip:hover {
+        border-color: var(--rose-primary) !important;
+        background: var(--rose-blush) !important;
+        color: var(--rose-deep) !important;
+    }
+    .image-mini-chip.active {
+        border-color: var(--rose-deep) !important;
+        background: #FCE7F0 !important;
+        color: var(--rose-deep) !important;
+        font-weight: 700 !important;
+        box-shadow: 0 1px 4px rgba(200, 66, 106, 0.2) !important;
+    }
+    .image-mini-chip .mini-dot {
+        width: 10px !important;
+        height: 10px !important;
+        border-radius: 50% !important;
+        border: 1px solid rgba(0,0,0,0.2) !important;
+        display: inline-block !important;
+        flex-shrink: 0 !important;
+    }
+    .bulk-color-chips-tray {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        margin-top: 8px !important;
+        align-items: center !important;
+    }
+    .bulk-color-tray-label {
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        color: var(--plum-dark) !important;
+        margin-right: 4px !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       PRODUCT DETAILS (SPECIFICATIONS) SUGGESTIONS
+    ══════════════════════════════════════════════════════════════ */
+    .quick-spec-toolbar {
+        background: linear-gradient(135deg, var(--rose-blush) 0%, #FFFFFF 100%) !important;
+        border: 1.5px solid var(--border-color) !important;
+        border-radius: 12px !important;
+        padding: 12px 16px !important;
+        margin-bottom: 12px !important;
+        box-shadow: 0 2px 8px rgba(200, 66, 106, 0.05) !important;
+    }
+    .quick-spec-header {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        margin-bottom: 8px !important;
+    }
+    .quick-spec-title {
+        font-weight: 700 !important;
+        font-size: 0.88rem !important;
+        color: var(--plum-dark) !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+    }
+    .quick-spec-hint {
+        font-size: 0.8rem !important;
+        color: var(--text-muted) !important;
+    }
+    .quick-spec-pills {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+    .quick-spec-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        background: #ffffff !important;
+        border: 1.5px solid var(--border-color) !important;
+        border-radius: 20px !important;
+        padding: 4px 12px !important;
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        color: var(--rose-deep) !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+        user-select: none !important;
+    }
+    .quick-spec-btn:hover {
+        background: var(--rose-blush) !important;
+        border-color: var(--rose-primary) !important;
+        color: var(--plum-dark) !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 2px 6px rgba(200, 66, 106, 0.15) !important;
+    }
+    .quick-spec-btn i {
+        font-size: 0.72rem !important;
+        color: var(--rose-primary) !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       PRODUCT ID (SKU) VS SIZE VALIDATION & FEEDBACK
+    ══════════════════════════════════════════════════════════════ */
+    .sku-conflict-row td {
+        background-color: #FFF2F4 !important;
+    }
+    .sku-conflict-row td:first-child {
+        border-left: 4px solid #DC3545 !important;
+    }
+    .sku-conflict-input {
+        border-color: #DC3545 !important;
+        background-color: #FFF8F8 !important;
+        box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.18) !important;
+    }
+    .sku-conflict-hint {
+        color: #DC3545 !important;
+        font-size: 0.76rem !important;
+        font-weight: 600 !important;
+        margin-top: 4px !important;
+        line-height: 1.25 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+    }
+    .qvg-sku-feedback {
+        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+        margin-top: 5px !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        line-height: 1.3 !important;
+    }
+    .qvg-sku-feedback.text-danger {
+        color: #DC3545 !important;
+    }
+    .qvg-sku-feedback.text-success {
+        color: #198754 !important;
+    }
+    .qvg-sku-feedback.text-muted {
+        color: var(--text-muted) !important;
+    }
+
+    /* Dark mode adjustments */
+    [data-bs-theme="dark"] .product-image-color-toolbar,
+    [data-bs-theme="dark"] .quick-spec-toolbar {
+        background: #1C121A !important;
+        border-color: #3A2535 !important;
+    }
+    [data-bs-theme="dark"] .product-image-color-toolbar .toolbar-title,
+    [data-bs-theme="dark"] .quick-spec-title,
+    [data-bs-theme="dark"] .bulk-color-tray-label {
+        color: #F0E0EA !important;
+    }
+    [data-bs-theme="dark"] .image-variant-pill,
+    [data-bs-theme="dark"] .image-mini-chip,
+    [data-bs-theme="dark"] .quick-spec-btn {
+        background: #251622 !important;
+        border-color: #4A2E40 !important;
+        color: #E8D0DA !important;
+    }
+    [data-bs-theme="dark"] .image-mini-chip.active {
+        background: #3A1F30 !important;
+        color: #F2A7C0 !important;
+        border-color: var(--rose-primary) !important;
+    }
+    [data-bs-theme="dark"] .sku-conflict-row td {
+        background-color: #32161E !important;
+    }
+    [data-bs-theme="dark"] .sku-conflict-input {
+        background-color: #2D141C !important;
+    }
+
 </style>
 {% endblock %}
 
@@ -2348,7 +2616,586 @@
         return newRow;
     }
 
-    // Build & mount the Quick Add Multiple Colors Generator
+    // ══════════════════════════════════════════════════════════════
+    // DATA DICTIONARIES & PRESETS
+    // ══════════════════════════════════════════════════════════════
+
+    const DB_SPEC_NAMES = [{% for n in db_spec_names %}"{{ n|escapejs }}",{% endfor %}];
+    const DB_SPEC_VALUES = [{% for v in db_spec_values %}"{{ v|escapejs }}",{% endfor %}];
+
+    const SPECIFICATION_PRESETS = {
+        'Fabric': [
+            'Pure Cotton', 'Chanderi Silk', 'Georgette', 'Chiffon', 'Rayon', 'Linen',
+            'Banarasi Silk', 'Silk Blend', 'Crepe', 'Velvet', 'Satin', 'Khadi',
+            'Net', 'Organza', 'Jacquard', 'Muslin', 'Polyester', 'Cotton Blend', 'Wool Blend', 'Kota Doria'
+        ],
+        'Material': [
+            'Pure Cotton', 'Silk', 'Rayon', 'Georgette', 'Chiffon', 'Linen', 'Velvet', 'Satin', 'Polyester'
+        ],
+        'Pattern': [
+            'Solid / Plain', 'Floral', 'Embroidered', 'Printed', 'Striped', 'Checked',
+            'Geometric', 'Bandhani', 'Chikankari', 'Block Print', 'Leheriya', 'Polka Dot',
+            'Abstract', 'Foil Print', 'Ethnic Motif', 'Self Design', 'Woven Design'
+        ],
+        'Print or Pattern Type': [
+            'Bandhani', 'Chikankari', 'Hand Block Print', 'Leheriya', 'Kalamkari',
+            'Foil Print', 'Floral Print', 'Ajrakh', 'Ethnic Motifs', 'Digital Print',
+            'Tie and Dye', 'Batik', 'Geometric Print', 'Polka Dots'
+        ],
+        'Fit Type': [
+            'Regular Fit', 'Slim Fit', 'Relaxed Fit', 'Straight Fit', 'Anarkali Fit',
+            'A-Line', 'Oversized', 'Tailored Fit', 'Flared Fit', 'Loose Fit'
+        ],
+        'Neck Style': [
+            'Round Neck', 'V-Neck', 'Mandarin / Chinese Collar', 'Boat Neck', 'Sweetheart Neck',
+            'Collar Neck', 'Square Neck', 'Keyhole Neck', 'U-Neck', 'Halter Neck',
+            'Off Shoulder', 'Cowl Neck', 'Angrakha Neck', 'Notch Neck'
+        ],
+        'Collar': [
+            'Mandarin Collar', 'Spread Collar', 'Shirt Collar', 'Button-Down Collar',
+            'Band Collar', 'Peter Pan Collar', 'No Collar'
+        ],
+        'Sleeve Length': [
+            'Full Sleeve', 'Three-Quarter Sleeve (3/4th)', 'Half Sleeve', 'Short Sleeve',
+            'Sleeveless', 'Cap Sleeve', 'Elbow Length Sleeve'
+        ],
+        'Sleeve Styling': [
+            'Regular Sleeves', 'Bell Sleeves', 'Puff Sleeves', 'Bishop Sleeves',
+            'Roll-Up Sleeves', 'Flared Sleeves', 'Cape Sleeves', 'Slit Sleeves'
+        ],
+        'Occasion': [
+            'Festive', 'Wedding / Bridal', 'Party Wear', 'Traditional / Ethnic Wear',
+            'Casual / Daily Wear', 'Formal / Work Wear', 'Evening Wear', 'Puja / Ceremony'
+        ],
+        'Length': [
+            'Knee Length', 'Calf Length', 'Ankle Length', 'Full Length',
+            'Waist Length', 'Floor Length', 'Maxi', 'Midi'
+        ],
+        'Ornamentation': [
+            'Zari Work', 'Thread Embroidery', 'Mirror Work', 'Gotta Patti',
+            'Sequins Work', 'Beaded', 'Zardozi', 'Stone Work', 'Resham Work',
+            'Pearl Work', 'Handwork / Cutdana'
+        ],
+        'Weave Type': [
+            'Handloom', 'Powerloom', 'Woven', 'Knitted', 'Jacquard',
+            'Chanderi Weave', 'Banarasi Weave', 'Dobby Weave'
+        ],
+        'Closure Type': [
+            'Front Button', 'Back Zipper', 'Side Zipper', 'Hook and Eye',
+            'Tie-Up / Drawstring', 'Elasticated Waist', 'Pullover', 'Wrap Around'
+        ],
+        'Wash Care': [
+            'Dry Clean Only', 'Machine Wash Cold', 'Gentle Hand Wash',
+            'Wash with Like Colors', 'Do Not Bleach', 'Hand Wash in Cold Water', 'Mild Detergent Wash'
+        ],
+        'Package Contains': [
+            '1 Kurta', '1 Kurta, 1 Pant', '1 Kurta, 1 Pant, 1 Dupatta',
+            '3 Piece Kurta Set', '1 Saree with Blouse Piece', '1 Dress',
+            '1 Top', '1 Lehenga Choli Set with Dupatta'
+        ],
+        'Country of Origin': [
+            'India'
+        ],
+        'Manufacturer': [
+            'Siddhivinayak Collection'
+        ],
+        'Net Quantity': [
+            '1 Count', '2 Count', '3 Count', '4 Count', '5 Count'
+        ],
+        'Hemline': [
+            'Straight', 'Curved', 'Asymmetric', 'Flared', 'High-Low', 'A-Line Hem'
+        ],
+        'Dupatta Included': [
+            'Yes', 'No', 'Dupatta with Tassels', 'Chiffon Dupatta', 'Organza Dupatta', 'Silk Dupatta'
+        ],
+        'Bottom Type': [
+            'Pants', 'Trousers', 'Palazzos', 'Salwar', 'Churidar', 'Sharara', 'Dhoti Pants', 'Skirt'
+        ]
+    };
+
+    const ATTR_CATEGORY_MAP = {
+        'Fabric': 'Fabric & Care',
+        'Material': 'Fabric & Care',
+        'Fabric Composition': 'Fabric & Care',
+        'Inner Lining': 'Fabric & Care',
+        'Weave Type': 'Fabric & Care',
+        'Wash Care': 'Fabric & Care',
+        'Ironing Instructions': 'Fabric & Care',
+        'Pattern': 'Style & Fit',
+        'Print or Pattern Type': 'Style & Fit',
+        'Fit Type': 'Style & Fit',
+        'Neck Style': 'Style & Fit',
+        'Collar': 'Style & Fit',
+        'Sleeve Length': 'Style & Fit',
+        'Sleeve Styling': 'Style & Fit',
+        'Length': 'Style & Fit',
+        'Ornamentation': 'Style & Fit',
+        'Hemline': 'Style & Fit',
+        'Closure Type': 'Style & Fit',
+        'Bottom Type': 'Style & Fit',
+        'Dupatta Included': 'Style & Fit',
+        'Occasion': 'General Details',
+        'Package Contains': 'General Details',
+        'Country of Origin': 'General Details',
+        'Manufacturer': 'General Details',
+        'Net Quantity': 'General Details',
+        'Season': 'General Details'
+    };
+
+    // ══════════════════════════════════════════════════════════════
+    // 1. PRODUCT VARIANT COLOR DISCOVERY
+    // ══════════════════════════════════════════════════════════════
+
+    function getDistinctVariantColors() {
+        const colorsMap = new Map();
+        const variantsGroup = document.getElementById('variants-group');
+        if (variantsGroup) {
+            variantsGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(row => {
+                const colorInput = row.querySelector('input[name$="-color"]');
+                const hexInput = row.querySelector('input[name$="-color_code"]');
+                if (colorInput && colorInput.value && colorInput.value.trim()) {
+                    const name = colorInput.value.trim();
+                    let hex = (hexInput && hexInput.value && isValidHex(hexInput.value.trim())) ?
+                        hexInput.value.trim().toUpperCase() :
+                        (FASHION_COLORS[name.toLowerCase()] || '#E07AA5');
+                    const key = name.toLowerCase();
+                    if (!colorsMap.has(key)) {
+                        colorsMap.set(key, { name: name, hex: hex });
+                    }
+                }
+            });
+        }
+        return Array.from(colorsMap.values());
+    }
+
+    function updateVariantColorsDatalist() {
+        let datalist = document.getElementById('product-variant-colors-list');
+        if (!datalist) {
+            datalist = document.createElement('datalist');
+            datalist.id = 'product-variant-colors-list';
+            document.body.appendChild(datalist);
+        }
+        const colors = getDistinctVariantColors();
+        const existingSet = new Set(colors.map(c => c.name.toLowerCase()));
+        let optionsHtml = colors.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+        POPULAR_PRESETS.forEach(p => {
+            if (!existingSet.has(p.name.toLowerCase())) {
+                optionsHtml += `<option value="${p.name}">${p.name}</option>`;
+            }
+        });
+        datalist.innerHTML = optionsHtml;
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // 2. PRODUCT IMAGES COLOR INTEGRATION
+    // ══════════════════════════════════════════════════════════════
+
+    function initProductImagesColorIntegration() {
+        const imagesGroup = document.getElementById('images-group');
+        updateVariantColorsDatalist();
+        const colors = getDistinctVariantColors();
+
+        // 2a. Enhance Bulk Color field in Product form
+        const bulkColorInput = document.getElementById('id_bulk_color');
+        if (bulkColorInput) {
+            bulkColorInput.setAttribute('list', 'product-variant-colors-list');
+            let bulkTray = document.getElementById('bulk-color-chips-tray');
+            if (!bulkTray) {
+                bulkTray = document.createElement('div');
+                bulkTray.id = 'bulk-color-chips-tray';
+                bulkTray.className = 'bulk-color-chips-tray';
+                bulkColorInput.parentNode.insertBefore(bulkTray, bulkColorInput.nextSibling);
+            }
+            if (colors.length > 0) {
+                bulkTray.innerHTML = `
+                    <span class="bulk-color-tray-label">Quick Pick Color:</span>
+                    ${colors.map(c => `
+                        <span class="image-mini-chip ${bulkColorInput.value.trim().toLowerCase() === c.name.toLowerCase() ? 'active' : ''}" data-color="${c.name}">
+                            <span class="mini-dot" style="background-color: ${c.hex};"></span>
+                            <span>${c.name}</span>
+                        </span>
+                    `).join('')}
+                    <span class="image-mini-chip clear-chip" data-color="">✕ Clear</span>
+                `;
+                bulkTray.querySelectorAll('.image-mini-chip').forEach(chip => {
+                    chip.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const pickedColor = this.dataset.color || '';
+                        bulkColorInput.value = pickedColor;
+                        bulkTray.querySelectorAll('.image-mini-chip').forEach(ch => ch.classList.remove('active'));
+                        if (pickedColor) this.classList.add('active');
+                        bulkColorInput.dispatchEvent(new Event('input', { bubbles: true }));
+                        bulkColorInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                });
+            } else {
+                bulkTray.innerHTML = '';
+            }
+        }
+
+        if (!imagesGroup) return;
+
+        // 2b. Add/Update Color Toolbar above Product Images table
+        let toolbar = document.getElementById('product-image-color-toolbar');
+        if (!toolbar) {
+            toolbar = document.createElement('div');
+            toolbar.id = 'product-image-color-toolbar';
+            toolbar.className = 'product-image-color-toolbar';
+            const table = imagesGroup.querySelector('table');
+            if (table) {
+                imagesGroup.insertBefore(toolbar, table);
+            }
+        }
+
+        if (toolbar) {
+            if (colors.length === 0) {
+                toolbar.innerHTML = `
+                    <div class="toolbar-left">
+                        <span class="toolbar-title"><i class="fas fa-palette"></i> Variant Colors:</span>
+                        <span style="font-size:0.82rem; color:var(--text-muted);">
+                            Add color variants in the <strong>Product Variants</strong> tab to enable 1-click color tagging here.
+                        </span>
+                    </div>
+                `;
+            } else {
+                toolbar.innerHTML = `
+                    <div class="toolbar-left">
+                        <span class="toolbar-title"><i class="fas fa-palette"></i> Variant Colors:</span>
+                        <div class="toolbar-pills" id="product-image-color-pills">
+                            ${colors.map(c => `
+                                <span class="image-variant-pill" data-color="${c.name}">
+                                    <span class="pill-dot" style="background-color: ${c.hex};"></span>
+                                    <span>${c.name}</span>
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="toolbar-right">
+                        <button type="button" id="btn-tag-empty-images" class="btn btn-sm btn-outline-secondary" style="font-size:0.78rem; font-weight:600; padding:3px 10px; border-radius:15px;">
+                            <i class="fas fa-magic"></i> Tag All Untagged Images
+                        </button>
+                    </div>
+                `;
+
+                // Quick tag untagged images button
+                const tagBtn = toolbar.querySelector('#btn-tag-empty-images');
+                if (tagBtn) {
+                    tagBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        if (colors.length === 0) return;
+                        const defaultCol = colors[0].name;
+                        const emptyRows = imagesGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row) input[name$="-color"]');
+                        let count = 0;
+                        emptyRows.forEach(inp => {
+                            if (!inp.value.trim()) {
+                                inp.value = defaultCol;
+                                inp.dispatchEvent(new Event('input', { bubbles: true }));
+                                inp.dispatchEvent(new Event('change', { bubbles: true }));
+                                count++;
+                            }
+                        });
+                        initProductImagesColorIntegration();
+                    });
+                }
+            }
+        }
+
+        // 2c. Enhance each row in Product Images table
+        imagesGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(row => {
+            const colorInput = row.querySelector('input[name$="-color"]');
+            if (!colorInput) return;
+
+            colorInput.setAttribute('list', 'product-variant-colors-list');
+
+            let pillsWrap = row.querySelector('.image-row-quick-pills');
+            if (!pillsWrap) {
+                pillsWrap = document.createElement('div');
+                pillsWrap.className = 'image-row-quick-pills';
+                colorInput.parentNode.appendChild(pillsWrap);
+            }
+
+            if (colors.length > 0) {
+                const curVal = colorInput.value.trim().toLowerCase();
+                pillsWrap.innerHTML = `
+                    ${colors.map(c => `
+                        <span class="image-mini-chip ${curVal === c.name.toLowerCase() ? 'active' : ''}" data-color="${c.name}">
+                            <span class="mini-dot" style="background-color: ${c.hex};"></span>
+                            <span>${c.name}</span>
+                        </span>
+                    `).join('')}
+                    <span class="image-mini-chip clear-chip ${!curVal ? 'active' : ''}" data-color="">✕ All</span>
+                `;
+
+                pillsWrap.querySelectorAll('.image-mini-chip').forEach(chip => {
+                    chip.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const picked = this.dataset.color || '';
+                        colorInput.value = picked;
+                        pillsWrap.querySelectorAll('.image-mini-chip').forEach(ch => ch.classList.remove('active'));
+                        this.classList.add('active');
+                        colorInput.dispatchEvent(new Event('input', { bubbles: true }));
+                        colorInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    });
+                });
+            } else {
+                pillsWrap.innerHTML = '';
+            }
+
+            if (!colorInput.dataset.imgColorWatcher) {
+                colorInput.dataset.imgColorWatcher = 'true';
+                colorInput.addEventListener('input', function() {
+                    const typed = colorInput.value.trim().toLowerCase();
+                    if (pillsWrap) {
+                        pillsWrap.querySelectorAll('.image-mini-chip').forEach(ch => {
+                            const cVal = (ch.dataset.color || '').toLowerCase();
+                            ch.classList.toggle('active', (!typed && !cVal) || (typed && typed === cVal));
+                        });
+                    }
+                });
+            }
+        });
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // 3. PRODUCT DETAILS (SPECIFICATIONS) SUGGESTIONS
+    // ══════════════════════════════════════════════════════════════
+
+    function initProductSpecificationSuggestions() {
+        const specGroup = document.getElementById('specifications-group');
+        if (!specGroup) return;
+
+        // 3a. Global Attribute Names Datalist
+        let namesDatalist = document.getElementById('attr-names-preset-list');
+        if (!namesDatalist) {
+            namesDatalist = document.createElement('datalist');
+            namesDatalist.id = 'attr-names-preset-list';
+            document.body.appendChild(namesDatalist);
+        }
+
+        const allNames = new Set(Object.keys(SPECIFICATION_PRESETS));
+        DB_SPEC_NAMES.forEach(n => { if (n && n.trim()) allNames.add(n.trim()); });
+
+        namesDatalist.innerHTML = Array.from(allNames)
+            .map(name => `<option value="${name}">${name}</option>`)
+            .join('');
+
+        // 3b. Mount Quick Add Details Toolbar above table
+        let specToolbar = document.getElementById('quick-spec-toolbar');
+        if (!specToolbar) {
+            specToolbar = document.createElement('div');
+            specToolbar.id = 'quick-spec-toolbar';
+            specToolbar.className = 'quick-spec-toolbar';
+            const table = specGroup.querySelector('table');
+            if (table) {
+                specGroup.insertBefore(specToolbar, table);
+            }
+        }
+
+        const POPULAR_ATTR_BUTTONS = [
+            'Fabric', 'Pattern', 'Fit Type', 'Neck Style', 'Sleeve Length',
+            'Occasion', 'Package Contains', 'Wash Care', 'Country of Origin',
+            'Material', 'Ornamentation', 'Closure Type'
+        ];
+
+        if (specToolbar && !specToolbar.dataset.initialized) {
+            specToolbar.dataset.initialized = 'true';
+            specToolbar.innerHTML = `
+                <div class="quick-spec-header">
+                    <span class="quick-spec-title"><i class="fas fa-sparkles"></i> Preexisting Details / Suggestions:</span>
+                    <span class="quick-spec-hint">Click any attribute below to quickly add it with ready-made options. Type freely if you need a brand new attribute.</span>
+                </div>
+                <div class="quick-spec-pills" id="quick-spec-pills">
+                    ${POPULAR_ATTR_BUTTONS.map(attr => `
+                        <button type="button" class="quick-spec-btn" data-attr="${attr}">
+                            <i class="fas fa-plus"></i> ${attr}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            specToolbar.querySelectorAll('.quick-spec-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const attrName = this.dataset.attr;
+                    quickAddSpecificationRow(attrName);
+                });
+            });
+        }
+
+        // 3c. Enhance each Specification row with dynamic value datalist
+        specGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach((row, idx) => {
+            const nameInput = row.querySelector('input[name$="-name"]');
+            const valueInput = row.querySelector('input[name$="-value"]');
+            const categorySelect = row.querySelector('select[name$="-category"]');
+            if (!nameInput || !valueInput) return;
+
+            nameInput.setAttribute('list', 'attr-names-preset-list');
+
+            const datalistId = 'spec-values-list-' + idx;
+            let valDatalist = document.getElementById(datalistId);
+            if (!valDatalist) {
+                valDatalist = document.createElement('datalist');
+                valDatalist.id = datalistId;
+                document.body.appendChild(valDatalist);
+            }
+            valueInput.setAttribute('list', datalistId);
+
+            function updateValuesForCurrentName() {
+                const currentName = nameInput.value.trim();
+                let matchingValues = [];
+
+                // Look up case-insensitive in presets
+                for (let [presetKey, presetValues] of Object.entries(SPECIFICATION_PRESETS)) {
+                    if (presetKey.toLowerCase() === currentName.toLowerCase()) {
+                        matchingValues = presetValues;
+                        break;
+                    }
+                }
+
+                if (matchingValues.length === 0 && DB_SPEC_VALUES.length > 0) {
+                    matchingValues = DB_SPEC_VALUES.slice(0, 30);
+                }
+
+                valDatalist.innerHTML = matchingValues
+                    .map(v => `<option value="${v}">${v}</option>`)
+                    .join('');
+
+                // Auto-match detail category if not already set
+                if (categorySelect && (!categorySelect.value || categorySelect.value === '')) {
+                    const expectedCat = ATTR_CATEGORY_MAP[currentName];
+                    if (expectedCat) {
+                        for (let opt of categorySelect.options) {
+                            if (opt.text.toLowerCase().includes(expectedCat.toLowerCase())) {
+                                categorySelect.value = opt.value;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (!nameInput.dataset.specWatcher) {
+                nameInput.dataset.specWatcher = 'true';
+                nameInput.addEventListener('input', updateValuesForCurrentName);
+                nameInput.addEventListener('change', updateValuesForCurrentName);
+                nameInput.addEventListener('focus', updateValuesForCurrentName);
+            }
+
+            // Initial population
+            if (nameInput.value.trim()) {
+                updateValuesForCurrentName();
+            }
+        });
+    }
+
+    function quickAddSpecificationRow(attrName) {
+        const specGroup = document.getElementById('specifications-group');
+        if (!specGroup) return;
+
+        // Find existing empty row
+        let targetRow = null;
+        specGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(row => {
+            const nameInput = row.querySelector('input[name$="-name"]');
+            if (nameInput && !nameInput.value.trim() && !targetRow) {
+                targetRow = row;
+            }
+        });
+
+        // If none is empty, click "+ Add another Product Detail"
+        if (!targetRow) {
+            const addBtn = specGroup.querySelector('.add-row a');
+            if (addBtn) {
+                addBtn.click();
+                const allRows = specGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)');
+                targetRow = allRows[allRows.length - 1];
+            }
+        }
+
+        if (targetRow) {
+            const nameInput = targetRow.querySelector('input[name$="-name"]');
+            const valueInput = targetRow.querySelector('input[name$="-value"]');
+            if (nameInput) {
+                nameInput.value = attrName;
+                nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+                nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            if (valueInput) {
+                valueInput.focus();
+            }
+            initProductSpecificationSuggestions();
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // 4. PRODUCT ID (SKU) VS SIZE VALIDATION & INTEGRATION
+    // ══════════════════════════════════════════════════════════════
+
+    function validateSkuSizeDistribution() {
+        const variantsGroup = document.getElementById('variants-group');
+        if (!variantsGroup) return;
+
+        const rows = variantsGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)');
+        const skuMap = new Map();
+
+        // Pass 1: Build mapping of SKU -> rows & sizes
+        rows.forEach(row => {
+            const skuInp = row.querySelector('input[name$="-sku"]');
+            const sizeSel = row.querySelector('select[name$="-size"]');
+            if (skuInp && sizeSel) {
+                const skuVal = skuInp.value.trim().toUpperCase();
+                const sizeVal = sizeSel.value;
+                if (skuVal && sizeVal) {
+                    if (!skuMap.has(skuVal)) {
+                        skuMap.set(skuVal, []);
+                    }
+                    skuMap.get(skuVal).push({
+                        row: row,
+                        skuInput: skuInp,
+                        sizeSelect: sizeSel,
+                        size: sizeVal,
+                        rawSku: skuInp.value.trim()
+                    });
+                } else {
+                    // Clean up row if empty
+                    row.classList.remove('sku-conflict-row');
+                    skuInp.classList.remove('sku-conflict-input');
+                    const oldHint = row.querySelector('.sku-conflict-hint');
+                    if (oldHint) oldHint.remove();
+                }
+            }
+        });
+
+        // Pass 2: Check for SKU conflicts across different sizes
+        skuMap.forEach((items, skuVal) => {
+            const distinctSizes = Array.from(new Set(items.map(i => i.size)));
+            const hasConflict = distinctSizes.length > 1;
+
+            items.forEach(item => {
+                let hint = item.row.querySelector('.sku-conflict-hint');
+                if (hasConflict) {
+                    item.row.classList.add('sku-conflict-row');
+                    item.skuInput.classList.add('sku-conflict-input');
+                    const otherSizes = distinctSizes.filter(s => s !== item.size);
+                    const msg = `⚠️ Product ID cannot be used for different sizes (${otherSizes.join(', ')} vs ${item.size})`;
+                    if (!hint) {
+                        hint = document.createElement('div');
+                        hint.className = 'sku-conflict-hint';
+                        item.skuInput.parentNode.appendChild(hint);
+                    }
+                    hint.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${msg}`;
+                } else {
+                    item.row.classList.remove('sku-conflict-row');
+                    item.skuInput.classList.remove('sku-conflict-input');
+                    if (hint) hint.remove();
+                }
+            });
+        });
+    }
+
+    // ══════════════════════════════════════════════════════════════
+    // 5. QUICK ADD MULTIPLE COLORS GENERATOR (BATCH ADD)
+    // ══════════════════════════════════════════════════════════════
+
     function initQuickVariantGenerator() {
         const variantsTab = document.getElementById('product-variants-tab');
         const variantsGroup = document.getElementById('variants-group');
@@ -2376,7 +3223,6 @@
             }
         }
 
-        // State: currently selected colors for the batch
         const selectedColors = [];
 
         // Build HTML
@@ -2389,12 +3235,13 @@
                     <span class="qvg-badge"><i class="fas fa-bolt"></i> BATCH ADD</span>
                     <h4 class="qvg-title">Quick Add Multiple Colors for Size</h4>
                 </div>
-                <p class="qvg-subtitle">Select a size and pick multiple colors in one go without re-typing Product ID &amp; Size.</p>
+                <p class="qvg-subtitle">Select a size and pick multiple colors in one go without re-typing Product ID &amp; Size. Product ID can be shared for same size, but must be unique for different sizes.</p>
             </div>
             <div class="qvg-grid">
                 <div class="qvg-field">
                     <label for="qvg-sku">Product ID / SKU <span class="text-red">*</span></label>
                     <input type="text" id="qvg-sku" class="form-control" placeholder="e.g. 727270" value="${existingSku}">
+                    <div id="qvg-sku-feedback" class="qvg-sku-feedback"></div>
                 </div>
                 <div class="qvg-field">
                     <label for="qvg-size">Size <span class="text-red">*</span></label>
@@ -2467,6 +3314,7 @@
         const statusMsg = card.querySelector('#qvg-status-msg');
         const sizeSelect = card.querySelector('#qvg-size');
         const skuInput = card.querySelector('#qvg-sku');
+        const skuFeedback = card.querySelector('#qvg-sku-feedback');
         const stockInput = card.querySelector('#qvg-stock');
         const priceInput = card.querySelector('#qvg-price');
 
@@ -2477,7 +3325,77 @@
         const customCircle = card.querySelector('#qvg-custom-circle');
         const addCustomBtn = card.querySelector('#qvg-add-custom-btn');
 
-        // Sync custom color picker
+        // Real-time SKU vs Size validation in Generator
+        function checkQvgSkuConflict() {
+            const typedSku = skuInput.value.trim().toUpperCase();
+            const currentSize = sizeSelect.value;
+            skuInput.classList.remove('sku-conflict-input');
+            skuFeedback.className = 'qvg-sku-feedback';
+
+            if (!typedSku) {
+                skuFeedback.innerHTML = '';
+                generateBtn.disabled = false;
+                return true;
+            }
+
+            // Find all sizes using this SKU in the table
+            const usedSizes = new Set();
+            variantsGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(r => {
+                const sInp = r.querySelector('input[name$="-sku"]');
+                const sSel = r.querySelector('select[name$="-size"]');
+                if (sInp && sSel && sInp.value.trim().toUpperCase() === typedSku && sSel.value) {
+                    usedSizes.add(sSel.value);
+                }
+            });
+
+            if (usedSizes.size > 0) {
+                const sizesArray = Array.from(usedSizes);
+                const isDifferentSize = sizesArray.some(s => s !== currentSize);
+                if (isDifferentSize) {
+                    skuInput.classList.add('sku-conflict-input');
+                    skuFeedback.className = 'qvg-sku-feedback text-danger';
+                    skuFeedback.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Conflict: Product ID "${skuInput.value.trim()}" is already assigned to Size ${sizesArray.join(', ')}. Different sizes must have unique Product IDs.`;
+                    generateBtn.disabled = true;
+                    return false;
+                } else {
+                    skuFeedback.className = 'qvg-sku-feedback text-success';
+                    skuFeedback.innerHTML = `<i class="fas fa-check-circle"></i> Matches existing Product ID for Size ${currentSize} (multiple colors for this size are permitted).`;
+                    generateBtn.disabled = false;
+                    return true;
+                }
+            } else {
+                skuFeedback.className = 'qvg-sku-feedback text-muted';
+                skuFeedback.innerHTML = `<i class="fas fa-info-circle"></i> New Product ID for Size ${currentSize}.`;
+                generateBtn.disabled = false;
+                return true;
+            }
+        }
+
+        // Auto-match SKU when size changes in Generator
+        function onSizeChanged() {
+            const selectedSize = sizeSelect.value;
+            // Check if there is an existing SKU for this size in the table
+            let foundExistingSku = '';
+            variantsGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(r => {
+                const sSel = r.querySelector('select[name$="-size"]');
+                const sInp = r.querySelector('input[name$="-sku"]');
+                if (sSel && sInp && sSel.value === selectedSize && sInp.value.trim()) {
+                    foundExistingSku = sInp.value.trim();
+                }
+            });
+
+            if (foundExistingSku) {
+                skuInput.value = foundExistingSku;
+            }
+            checkQvgSkuConflict();
+            updateTrayUI();
+        }
+
+        sizeSelect.addEventListener('change', onSizeChanged);
+        skuInput.addEventListener('input', checkQvgSkuConflict);
+        checkQvgSkuConflict();
+
+        // Custom color picker handlers
         customHex.addEventListener('input', function() {
             customHexText.value = customHex.value.toUpperCase();
             customCircle.style.backgroundColor = customHex.value;
@@ -2516,9 +3434,6 @@
             }
         }
 
-        sizeSelect.addEventListener('change', updateTrayUI);
-
-        // Preset chip click listener
         chipsContainer.addEventListener('click', function(e) {
             const chip = e.target.closest('.qvg-chip');
             if (!chip) return;
@@ -2536,7 +3451,6 @@
             updateTrayUI();
         });
 
-        // Add custom color button
         addCustomBtn.addEventListener('click', function() {
             const name = customName.value.trim();
             if (!name) {
@@ -2552,7 +3466,6 @@
             updateTrayUI();
         });
 
-        // Remove chip from tray
         trayChips.addEventListener('click', function(e) {
             const removeBtn = e.target.closest('.remove-chip');
             if (!removeBtn) return;
@@ -2565,7 +3478,6 @@
             }
         });
 
-        // Clear button
         clearBtn.addEventListener('click', function() {
             selectedColors.length = 0;
             chipsContainer.querySelectorAll('.qvg-chip').forEach(c => c.classList.remove('active'));
@@ -2573,7 +3485,6 @@
             statusMsg.textContent = '';
         });
 
-        // Generate Variants button
         generateBtn.addEventListener('click', function() {
             const sku = skuInput.value.trim();
             const size = sizeSelect.value;
@@ -2590,12 +3501,15 @@
                 statusMsg.innerHTML = '<span class="text-danger">⚠️ Please select a Size!</span>';
                 return;
             }
+            if (!checkQvgSkuConflict()) {
+                statusMsg.innerHTML = '<span class="text-danger">⚠️ Cannot add variants due to Product ID / Size conflict!</span>';
+                return;
+            }
             if (selectedColors.length === 0) {
                 statusMsg.innerHTML = '<span class="text-danger">⚠️ Please select at least one color!</span>';
                 return;
             }
 
-            // Check existing combinations in table to avoid duplicates
             const existingCombos = new Set();
             variantsGroup.querySelectorAll('table tbody tr:not(.empty-form)').forEach(r => {
                 const s = r.querySelector('select[name$="-size"]')?.value;
@@ -2628,59 +3542,76 @@
                 selectedColors.length = 0;
                 chipsContainer.querySelectorAll('.qvg-chip').forEach(c => c.classList.remove('active'));
                 updateTrayUI();
+                validateSkuSizeDistribution();
+                initProductImagesColorIntegration();
             } else if (skippedCount > 0) {
                 statusMsg.innerHTML = `<span class="text-warning">⚠️ All ${skippedCount} selected color(s) already exist for Size ${size}!</span>`;
             }
         });
     }
 
-    // Main initialization routine
-    function initAllVariantFeatures() {
-        // 1. Enhance all existing color_code inputs across table
-        document.querySelectorAll('input[name$="-color_code"]').forEach(enhanceColorCodeInput);
+    // ══════════════════════════════════════════════════════════════
+    // 6. MASTER INITIALIZATION
+    // ══════════════════════════════════════════════════════════════
 
-        // 2. Enhance all existing rows with [+ Color] button
+    function initAllProductEnhancements() {
+        // 1. Color swatches & [+ Color] duplicator in variants table
+        document.querySelectorAll('input[name$="-color_code"]').forEach(enhanceColorCodeInput);
         const variantsGroup = document.getElementById('variants-group');
         if (variantsGroup) {
-            variantsGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(enhanceVariantRowActions);
+            variantsGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(row => {
+                enhanceVariantRowActions(row);
+                // Listen to live SKU/size changes
+                const sInp = row.querySelector('input[name$="-sku"]');
+                const sSel = row.querySelector('select[name$="-size"]');
+                if (sInp && !sInp.dataset.skuWatcher) {
+                    sInp.dataset.skuWatcher = 'true';
+                    sInp.addEventListener('input', validateSkuSizeDistribution);
+                }
+                if (sSel && !sSel.dataset.sizeWatcher) {
+                    sSel.dataset.sizeWatcher = 'true';
+                    sSel.addEventListener('change', validateSkuSizeDistribution);
+                }
+            });
         }
 
-        // 3. Mount the Quick Add Multiple Colors Generator
+        // 2. Mount Batch Add Variant Generator
         initQuickVariantGenerator();
+
+        // 3. Validate SKU vs Size across table
+        validateSkuSizeDistribution();
+
+        // 4. Product Images color compatibility & quick-chips
+        initProductImagesColorIntegration();
+
+        // 5. Product Details (Specifications) suggestions & category mapping
+        initProductSpecificationSuggestions();
     }
 
     // Run on DOM ready
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initAllVariantFeatures);
+        document.addEventListener('DOMContentLoaded', initAllProductEnhancements);
     } else {
-        initAllVariantFeatures();
+        initAllProductEnhancements();
     }
 
-    // Run when switching to Product Variants tab
+    // Tab switching listener
     document.addEventListener('click', function(e) {
-        const tabLink = e.target.closest('a[href="#product-variants-tab"]');
+        const tabLink = e.target.closest('#jazzy-tabs a.nav-link');
         if (tabLink) {
-            setTimeout(initAllVariantFeatures, 80);
+            setTimeout(initAllProductEnhancements, 80);
         }
     });
 
-    // Watch for dynamically added rows (e.g. Django default "+ Add another")
-    const variantsGroup = document.getElementById('variants-group');
-    if (variantsGroup) {
-        const observer = new MutationObserver(function(mutations) {
-            let needsEnhance = false;
-            for (let m of mutations) {
-                if (m.addedNodes.length > 0) {
-                    needsEnhance = true;
-                    break;
-                }
-            }
-            if (needsEnhance) {
-                document.querySelectorAll('input[name$="-color_code"]').forEach(enhanceColorCodeInput);
-                variantsGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(enhanceVariantRowActions);
-            }
+    // Observer for dynamically added rows across inlines
+    const adminMain = document.querySelector('#content-main') || document.body;
+    if (adminMain) {
+        let timer = null;
+        const observer = new MutationObserver(function() {
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(initAllProductEnhancements, 100);
         });
-        observer.observe(variantsGroup, { childList: true, subtree: true });
+        observer.observe(adminMain, { childList: true, subtree: true });
     }
 
 })();
