@@ -19,7 +19,12 @@ class ProductAdminForm(forms.ModelForm):
     bulk_color = forms.CharField(
         label=_("Tag Color for Bulk Upload"),
         required=False,
-        help_text=_("Type a color (e.g., 'White') to tag all images uploaded below. Leave blank for no color.")
+        widget=forms.TextInput(attrs={
+            'list': 'product-variant-colors-list',
+            'placeholder': _("Choose from variants below or type custom color..."),
+            'class': 'form-control bulk-color-input',
+        }),
+        help_text=_("Choose or type a color to tag all images uploaded below. Leave blank for no color.")
     )
     bulk_images = forms.FileField(
         label=_("Bulk Upload Images"),
@@ -43,8 +48,44 @@ class BrandAdmin(admin.ModelAdmin):
 
 # ── Inlines ──────────────────────────────────
 
+class ProductVariantInlineFormSet(forms.BaseInlineFormSet):
+    """
+    Validates that:
+    1. Product ID (SKU) CANNOT be the same for different sizes on the same product.
+    2. Product ID (SKU) CAN be the same for different colors of the same size.
+    """
+    def clean(self):
+        super().clean()
+        if any(self.errors):
+            return
+
+        sku_to_size = {}
+        for form in self.forms:
+            if not form.is_valid() or form.cleaned_data.get('DELETE', False):
+                continue
+
+            sku = form.cleaned_data.get('sku')
+            size = form.cleaned_data.get('size')
+            if not sku or not size:
+                continue
+
+            sku_clean = sku.strip().upper()
+            if sku_clean in sku_to_size:
+                existing_size = sku_to_size[sku_clean]
+                if existing_size != size:
+                    msg = _(
+                        f"Product ID '{sku.strip()}' cannot be used for different sizes ('{existing_size}' and '{size}'). "
+                        f"Each size must have a unique Product ID, though multiple colors of size '{existing_size}' may share it."
+                    )
+                    form.add_error('sku', msg)
+                    form.add_error('size', msg)
+            else:
+                sku_to_size[sku_clean] = size
+
+
 class ProductVariantInline(admin.TabularInline):
     model = ProductVariant
+    formset = ProductVariantInlineFormSet
     extra = 1
     fields = ('sku', 'size', 'color', 'color_code', 'stock', 'price_override',
               'weight_kg', 'length_cm', 'breadth_cm', 'height_cm')
@@ -54,8 +95,22 @@ class ProductVariantInline(admin.TabularInline):
         return 1 if obj else 3
 
 
+class ProductImageForm(forms.ModelForm):
+    class Meta:
+        model = ProductImage
+        fields = '__all__'
+        widgets = {
+            'color': forms.TextInput(attrs={
+                'list': 'product-variant-colors-list',
+                'placeholder': _('Select variant color or type custom...'),
+                'class': 'form-control product-image-color-input',
+            }),
+        }
+
+
 class ProductImageInline(admin.TabularInline):
     model = ProductImage
+    form = ProductImageForm
     extra = 1
     fields = ('image', 'image_preview', 'color', 'alt_text', 'is_primary', 'display_order')
     readonly_fields = ('image_preview',)
@@ -76,9 +131,27 @@ class ProductVideoInline(admin.TabularInline):
     fields = ('video', 'title', 'display_order')
 
 
+class ProductSpecificationForm(forms.ModelForm):
+    class Meta:
+        model = ProductSpecification
+        fields = '__all__'
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'list': 'attr-names-preset-list',
+                'placeholder': _('e.g. Fabric, Pattern, Fit Type, Neck Style...'),
+                'class': 'form-control spec-name-input',
+            }),
+            'value': forms.TextInput(attrs={
+                'placeholder': _('e.g. Pure Cotton, Floral, Regular Fit...'),
+                'class': 'form-control spec-value-input',
+            }),
+        }
+
+
 class ProductSpecificationInline(admin.TabularInline):
     """Inline for adding structured product details / specifications."""
     model = ProductSpecification
+    form = ProductSpecificationForm
     extra = 3
     fields = ('category', 'name', 'value', 'display_order')
     verbose_name = _('Product Detail')
@@ -205,6 +278,22 @@ class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
                 total_extracted += extracted_for_prod
         
         self.message_user(request, f"Successfully extracted {total_extracted} specifications across selected products.")
+
+    def changeform_view(self, request, object_id=None, form_url='', extra_context=None):
+        extra_context = extra_context or {}
+        try:
+            db_spec_names = list(
+                ProductSpecification.objects.values_list('name', flat=True).distinct()[:100]
+            )
+            db_spec_values = list(
+                ProductSpecification.objects.values_list('value', flat=True).distinct()[:150]
+            )
+        except Exception:
+            db_spec_names = []
+            db_spec_values = []
+        extra_context['db_spec_names'] = [n for n in db_spec_names if n]
+        extra_context['db_spec_values'] = [v for v in db_spec_values if v]
+        return super().changeform_view(request, object_id, form_url, extra_context=extra_context)
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
