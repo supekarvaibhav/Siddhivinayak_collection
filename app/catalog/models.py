@@ -84,6 +84,24 @@ class Brand(models.Model):
     def __str__(self):
         return self.name
 
+
+class ProductDetailCategory(models.Model):
+    """
+    Category/Group for product details/specifications.
+    e.g. 'General Details', 'Fabric & Care', 'Style & Fit', 'Manufacturing & Origin'.
+    Admins can create new categories via the Admin dashboard or directly from the Product form.
+    """
+    name = models.CharField(_('category name'), max_length=150, unique=True)
+    display_order = models.PositiveIntegerField(_('display order'), default=0)
+
+    class Meta:
+        verbose_name = _('product detail category')
+        verbose_name_plural = _('product detail categories')
+        ordering = ['display_order', 'name']
+
+    def __str__(self):
+        return self.name
+
 class Product(models.Model):
     """
     A product listing (e.g. "Men's Cotton Kurta").
@@ -217,6 +235,94 @@ class Product(models.Model):
                 if v.color not in colors:
                     colors[v.color] = v.color_code
         return [{'color': c, 'color_code': cc} for c, cc in colors.items()]
+
+    @property
+    def has_specifications(self):
+        """True if structured specifications exist or can be parsed from description."""
+        return self.specifications.exists() or bool(self.parsed_specifications)
+
+    @property
+    def get_specifications(self):
+        """
+        Return structured specifications if they exist;
+        otherwise fallback to parsed key-value pairs from description.
+        """
+        db_specs = list(self.specifications.select_related('category').all())
+        if db_specs:
+            return db_specs
+        return self.parsed_specifications
+
+    @property
+    def grouped_specifications(self):
+        """
+        Return specifications grouped by detail category.
+        Format: [{'category': category_obj_or_None, 'name': 'Category Name', 'specs': [...]}, ...]
+        """
+        specs = self.get_specifications
+        if not specs:
+            return []
+        groups = {}
+        for s in specs:
+            cat = getattr(s, 'category', None) if not isinstance(s, dict) else s.get('category')
+            cat_name = cat.name if cat else ''
+            cat_order = cat.display_order if cat else 999
+            if cat_name not in groups:
+                groups[cat_name] = {
+                    'category': cat,
+                    'name': cat_name,
+                    'order': cat_order,
+                    'specs': []
+                }
+            groups[cat_name]['specs'].append(s)
+        return sorted(groups.values(), key=lambda g: (g['order'], g['name']))
+
+    @property
+    def parsed_specifications(self):
+        """
+        Fallback parser that extracts 'Label: Value' lines from description
+        if no ProductSpecification records exist in DB.
+        """
+        if self.specifications.exists() or not self.description:
+            return []
+        import re
+        specs = []
+        for line in self.description.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            if line.lower() in ['product details', 'top highlights', 'about this item', 'additional information']:
+                continue
+            match = re.match(r'^([^:\n\r]{2,40}):\s*(.+)$', line)
+            if match:
+                k, v = match.group(1).strip(), match.group(2).strip()
+                if len(k) < 35 and len(v) < 150 and not k.lower().startswith('http'):
+                    specs.append({'name': k, 'value': v, 'category': None})
+        return specs
+
+    @property
+    def clean_description(self):
+        """
+        Returns description with raw key-value lines removed if specs exist.
+        """
+        if not self.description:
+            return ""
+        import re
+        has_specs = self.specifications.exists() or bool(self.parsed_specifications)
+        lines = []
+        for line in self.description.splitlines():
+            stripped = line.strip()
+            if not stripped:
+                lines.append("")
+                continue
+            if stripped.lower() in ['product details', 'top highlights', 'about this item', 'additional information']:
+                continue
+            is_spec = bool(re.match(r'^([^:\n\r]{2,40}):\s*(.+)$', stripped))
+            if is_spec and has_specs:
+                continue
+            lines.append(line)
+        cleaned = "\n".join(lines).strip()
+        cleaned = re.sub(r'\n{3,}', '\n\n', cleaned)
+        return cleaned or self.description
 
 
 class ProductVariant(models.Model):
@@ -379,6 +485,41 @@ class ProductVideo(models.Model):
 
     def __str__(self):
         return f'{self.product.name} — Video {self.display_order}'
+
+
+class ProductSpecification(models.Model):
+    """
+    Structured key-value product detail / specification.
+    e.g. Color: Pink/White, Material: Khadi, Fit: Regular Fit, Occasion: Festive.
+    Supports grouping into ProductDetailCategory (e.g. Fabric & Care, Style & Fit).
+    """
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE,
+        related_name='specifications', verbose_name=_('product')
+    )
+    category = models.ForeignKey(
+        ProductDetailCategory, on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='specifications', verbose_name=_('detail category'),
+        help_text=_('Optional category/group (e.g. Fabric & Care). Click "+" to add a new category.')
+    )
+    name = models.CharField(
+        _('attribute name'), max_length=150,
+        help_text=_('e.g. Color, Material, Pattern, Fit, Occasion, Neck Type, Sleeve Length')
+    )
+    value = models.CharField(
+        _('attribute value'), max_length=300,
+        help_text=_('e.g. Pink/White, Khadi, Embroidered, Regular Fit, Festive')
+    )
+    display_order = models.PositiveIntegerField(_('display order'), default=0)
+
+    class Meta:
+        verbose_name = _('product specification')
+        verbose_name_plural = _('product specifications')
+        ordering = ['category__display_order', 'display_order', 'id']
+
+    def __str__(self):
+        return f"{self.name}: {self.value}"
 
 # -----------------------------------------------------------------------------
 # Signals for Auto-Deleting Media from Cloudinary

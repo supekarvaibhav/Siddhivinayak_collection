@@ -191,8 +191,6 @@
                 {% endif %}
             </div>
 
-            <p class="text-muted text-base sm:text-lg mb-8 leading-relaxed">{{ product.description|linebreaksbr }}</p>
-
             <form hx-post="{% url 'cart:add' %}" hx-target="#toast-container" hx-swap="beforeend" class="mt-auto">
                 {% csrf_token %}
                 <input type="hidden" name="variant_id" :value="variantId">
@@ -274,6 +272,69 @@
                     <span class="flex items-center gap-2"><i class="bi bi-truck text-brand text-lg"></i> {% trans "Free Delivery over ₹999" %}</span>
                 </div>
             </form>
+
+            <!-- Product Details Section (Structured Specifications Grid + Paragraph Description) -->
+            {% if product.has_specifications or product.clean_description %}
+            <div class="mt-8 bg-[#23181E] text-white border border-[#3D2B33] rounded-3xl p-5 sm:p-6 shadow-md transition-all"
+                 x-data="{ detailsOpen: true }">
+                <!-- Header with Accordion Toggle -->
+                <button type="button" 
+                        @click="detailsOpen = !detailsOpen" 
+                        class="w-full flex items-center justify-between text-left group focus:outline-none">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-brand"></span>
+                        <h3 class="text-base sm:text-lg font-bold tracking-tight text-white group-hover:text-brand-light transition-colors">
+                            {% trans "Product details" %}
+                        </h3>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-brand/20 transition-colors">
+                        <i class="bi bi-chevron-up text-white/70 group-hover:text-white transition-transform duration-200 text-xs"
+                           :class="{ 'rotate-180': !detailsOpen }"></i>
+                    </div>
+                </button>
+
+                <!-- Details Body -->
+                <div x-show="detailsOpen" 
+                     x-transition:enter="transition ease-out duration-200" 
+                     x-transition:enter-start="opacity-0 -translate-y-2" 
+                     x-transition:enter-end="opacity-100 translate-y-0" 
+                     class="pt-5 mt-4 border-t border-white/10">
+                    
+                    <!-- Specifications 2-Column Grid -->
+                    {% if product.has_specifications %}
+                        {% for group in product.grouped_specifications %}
+                            {% if group.name %}
+                            <div class="my-3 flex items-center gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-light bg-brand/20 px-2.5 py-0.5 rounded-md border border-brand/30">
+                                    {{ group.name }}
+                                </span>
+                            </div>
+                            {% endif %}
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-4 my-3">
+                                {% for spec in group.specs %}
+                                <div class="flex flex-col">
+                                    <span class="text-xs text-gray-400 font-medium tracking-wide mb-0.5">{{ spec.name }}</span>
+                                    <span class="text-sm sm:text-base font-semibold text-white break-words">{{ spec.value }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Divider between Specifications and Description Paragraph -->
+                    {% if product.has_specifications and product.clean_description %}
+                    <div class="border-t border-white/10 my-5"></div>
+                    {% endif %}
+
+                    <!-- Formatted Narrative Description / Key Features -->
+                    {% if product.clean_description %}
+                    <div class="text-gray-300 text-sm sm:text-base leading-relaxed space-y-3 font-normal">
+                        {{ product.clean_description|linebreaksbr }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
 

@@ -151,8 +151,8 @@ def product_detail(request, slug):
     from catalog.templatetags.cloudinary_extras import cloudinary_url as cld_url
 
     product = get_object_or_404(
-        Product.objects.select_related('category').prefetch_related(
-            'images', 'videos', 'variants'
+        Product.objects.select_related('category', 'brand').prefetch_related(
+            'images', 'videos', 'variants', 'specifications__category'
         ),
         slug=slug, is_active=True
     )
