@@ -11,21 +11,23 @@
 
 <style>
     /* ══════════════════════════════════════════════════════════════
-       SIDDHIVINAYAK COLLECTION — ADMIN THEME
+       SIDDHIVINAYAK COLLECTION — LUXURY ADMIN THEME
        Palette:
-         Rose Primary  : #C8426A  (deep raspberry)
-         Rose Medium   : #D4638F  (rose pink)
-         Rose Light    : #F2A7C0  (blush)
-         Rose Blush    : #FDF0F5  (near-white blush)
-         Champagne     : #F9F3EA  (warm off-white)
+         Rose Deep     : #C8426A  (rich raspberry)
+         Rose Primary  : #D4638F  (vibrant rose pink)
+         Rose Medium   : #E07AA5  (medium rose)
+         Rose Light    : #F2A7C0  (soft blush)
+         Rose Blush    : #FDF0F5  (pale rose tint)
+         Rose Pale     : #FAF4F7  (very light pink tint)
+         Champagne     : #F9F3EA  (warm luxury off-white)
          Gold Accent   : #C89A5C  (warm gold)
-         Dark Plum     : #2D1B28  (almost-black plum)
-         Sidebar BG    : #1E1224  (deep plum)
-         Content BG    : #F8F5F7  (soft lavender-white)
+         Plum Dark     : #2D1B28  (rich dark plum text)
+         Sidebar BG    : #1E1224  (deep royal plum)
+         Content BG    : #F7F3F6  (soft lavender-white)
     ══════════════════════════════════════════════════════════════ */
 
-    /* ── Google Fonts ── */
-    body, .form-control, input, textarea, select, label, button {
+    /* ── Typography ── */
+    body, .form-control, input, textarea, select, label, button, .btn {
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
     h1, h2, h3, .site-title-text, .brand-text {
@@ -51,14 +53,14 @@
         --card-bg:          #ffffff;
         --border-color:     #EDD8E6;
         --text-dark:        #2D1B28;
-        --text-muted:       #8A6878;
+        --text-muted:       #7A5868;
         --success:          #2A9D5C;
         --warning:          #E9962E;
         --danger:           #D93F53;
     }
 
     /* ══════════════════════════════
-       GLOBAL RESETS & BODY
+       GLOBAL BODY & LAYOUT
     ══════════════════════════════ */
     body:not(.login) {
         background-color: var(--content-bg) !important;
@@ -74,8 +76,6 @@
         box-shadow: 0 2px 12px rgba(200, 66, 106, 0.07) !important;
         min-height: 56px !important;
     }
-
-    /* Search bars in navbar */
     .app-header .form-control-navbar {
         background: var(--rose-blush) !important;
         border: 1.5px solid var(--border-color) !important;
@@ -97,8 +97,6 @@
         border-radius: 0 20px 20px 0 !important;
         padding: 6px 12px !important;
     }
-
-    /* Navbar icons / nav-links */
     .app-header .nav-link {
         color: var(--text-dark) !important;
         opacity: 0.75;
@@ -108,8 +106,6 @@
         color: var(--rose-primary) !important;
         opacity: 1 !important;
     }
-
-    /* User dropdown */
     .dropdown-menu {
         border: 1px solid var(--border-color) !important;
         border-radius: 12px !important;
@@ -137,15 +133,13 @@
     }
 
     /* ══════════════════════════════
-       SIDEBAR
+       SIDEBAR & LOGO
     ══════════════════════════════ */
     #jazzy-sidebar,
     .app-sidebar {
         background: var(--sidebar-bg) !important;
         box-shadow: 4px 0 20px rgba(0,0,0,0.25) !important;
     }
-
-    /* ── Sidebar Brand / Logo Area ── */
     .sidebar-brand,
     #jazzy-logo,
     a.brand-link {
@@ -154,15 +148,13 @@
         padding: 12px 16px !important;
         display: flex !important;
         align-items: center !important;
-        gap: 10px !important;
+        gap: 12px !important;
         text-decoration: none !important;
         transition: background 0.2s ease !important;
     }
     #jazzy-logo:hover {
         background: var(--sidebar-hover) !important;
     }
-
-    /* Logo image in sidebar */
     #jazzy-logo .brand-image,
     #jazzy-logo img {
         width: 38px !important;
@@ -174,8 +166,6 @@
         opacity: 1 !important;
         flex-shrink: 0 !important;
     }
-
-    /* Brand text next to logo */
     #jazzy-logo .brand-text {
         color: #ffffff !important;
         font-family: 'Playfair Display', Georgia, serif !important;
@@ -185,8 +175,6 @@
         line-height: 1.2 !important;
         opacity: 1 !important;
     }
-
-    /* User panel at top of sidebar */
     .user-panel {
         padding: 12px 16px !important;
         border-bottom: 1px solid rgba(255,255,255,0.07) !important;
@@ -201,8 +189,6 @@
         font-size: 0.88rem !important;
         font-weight: 600 !important;
     }
-
-    /* ── Nav section headers ── */
     .sidebar-menu .nav-header {
         color: var(--rose-light) !important;
         font-size: 0.68rem !important;
@@ -212,8 +198,6 @@
         padding: 16px 16px 4px 16px !important;
         opacity: 0.7 !important;
     }
-
-    /* ── Nav items ── */
     .sidebar-menu .nav-item > .nav-link {
         color: #C9B8C4 !important;
         padding: 9px 14px 9px 16px !important;
@@ -241,8 +225,6 @@
         font-size: 0.88rem !important;
         font-weight: 500 !important;
     }
-
-    /* Hover state */
     .sidebar-menu .nav-item > .nav-link:hover {
         background: rgba(212, 99, 143, 0.15) !important;
         color: #F2D0DC !important;
@@ -251,8 +233,6 @@
         color: var(--rose-light) !important;
         opacity: 1 !important;
     }
-
-    /* Active / current page */
     .sidebar-menu .nav-item.active > .nav-link,
     .sidebar-menu .nav-item > .nav-link.active {
         background: linear-gradient(135deg, rgba(212, 99, 143, 0.35) 0%, rgba(200, 66, 106, 0.2) 100%) !important;
@@ -266,22 +246,15 @@
         opacity: 1 !important;
     }
 
-    /* Dashboard nav-link specific */
-    .sidebar-menu > .nav-item:first-child > .nav-link {
-        color: #E8D0DA !important;
-    }
-
     /* ══════════════════════════════
-       CONTENT AREA
+       PAGE HEADER & BREADCRUMBS
     ══════════════════════════════ */
     .app-main {
         background: var(--content-bg) !important;
     }
     .app-content {
-        padding-top: 1.5rem !important;
+        padding-top: 1.25rem !important;
     }
-
-    /* ── Page Title ── */
     .app-content-header {
         background: var(--card-bg) !important;
         border-bottom: 1px solid var(--border-color) !important;
@@ -293,12 +266,10 @@
         color: var(--plum-dark) !important;
         font-family: 'Playfair Display', Georgia, serif !important;
         font-weight: 700 !important;
-        font-size: 1.3rem !important;
+        font-size: 1.35rem !important;
         margin: 0 !important;
         letter-spacing: -0.2px !important;
     }
-
-    /* ── Breadcrumbs ── */
     .breadcrumb {
         background: transparent !important;
         padding: 0 !important;
@@ -324,7 +295,7 @@
     }
 
     /* ══════════════════════════════
-       CARDS
+       CARDS & CONTAINERS
     ══════════════════════════════ */
     .card {
         background: var(--card-bg) !important;
@@ -343,8 +314,6 @@
     .card-body {
         padding: 20px !important;
     }
-
-    /* Module headers (Django inline sections) */
     .module h2,
     .module caption,
     .inline-group h2 {
@@ -358,7 +327,7 @@
     }
 
     /* ══════════════════════════════
-       FORM LABELS & INPUTS
+       FORM LABELS & CONTROLS
     ══════════════════════════════ */
     label,
     .form-group label,
@@ -371,14 +340,10 @@
         letter-spacing: 0.01em !important;
         margin-bottom: 5px !important;
     }
-
-    /* Required asterisk */
     .text-red, span.required {
         color: var(--rose-deep) !important;
         font-weight: 700 !important;
     }
-
-    /* All form controls */
     .form-control,
     input[type="text"],
     input[type="number"],
@@ -400,7 +365,6 @@
         padding: 8px 12px !important;
         font-size: 0.91rem !important;
         transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
-        font-family: 'Inter', sans-serif !important;
     }
     .form-control:focus,
     input[type="text"]:focus,
@@ -419,8 +383,6 @@
         background-color: #fff !important;
         color: var(--text-dark) !important;
     }
-
-    /* Foreign key select dropdowns */
     .related-widget-wrapper select {
         background-color: #fff !important;
         color: var(--text-dark) !important;
@@ -428,8 +390,6 @@
         border-radius: 8px !important;
         padding: 6px 10px !important;
     }
-
-    /* Help text */
     .help-block, .form-text, p.help, span.helptext {
         color: var(--text-muted) !important;
         font-size: 0.8rem !important;
@@ -452,8 +412,10 @@
     #jazzy-tabs .nav-item {
         margin: 0 !important;
     }
-    #jazzy-tabs .nav-link {
-        color: var(--text-muted) !important;
+    #jazzy-tabs .nav-link,
+    #jazzy-tabs a.nav-link:link,
+    #jazzy-tabs a.nav-link:visited {
+        color: var(--text-dark) !important;
         background-color: #fff !important;
         border: 1.5px solid var(--border-color) !important;
         border-radius: 8px !important;
@@ -472,8 +434,10 @@
         box-shadow: 0 3px 8px rgba(200, 66, 106, 0.12) !important;
     }
     #jazzy-tabs .nav-link.active,
-    #jazzy-tabs .nav-link.active:focus {
-        color: #fff !important;
+    #jazzy-tabs .nav-link.active:focus,
+    #jazzy-tabs a.nav-link.active:link,
+    #jazzy-tabs a.nav-link.active:visited {
+        color: #ffffff !important;
         background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
         border-color: var(--rose-deep) !important;
         font-weight: 700 !important;
@@ -481,10 +445,423 @@
         transform: translateY(-1px) !important;
     }
 
+    /* ══════════════════════════════════════════════════════════════
+       BUTTONS & CONTROLS — HIGH-CONTRAST VISIBILITY GUARANTEE
+    ══════════════════════════════════════════════════════════════ */
+
+    /* ── 1. PRIMARY BUTTONS (.btn-primary, Submit buttons) ── */
+    .btn-primary,
+    button.btn-primary,
+    input[type="submit"].btn-primary,
+    .button,
+    input[type=submit],
+    input[type=button] {
+        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
+        border: none !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 0.88rem !important;
+        padding: 8px 18px !important;
+        letter-spacing: 0.3px !important;
+        box-shadow: 0 3px 10px rgba(200, 66, 106, 0.25) !important;
+        transition: all 0.2s ease !important;
+        cursor: pointer !important;
+    }
+    .btn-primary:link,
+    .btn-primary:visited,
+    .btn-primary:hover,
+    .btn-primary:active,
+    .btn-primary:focus,
+    a.btn-primary,
+    a.btn-primary:link,
+    a.btn-primary:visited,
+    a.btn-primary:hover,
+    a.btn-primary:active,
+    a.btn-primary:focus {
+        color: #ffffff !important;
+        text-decoration: none !important;
+    }
+    .btn-primary i,
+    a.btn-primary i {
+        color: #ffffff !important;
+    }
+    .btn-primary:hover,
+    a.btn-primary:hover,
+    input[type=submit]:hover,
+    input[type=button]:hover {
+        background: linear-gradient(135deg, #B03258 0%, var(--rose-deep) 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 5px 16px rgba(200, 66, 106, 0.4) !important;
+        transform: translateY(-1px) !important;
+    }
+
+    /* ── 2. SECONDARY BUTTONS (.btn-secondary) ── */
+    .btn-secondary,
+    a.btn-secondary,
+    button.btn-secondary {
+        background: #ffffff !important;
+        color: var(--rose-deep) !important;
+        border: 1.5px solid var(--border-color) !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 0.88rem !important;
+        padding: 8px 16px !important;
+        box-shadow: 0 2px 6px rgba(200, 66, 106, 0.08) !important;
+        transition: all 0.2s ease !important;
+        cursor: pointer !important;
+        text-decoration: none !important;
+    }
+    .btn-secondary:link,
+    .btn-secondary:visited,
+    a.btn-secondary:link,
+    a.btn-secondary:visited {
+        color: var(--rose-deep) !important;
+    }
+    .btn-secondary i,
+    a.btn-secondary i {
+        color: var(--rose-primary) !important;
+    }
+    .btn-secondary:hover,
+    a.btn-secondary:hover {
+        background: var(--rose-blush) !important;
+        color: var(--rose-deep) !important;
+        border-color: var(--rose-primary) !important;
+        box-shadow: 0 4px 12px rgba(200, 66, 106, 0.16) !important;
+        transform: translateY(-1px) !important;
+    }
+    .btn-secondary:hover i,
+    a.btn-secondary:hover i {
+        color: var(--rose-deep) !important;
+    }
+
+    /* ── 3. DATE HIERARCHY BAR (#change-list-date-hierarchy) ── */
+    #change-list-date-hierarchy {
+        margin-bottom: 1.25rem !important;
+    }
+    #change-list-date-hierarchy .date-hierarchy {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        align-items: center !important;
+        box-shadow: none !important;
+    }
+    #change-list-date-hierarchy .date-hierarchy .btn,
+    #change-list-date-hierarchy .date-hierarchy a.btn {
+        border-radius: 8px !important;
+        font-size: 0.84rem !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        padding: 8px 16px !important;
+        text-decoration: none !important;
+        display: inline-flex !important;
+        align-items: center !important;
+    }
+    /* Back button / Selected date ("< ALL DATES", "< 2026") */
+    #change-list-date-hierarchy .date-hierarchy .btn-secondary,
+    #change-list-date-hierarchy .date-hierarchy a.btn-secondary,
+    #change-list-date-hierarchy .date-hierarchy a.btn-secondary:link,
+    #change-list-date-hierarchy .date-hierarchy a.btn-secondary:visited {
+        background: #ffffff !important;
+        color: var(--rose-deep) !important;
+        border: 1.5px solid var(--border-color) !important;
+        box-shadow: 0 2px 8px rgba(200, 66, 106, 0.08) !important;
+    }
+    #change-list-date-hierarchy .date-hierarchy a.btn-secondary:hover {
+        background: var(--rose-blush) !important;
+        color: var(--rose-deep) !important;
+        border-color: var(--rose-primary) !important;
+        transform: translateY(-1px) !important;
+    }
+    /* Child drilldown dates ("SEPTEMBER 2026", "OCTOBER 2", etc.) */
+    #change-list-date-hierarchy .date-hierarchy .btn-primary,
+    #change-list-date-hierarchy .date-hierarchy a.btn-primary,
+    #change-list-date-hierarchy .date-hierarchy a.btn-primary:link,
+    #change-list-date-hierarchy .date-hierarchy a.btn-primary:visited {
+        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        box-shadow: 0 3px 10px rgba(200, 66, 106, 0.28) !important;
+    }
+    #change-list-date-hierarchy .date-hierarchy a.btn-primary:hover {
+        background: linear-gradient(135deg, #B03258 0%, var(--rose-deep) 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 5px 14px rgba(200, 66, 106, 0.4) !important;
+        transform: translateY(-1px) !important;
+    }
+
+    /* ── 4. OBJECT TOOLS (Import, Export, Add Product) ── */
+    .object-tools {
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        list-style: none !important;
+    }
+    .object-tools .btn-group {
+        display: flex !important;
+        gap: 8px !important;
+        box-shadow: none !important;
+    }
+    .object-tools .btn-group .btn,
+    .object-tools a.btn,
+    .object-tools a {
+        border-radius: 8px !important;
+        font-weight: 700 !important;
+        font-size: 0.82rem !important;
+        letter-spacing: 0.5px !important;
+        text-transform: uppercase !important;
+        padding: 8px 16px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+    }
+    /* Import & Export buttons */
+    .object-tools .btn-secondary,
+    .object-tools a.btn-secondary,
+    .object-tools a.import_link,
+    .object-tools a.export_link,
+    .object-tools a.import_link:link,
+    .object-tools a.import_link:visited,
+    .object-tools a.export_link:link,
+    .object-tools a.export_link:visited {
+        background: #ffffff !important;
+        color: var(--rose-deep) !important;
+        border: 1.5px solid var(--border-color) !important;
+        box-shadow: 0 2px 8px rgba(200, 66, 106, 0.08) !important;
+    }
+    .object-tools a.import_link i,
+    .object-tools a.export_link i,
+    .object-tools .btn-secondary i {
+        color: var(--rose-primary) !important;
+        font-size: 0.9rem !important;
+    }
+    .object-tools a.import_link:hover,
+    .object-tools a.export_link:hover,
+    .object-tools .btn-secondary:hover {
+        background: var(--rose-blush) !important;
+        color: var(--rose-deep) !important;
+        border-color: var(--rose-primary) !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 12px rgba(200, 66, 106, 0.16) !important;
+    }
+    .object-tools a.import_link:hover i,
+    .object-tools a.export_link:hover i {
+        color: var(--rose-deep) !important;
+    }
+    /* Add Product button */
+    .object-tools .btn-success,
+    .object-tools a.btn-success,
+    .object-tools a.btn-success:link,
+    .object-tools a.btn-success:visited,
+    .object-tools a.addlink,
+    .object-tools a.addlink:link,
+    .object-tools a.addlink:visited {
+        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        box-shadow: 0 3px 12px rgba(200, 66, 106, 0.32) !important;
+    }
+    .object-tools a.btn-success i,
+    .object-tools a.addlink i {
+        color: #ffffff !important;
+        font-size: 0.9rem !important;
+    }
+    .object-tools a.btn-success:hover,
+    .object-tools a.addlink:hover {
+        background: linear-gradient(135deg, #B03258 0%, var(--rose-deep) 100%) !important;
+        color: #ffffff !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 5px 18px rgba(200, 66, 106, 0.45) !important;
+    }
+    .object-tools a.btn-success:hover i,
+    .object-tools a.addlink:hover i {
+        color: #ffffff !important;
+    }
+
+    /* ── 5. CHANGE-FORM SUBMIT ROW BUTTONS ── */
+    .submit-row {
+        background: linear-gradient(135deg, var(--rose-blush) 0%, var(--champagne) 100%) !important;
+        border-top: 1px solid var(--border-color) !important;
+        padding: 14px 20px !important;
+        border-radius: 0 0 14px 14px !important;
+        gap: 10px !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+    }
+    /* Save (Primary) */
+    .submit-row input[type=submit],
+    .submit-row input[name="_save"] {
+        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 10px 22px !important;
+        letter-spacing: 0.5px !important;
+        text-transform: uppercase !important;
+        box-shadow: 0 3px 12px rgba(200, 66, 106, 0.3) !important;
+    }
+    .submit-row input[type=submit]:hover,
+    .submit-row input[name="_save"]:hover {
+        background: linear-gradient(135deg, #B03258 0%, var(--rose-deep) 100%) !important;
+        transform: translateY(-1px) !important;
+    }
+    /* Save and continue editing */
+    .submit-row input[name="_continue"] {
+        background: linear-gradient(135deg, #7B5EA7 0%, #9B6EC0 100%) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 10px 20px !important;
+        letter-spacing: 0.5px !important;
+        text-transform: uppercase !important;
+        box-shadow: 0 3px 10px rgba(123, 94, 167, 0.3) !important;
+    }
+    .submit-row input[name="_continue"]:hover {
+        background: linear-gradient(135deg, #6A4E96 0%, #7B5EA7 100%) !important;
+        transform: translateY(-1px) !important;
+    }
+    /* Save and add another */
+    .submit-row input[name="_addanother"] {
+        background: linear-gradient(135deg, #2A9D5C 0%, #3DB870 100%) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 10px 20px !important;
+        letter-spacing: 0.5px !important;
+        text-transform: uppercase !important;
+        box-shadow: 0 3px 10px rgba(42, 157, 92, 0.3) !important;
+    }
+    .submit-row input[name="_addanother"]:hover {
+        background: linear-gradient(135deg, #1E8A4D 0%, #2A9D5C 100%) !important;
+        transform: translateY(-1px) !important;
+    }
+    /* Delete button */
+    .submit-row a.deletelink,
+    .submit-row a.deletelink:link,
+    .submit-row a.deletelink:visited,
+    .btn-danger,
+    a.btn-danger {
+        background: linear-gradient(135deg, #C0392B 0%, var(--danger) 100%) !important;
+        border: none !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
+        font-weight: 700 !important;
+        padding: 10px 20px !important;
+        letter-spacing: 0.5px !important;
+        text-transform: uppercase !important;
+        box-shadow: 0 3px 10px rgba(217, 63, 83, 0.3) !important;
+        text-decoration: none !important;
+        display: inline-block !important;
+    }
+    .submit-row a.deletelink:hover,
+    .btn-danger:hover {
+        background: linear-gradient(135deg, #A93226 0%, #C0392B 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 5px 15px rgba(217, 63, 83, 0.45) !important;
+        transform: translateY(-1px) !important;
+    }
+    /* History & View on site links */
+    .submit-row a.historylink,
+    .submit-row a.historylink:link,
+    .submit-row a.historylink:visited,
+    .submit-row a.viewsitelink,
+    .submit-row a.viewsitelink:link,
+    .submit-row a.viewsitelink:visited {
+        background: #ffffff !important;
+        color: var(--rose-deep) !important;
+        border: 1.5px solid var(--border-color) !important;
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+        border-radius: 8px !important;
+        padding: 9px 16px !important;
+        text-decoration: none !important;
+        letter-spacing: 0.3px !important;
+        text-transform: uppercase !important;
+    }
+    .submit-row a.historylink:hover,
+    .submit-row a.viewsitelink:hover {
+        background: var(--rose-blush) !important;
+        color: var(--rose-deep) !important;
+        border-color: var(--rose-primary) !important;
+    }
+
+    /* ── 6. ACTIONS BAR (Change List Bulk Actions) ── */
+    .actions {
+        background: var(--rose-pale) !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 8px !important;
+        padding: 8px 12px !important;
+        margin-bottom: 12px !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+    }
+    .actions select {
+        border-radius: 6px !important;
+        border: 1.5px solid var(--border-color) !important;
+        font-size: 0.88rem !important;
+        padding: 6px 12px !important;
+        background: #ffffff !important;
+        color: var(--text-dark) !important;
+    }
+    .actions button,
+    .actions button.btn,
+    .actions input[type="submit"] {
+        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 6px !important;
+        font-size: 0.88rem !important;
+        font-weight: 700 !important;
+        padding: 6px 18px !important;
+        letter-spacing: 0.5px !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+    }
+    .actions button:hover {
+        background: linear-gradient(135deg, #B03258 0%, var(--rose-deep) 100%) !important;
+        color: #ffffff !important;
+        transform: translateY(-1px) !important;
+    }
+
+    /* ── 7. CHANGELIST SEARCH BAR ── */
+    #changelist-search {
+        background: var(--card-bg) !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 10px !important;
+        padding: 10px 14px !important;
+        margin-bottom: 14px !important;
+        display: flex !important;
+        gap: 8px !important;
+        align-items: center !important;
+    }
+    #changelist-search input[type="text"] {
+        flex: 1 !important;
+        border-radius: 8px !important;
+    }
+    #changelist-search input[type="submit"],
+    #changelist-search button {
+        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 8px !important;
+        padding: 8px 18px !important;
+        font-weight: 600 !important;
+        cursor: pointer !important;
+    }
+
     /* ══════════════════════════════
-       TABLES (List view + Inlines)
+       TABLES (Change List & Inlines)
     ══════════════════════════════ */
-    /* List page table */
     #result_list,
     .results table {
         border-collapse: separate !important;
@@ -500,20 +877,30 @@
         background: linear-gradient(135deg, #FBF0F5 0%, var(--champagne) 100%) !important;
         color: var(--plum-dark) !important;
         font-weight: 700 !important;
-        font-size: 0.78rem !important;
+        font-size: 0.8rem !important;
         text-transform: uppercase !important;
         letter-spacing: 0.8px !important;
         padding: 12px 14px !important;
         border-bottom: 2px solid var(--border-color) !important;
     }
-    #result_list thead th.sorted,
-    .results thead th.sorted {
-        background: linear-gradient(135deg, #FDE8F1 0%, #F9EAE0 100%) !important;
-        color: var(--rose-deep) !important;
+    /* Sort links in table headers MUST be bold dark plum */
+    #result_list thead th a,
+    #result_list thead th a:link,
+    #result_list thead th a:visited,
+    .results thead th a,
+    .results thead th a:link,
+    .results thead th a:visited,
+    .table thead th a,
+    .table thead th a:link,
+    .table thead th a:visited {
+        color: var(--plum-dark) !important;
+        font-weight: 700 !important;
+        text-decoration: none !important;
     }
-    #result_list tbody tr,
-    .results tbody tr {
-        transition: background 0.15s ease !important;
+    #result_list thead th a:hover,
+    .results thead th a:hover,
+    .table thead th a:hover {
+        color: var(--rose-deep) !important;
     }
     #result_list tbody tr:nth-child(even) {
         background: var(--rose-pale) !important;
@@ -531,8 +918,6 @@
         border-bottom: 1px solid #F5ECF0 !important;
         font-size: 0.9rem !important;
     }
-
-    /* Inline table inputs */
     .inline-related table td input,
     .inline-related table td select,
     .inline-related table td textarea {
@@ -543,84 +928,6 @@
         padding: 5px 8px !important;
         font-size: 0.88rem !important;
     }
-
-    /* ══════════════════════════════
-       BUTTONS & ACTIONS
-    ══════════════════════════════ */
-    /* Primary buttons */
-    .button,
-    input[type=submit],
-    input[type=button],
-    .submit-row input[type=submit],
-    a.button,
-    .btn-primary,
-    .object-tools a {
-        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
-        border: none !important;
-        color: #fff !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-        font-size: 0.88rem !important;
-        padding: 10px 20px !important;
-        letter-spacing: 0.3px !important;
-        box-shadow: 0 3px 10px rgba(200, 66, 106, 0.25) !important;
-        transition: all 0.2s ease !important;
-        cursor: pointer !important;
-    }
-    .button:hover,
-    input[type=submit]:hover,
-    input[type=button]:hover,
-    .submit-row input[type=submit]:hover,
-    a.button:hover,
-    .btn-primary:hover {
-        background: linear-gradient(135deg, #B03258 0%, var(--rose-deep) 100%) !important;
-        box-shadow: 0 5px 18px rgba(200, 66, 106, 0.4) !important;
-        transform: translateY(-1px) !important;
-    }
-    /* Save and continue editing */
-    .submit-row input[name="_continue"] {
-        background: linear-gradient(135deg, #7B5EA7 0%, #9B6EC0 100%) !important;
-        box-shadow: 0 3px 10px rgba(123, 94, 167, 0.3) !important;
-    }
-    .submit-row input[name="_continue"]:hover {
-        background: linear-gradient(135deg, #6A4E96 0%, #7B5EA7 100%) !important;
-    }
-    /* Save and add another */
-    .submit-row input[name="_addanother"] {
-        background: linear-gradient(135deg, #2A9D5C 0%, #3DB870 100%) !important;
-        box-shadow: 0 3px 10px rgba(42, 157, 92, 0.3) !important;
-    }
-    .submit-row input[name="_addanother"]:hover {
-        background: linear-gradient(135deg, #1E8A4D 0%, #2A9D5C 100%) !important;
-    }
-    /* Delete */
-    .submit-row a.deletelink,
-    .btn-danger {
-        background: linear-gradient(135deg, #C0392B 0%, var(--danger) 100%) !important;
-        border: none !important;
-        color: #fff !important;
-        border-radius: 8px !important;
-        font-weight: 600 !important;
-        box-shadow: 0 3px 10px rgba(217, 63, 83, 0.3) !important;
-        transition: all 0.2s ease !important;
-    }
-    .submit-row a.deletelink:hover {
-        background: linear-gradient(135deg, #A93226 0%, #C0392B 100%) !important;
-        box-shadow: 0 5px 15px rgba(217, 63, 83, 0.45) !important;
-        transform: translateY(-1px) !important;
-    }
-
-    /* Object tools (top-right of change-list) */
-    .object-tools {
-        margin-top: 0 !important;
-    }
-    .object-tools a {
-        border-radius: 8px !important;
-        padding: 8px 16px !important;
-        font-size: 0.85rem !important;
-    }
-
-    /* ── Add Row button in inlines ── */
     .add-row a,
     .add-row {
         color: var(--rose-primary) !important;
@@ -643,55 +950,8 @@
         border-style: solid !important;
     }
 
-    /* ── Submit Row ── */
-    .submit-row {
-        background: linear-gradient(135deg, var(--rose-blush) 0%, var(--champagne) 100%) !important;
-        border-top: 1px solid var(--border-color) !important;
-        padding: 14px 20px !important;
-        border-radius: 0 0 14px 14px !important;
-        gap: 10px !important;
-        display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-    }
-
     /* ══════════════════════════════
-       LINKS
-    ══════════════════════════════ */
-    a:link, a:visited {
-        color: var(--rose-primary) !important;
-    }
-    a:hover {
-        color: var(--rose-deep) !important;
-    }
-
-    /* ══════════════════════════════
-       PAGINATION
-    ══════════════════════════════ */
-    .paginator {
-        margin-top: 1rem !important;
-        padding: 12px 16px !important;
-        background: var(--card-bg) !important;
-        border: 1px solid var(--border-color) !important;
-        border-radius: 10px !important;
-        font-size: 0.88rem !important;
-        color: var(--text-muted) !important;
-    }
-    .paginator a {
-        color: var(--rose-primary) !important;
-        font-weight: 600 !important;
-        margin: 0 4px !important;
-    }
-    .paginator .this-page {
-        background: var(--rose-primary) !important;
-        color: #fff !important;
-        padding: 3px 9px !important;
-        border-radius: 6px !important;
-        font-weight: 700 !important;
-    }
-
-    /* ══════════════════════════════
-       FILTER SIDEBAR (Change List)
+       FILTER SIDEBAR (#changelist-filter)
     ══════════════════════════════ */
     #changelist-filter {
         background: var(--card-bg) !important;
@@ -723,26 +983,74 @@
         padding: 4px 0 8px !important;
         list-style: none !important;
     }
-    #changelist-filter ul li a {
+    #changelist-filter ul li a,
+    #changelist-filter ul li a:link,
+    #changelist-filter ul li a:visited {
         display: block !important;
         padding: 5px 14px !important;
-        color: var(--text-muted) !important;
+        color: var(--text-dark) !important;
         font-size: 0.88rem !important;
         border-radius: 6px !important;
         margin: 1px 6px !important;
         transition: background 0.15s ease, color 0.15s ease !important;
         text-decoration: none !important;
+        font-weight: 500 !important;
     }
     #changelist-filter ul li a:hover {
         background: var(--rose-blush) !important;
         color: var(--rose-deep) !important;
     }
-    #changelist-filter ul li.selected a {
+    #changelist-filter ul li.selected a,
+    #changelist-filter ul li.selected a:link,
+    #changelist-filter ul li.selected a:visited {
         background: var(--rose-blush) !important;
         color: var(--rose-deep) !important;
         font-weight: 700 !important;
         border-left: 3px solid var(--rose-primary) !important;
         padding-left: 11px !important;
+    }
+
+    /* ══════════════════════════════
+       PAGINATION
+    ══════════════════════════════ */
+    .paginator {
+        margin-top: 1rem !important;
+        padding: 12px 16px !important;
+        background: var(--card-bg) !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 10px !important;
+        font-size: 0.88rem !important;
+        color: var(--text-muted) !important;
+    }
+    .paginator a,
+    .paginator a:link,
+    .paginator a:visited {
+        color: var(--rose-primary) !important;
+        font-weight: 600 !important;
+        margin: 0 4px !important;
+        text-decoration: none !important;
+    }
+    .paginator a:hover {
+        color: var(--rose-deep) !important;
+    }
+    .paginator .this-page {
+        background: var(--rose-primary) !important;
+        color: #ffffff !important;
+        padding: 4px 10px !important;
+        border-radius: 6px !important;
+        font-weight: 700 !important;
+    }
+
+    /* ══════════════════════════════
+       GENERAL CONTENT LINKS
+       (Strictly exclude buttons, nav-links, badges, dropdowns)
+    ══════════════════════════════ */
+    a:not(.btn):not(.nav-link):not(.dropdown-item):not(.brand-link):not([role="tab"]):not(.deletelink):not(.historylink):not(.viewsitelink):link,
+    a:not(.btn):not(.nav-link):not(.dropdown-item):not(.brand-link):not([role="tab"]):not(.deletelink):not(.historylink):not(.viewsitelink):visited {
+        color: var(--rose-primary);
+    }
+    a:not(.btn):not(.nav-link):not(.dropdown-item):not(.brand-link):not([role="tab"]):not(.deletelink):not(.historylink):not(.viewsitelink):hover {
+        color: var(--rose-deep);
     }
 
     /* ══════════════════════════════
@@ -784,138 +1092,6 @@
     }
 
     /* ══════════════════════════════
-       ACTIONS BAR (above table)
-    ══════════════════════════════ */
-    .actions {
-        background: var(--rose-pale) !important;
-        border: 1px solid var(--border-color) !important;
-        border-radius: 8px !important;
-        padding: 8px 12px !important;
-        margin-bottom: 10px !important;
-        display: flex !important;
-        align-items: center !important;
-        gap: 10px !important;
-    }
-    .actions select {
-        border-radius: 6px !important;
-        border: 1.5px solid var(--border-color) !important;
-        font-size: 0.88rem !important;
-        padding: 5px 8px !important;
-    }
-    .actions button {
-        background: var(--rose-primary) !important;
-        color: #fff !important;
-        border: none !important;
-        border-radius: 6px !important;
-        font-size: 0.88rem !important;
-        font-weight: 600 !important;
-        padding: 6px 14px !important;
-        cursor: pointer !important;
-        transition: background 0.2s ease !important;
-    }
-    .actions button:hover {
-        background: var(--rose-deep) !important;
-    }
-
-    /* ══════════════════════════════
-       RELATED WIDGET ICON BUTTONS
-    ══════════════════════════════ */
-    .related-widget-wrapper-link img {
-        filter: none !important;
-    }
-    .related-widget-wrapper-link:hover img {
-        filter: brightness(0) saturate(100%) invert(30%) sepia(80%) saturate(600%) hue-rotate(300deg) !important;
-    }
-
-    /* ══════════════════════════════
-       SEARCH BAR (Change List)
-    ══════════════════════════════ */
-    #changelist-search {
-        background: var(--card-bg) !important;
-        border: 1px solid var(--border-color) !important;
-        border-radius: 10px !important;
-        padding: 10px 14px !important;
-        margin-bottom: 14px !important;
-        display: flex !important;
-        gap: 8px !important;
-        align-items: center !important;
-    }
-    #changelist-search input[type="text"] {
-        flex: 1 !important;
-        border-radius: 8px !important;
-    }
-    #changelist-search input[type="submit"] {
-        border-radius: 8px !important;
-        padding: 8px 16px !important;
-    }
-
-    /* ══════════════════════════════
-       DASHBOARD / RECENT ACTIONS
-    ══════════════════════════════ */
-    #content-main .module {
-        background: var(--card-bg) !important;
-        border: 1px solid var(--border-color) !important;
-        border-radius: 14px !important;
-        overflow: hidden !important;
-        box-shadow: 0 2px 14px rgba(200, 66, 106, 0.06) !important;
-        margin-bottom: 20px !important;
-    }
-    #recent-actions-module ul {
-        padding: 8px 0 !important;
-        margin: 0 !important;
-        list-style: none !important;
-    }
-    #recent-actions-module li {
-        padding: 8px 16px !important;
-        border-bottom: 1px solid #F7EFF3 !important;
-        font-size: 0.88rem !important;
-        color: var(--text-dark) !important;
-        transition: background 0.15s ease !important;
-    }
-    #recent-actions-module li:hover {
-        background: var(--rose-pale) !important;
-    }
-    #recent-actions-module .mini {
-        color: var(--text-muted) !important;
-        font-size: 0.78rem !important;
-    }
-
-    /* Dashboard app module headers */
-    #content-main .module h2,
-    #content-main .module caption {
-        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
-        color: #fff !important;
-        padding: 12px 18px !important;
-        font-size: 0.9rem !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.5px !important;
-    }
-
-    /* App model links on dashboard */
-    #content-main .module table td a {
-        color: var(--rose-primary) !important;
-        font-weight: 500 !important;
-    }
-    #content-main .module table td a:hover {
-        color: var(--rose-deep) !important;
-    }
-    .addlink::before { content: "＋ " !important; }
-    .changelink::before { content: "✏ " !important; }
-
-    /* ══════════════════════════════
-       FOOTER
-    ══════════════════════════════ */
-    .main-footer,
-    #footer {
-        background: var(--card-bg) !important;
-        border-top: 1px solid var(--border-color) !important;
-        color: var(--text-muted) !important;
-        font-size: 0.82rem !important;
-        text-align: center !important;
-        padding: 12px 20px !important;
-    }
-
-    /* ══════════════════════════════
        LOGIN PAGE
     ══════════════════════════════ */
     body.login {
@@ -927,17 +1103,6 @@
         min-height: 100vh !important;
         margin: 0 !important;
         position: relative !important;
-    }
-    body.login::before {
-        content: '' !important;
-        position: fixed !important;
-        top: -50% !important;
-        left: -50% !important;
-        width: 200% !important;
-        height: 200% !important;
-        background: radial-gradient(ellipse at 30% 40%, rgba(212, 99, 143, 0.08) 0%, transparent 60%),
-                    radial-gradient(ellipse at 70% 60%, rgba(200, 154, 92, 0.06) 0%, transparent 60%) !important;
-        pointer-events: none !important;
     }
     body.login #header {
         background: transparent !important;
@@ -1038,16 +1203,10 @@
         transform: translateY(-2px) !important;
         box-shadow: 0 8px 25px rgba(200, 66, 106, 0.45) !important;
     }
-    body.login .password-reset-link {
-        text-align: center !important;
-        display: block !important;
-        margin-top: 16px !important;
-        font-size: 0.85rem !important;
-    }
 
     /* ══════════════════════════════
        DARK THEME OVERRIDES
-       (Only when user switches to dark)
+       (Only when user explicitly switches)
     ══════════════════════════════ */
     [data-bs-theme="dark"] .app-header.navbar {
         background: #1C1018 !important;
@@ -1095,7 +1254,9 @@
         background: #1E1520 !important;
         border-color: #3A2535 !important;
     }
-    [data-bs-theme="dark"] #jazzy-tabs .nav-link {
+    [data-bs-theme="dark"] #jazzy-tabs .nav-link,
+    [data-bs-theme="dark"] #jazzy-tabs a.nav-link:link,
+    [data-bs-theme="dark"] #jazzy-tabs a.nav-link:visited {
         color: #C0A0B0 !important;
         background-color: #2A1E28 !important;
         border-color: #4A2E40 !important;
@@ -1104,7 +1265,9 @@
         color: #F2A7C0 !important;
         background-color: #3A2535 !important;
     }
-    [data-bs-theme="dark"] #jazzy-tabs .nav-link.active {
+    [data-bs-theme="dark"] #jazzy-tabs .nav-link.active,
+    [data-bs-theme="dark"] #jazzy-tabs a.nav-link.active:link,
+    [data-bs-theme="dark"] #jazzy-tabs a.nav-link.active:visited {
         color: #fff !important;
         background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
         border-color: var(--rose-deep) !important;
@@ -1118,6 +1281,10 @@
         background: #2A1E28 !important;
         color: #E8D0DA !important;
         border-color: #4A2E40 !important;
+    }
+    [data-bs-theme="dark"] #result_list thead th a,
+    [data-bs-theme="dark"] .table thead th a {
+        color: #E8D0DA !important;
     }
     [data-bs-theme="dark"] #result_list tbody td,
     [data-bs-theme="dark"] .table tbody td {
@@ -1143,6 +1310,7 @@
     }
     [data-bs-theme="dark"] #changelist-filter ul li.selected a {
         background: #2D1E2A !important;
+        color: #F2A7C0 !important;
     }
     [data-bs-theme="dark"] .actions {
         background: #1E1520 !important;
@@ -1164,15 +1332,18 @@
     [data-bs-theme="dark"] .dropdown-item:hover {
         background: #2D1E2A !important;
     }
-    [data-bs-theme="dark"] .paginator {
-        background: #1E1520 !important;
-        border-color: #3A2535 !important;
-        color: #A08090 !important;
+    [data-bs-theme="dark"] .btn-secondary,
+    [data-bs-theme="dark"] a.btn-secondary,
+    [data-bs-theme="dark"] .object-tools a.import_link,
+    [data-bs-theme="dark"] .object-tools a.export_link {
+        background: #2A1E28 !important;
+        color: #F2A7C0 !important;
+        border-color: #4A2E40 !important;
     }
-    [data-bs-theme="dark"] .main-footer,
-    [data-bs-theme="dark"] #footer {
-        background: #1C1018 !important;
-        border-color: #3A2535 !important;
+    [data-bs-theme="dark"] .btn-secondary:hover,
+    [data-bs-theme="dark"] a.btn-secondary:hover {
+        background: #3A2535 !important;
+        color: #ffffff !important;
     }
 
 </style>
