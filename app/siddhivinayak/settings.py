@@ -176,6 +176,7 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Note: staticfiles backend is set in STORAGES dict below (for Django 5.x compat)
+WHITENOISE_MANIFEST_STRICT = False
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Media files (Cloudinary)
@@ -392,14 +393,15 @@ JAZZMIN_SETTINGS = {
     },
     "default_icon_parents": "fas fa-chevron-circle-right",
     "default_icon_children": "fas fa-circle",
-    "related_modal_active": True,
-    "show_ui_builder": True,
+    "related_modal_active": False,
+    "show_ui_builder": False,
     "order_with_respect_to": ["catalog", "orders", "offers", "accounts", "socialaccount", "auth"],
 }
 
 JAZZMIN_UI_TWEAKS = {
     "theme": "lumen",
     "dark_mode_theme": "darkly",
+    "default_theme_mode": "light",
 }
 
 

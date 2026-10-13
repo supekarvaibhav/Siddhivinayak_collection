@@ -182,152 +182,269 @@
         margin-top: 20px;
     }
 
-    /* ------------------- Dark Mode Overrides ------------------- */
-    @media (prefers-color-scheme: dark) {
-        :root {
-            --body-bg: #2B1F24;
-            --body-fg: #F0E6EA;
-            --header-bg: #3D2B33;
-            --darkened-bg: #3A2830;
-            --selected-bg: #4A3040;
-            --border-color: #5A4050;
-            --link-fg: #E87AAF;
-            --link-hover-color: #F0A0C0;
-            --hairline-color: #4A3040;
-            --button-bg: #D4638F;
-            --button-hover-bg: #B84872;
-            --object-tools-bg: #4A3040;
-            --object-tools-hover-bg: #5A4050;
-        }
+    /* ----------------------------------------------------
+       High-Contrast UI & Jazzmin Styling Fixes
+       ---------------------------------------------------- */
 
-        /* Main content area */
-        body {
-            background: var(--body-bg) !important;
-            color: var(--body-fg) !important;
-        }
-
-        #content {
-            background: var(--body-bg);
-            color: var(--body-fg);
-        }
-
-        /* Page titles */
-        #content h1, #content h2, #content h3 {
-            color: #F0E6EA;
-        }
-
-        /* Form labels */
-        .form-row label,
-        label,
-        .aligned label,
-        .form-row p.help,
-        .help {
-            color: #D4C4CC !important;
-        }
-
-        /* Help text below fields */
-        .form-row .help,
-        .form-row p.help,
-        span.helptext,
-        .help-text,
-        div.help {
-            color: #B09AA5 !important;
-        }
-
-        /* Fieldset descriptions */
-        fieldset .description,
-        .module .description {
-            color: #C0B0B8;
-        }
-
-        /* Form inputs */
-        input[type="text"],
-        input[type="password"],
-        input[type="email"],
-        input[type="url"],
-        input[type="number"],
-        input[type="date"],
-        input[type="time"],
-        textarea,
-        select {
-            background-color: #3A2830 !important;
-            color: #F0E6EA !important;
-            border-color: #5A4050 !important;
-        }
-
-        /* Readonly and disabled fields */
-        .readonly, .form-row .readonly,
-        p.file-upload,
-        .file-upload {
-            color: #D4C4CC !important;
-        }
-
-        /* Inline groups and tabular inlines */
-        .inline-group h2,
-        .inline-group .tabular th {
-            color: #fff;
-        }
-
-        .inline-group .tabular td {
-            color: #F0E6EA;
-        }
-
-        /* Module headers */
-        .module h2, .module caption, .inline-group h2 {
-            background: var(--primary);
-            color: #fff;
-        }
-
-        /* Sidebar / app list */
-        #changelist-filter h2,
-        #changelist-filter h3 {
-            color: #F0E6EA;
-        }
-
-        /* Table rows */
-        #result_list th, #result_list td,
-        .results th, .results td {
-            color: #F0E6EA;
-        }
-
-        /* Breadcrumbs */
-        div.breadcrumbs {
-            background: var(--secondary);
-            color: #fff;
-        }
-        div.breadcrumbs a:link, div.breadcrumbs a:visited {
-            color: #FFD0E0;
-        }
-
-        /* Calendar and date widgets */
-        .calendarbox, .clockbox,
-        .calendar td, .calendar th {
-            color: #F0E6EA;
-        }
-
-        /* Error messages stay visible */
-        .errornote, .errorlist li {
-            color: #FF8A8A !important;
-        }
-
-        /* Django's "No file chosen" text */
-        input[type="file"] {
-            color: #D4C4CC;
-        }
-
-        /* Recent actions sidebar */
-        #recent-actions-module h2 {
-            color: #fff;
-        }
-        #recent-actions-module li {
-            color: #D4C4CC;
-        }
-
-        /* Delete confirmation */
-        .delete-confirmation {
-            color: #F0E6EA;
-        }
+    /* Headings & Page Header */
+    .app-content-header h3,
+    #content h1, #content h2, #content h3,
+    .content-header h1 {
+        color: #2D1E26 !important;
+        font-weight: 700 !important;
     }
+
+    /* Form Labels: dark, crisp, clearly readable on all cards */
+    label,
+    .form-group label,
+    .col-form-label,
+    .aligned label,
+    .inline-group label {
+        color: #2D1E26 !important;
+        font-weight: 600 !important;
+        font-size: 0.9rem !important;
+        letter-spacing: 0.01em;
+    }
+
+    /* Required Asterisk */
+    .text-red, .text-danger, span.required {
+        color: #D42B6A !important;
+        font-weight: 700 !important;
+    }
+
+    /* Form Inputs, Textareas, Selects: crisp borders, white bg, dark text */
+    .form-control,
+    input[type="text"],
+    input[type="number"],
+    input[type="email"],
+    input[type="url"],
+    input[type="password"],
+    input[type="date"],
+    input[type="time"],
+    textarea,
+    select,
+    .vTextField,
+    .vLargeTextField,
+    .vIntegerField {
+        background-color: #ffffff !important;
+        color: #212529 !important;
+        border: 1.5px solid #CED4DA !important;
+        border-radius: 6px !important;
+        padding: 8px 12px !important;
+        font-size: 0.92rem !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+
+    /* Inputs Focus Glow */
+    .form-control:focus,
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="email"]:focus,
+    input[type="url"]:focus,
+    input[type="password"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus,
+    .vTextField:focus,
+    .vLargeTextField:focus {
+        border-color: #D4638F !important;
+        outline: 0 !important;
+        box-shadow: 0 0 0 3px rgba(212, 99, 143, 0.2) !important;
+        background-color: #ffffff !important;
+        color: #212529 !important;
+    }
+
+    /* Related widget / Select2 / Foreign Key dropdowns */
+    .related-widget-wrapper select,
+    select.form-control {
+        background-color: #ffffff !important;
+        color: #212529 !important;
+        border: 1.5px solid #CED4DA !important;
+        border-radius: 6px !important;
+        padding: 6px 10px !important;
+    }
+
+    /* Help text */
+    .help-block, .form-text, .help, p.help, span.helptext {
+        color: #6C757D !important;
+        font-size: 0.82rem !important;
+        margin-top: 4px;
+    }
+
+    /* Navigation Tabs (#jazzy-tabs) */
+    #jazzy-tabs {
+        border-bottom: 2px solid #EAE2E6 !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        padding-bottom: 8px !important;
+        margin-bottom: 1.25rem !important;
+    }
+
+    #jazzy-tabs .nav-item {
+        margin-bottom: 4px !important;
+    }
+
+    #jazzy-tabs .nav-link {
+        color: #495057 !important;
+        background-color: #F8F9FA !important;
+        border: 1.5px solid #DEE2E6 !important;
+        border-radius: 8px !important;
+        padding: 8px 18px !important;
+        font-weight: 600 !important;
+        font-size: 0.88rem !important;
+        transition: all 0.2s ease !important;
+        text-decoration: none !important;
+    }
+
+    #jazzy-tabs .nav-link:hover {
+        color: #D4638F !important;
+        background-color: #FFF0F5 !important;
+        border-color: #F3C6D8 !important;
+    }
+
+    #jazzy-tabs .nav-link.active,
+    #jazzy-tabs .nav-link.active:focus {
+        color: #FFFFFF !important;
+        background: linear-gradient(135deg, #D4638F 0%, #B84872 100%) !important;
+        border-color: #B84872 !important;
+        font-weight: 700 !important;
+        box-shadow: 0 3px 8px rgba(212, 99, 143, 0.35) !important;
+    }
+
+    /* Tabular Inlines (Product Details, Variants, Images, etc.) */
+    .inline-group .tabular fieldset table thead th,
+    .table thead th,
+    table.table th {
+        background-color: #FBF4F7 !important;
+        color: #3D2B33 !important;
+        font-weight: 700 !important;
+        font-size: 0.84rem !important;
+        border: 1px solid #EAD8E2 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 10px 12px !important;
+    }
+
+    .inline-group .tabular fieldset table tbody td,
+    .table tbody td {
+        padding: 8px 10px !important;
+        vertical-align: middle !important;
+        color: #212529 !important;
+        border: 1px solid #F0E6EB !important;
+    }
+
+    .inline-related table td input,
+    .inline-related table td select,
+    .inline-related table td textarea {
+        font-size: 0.88rem !important;
+        padding: 6px 10px !important;
+        background-color: #ffffff !important;
+        color: #212529 !important;
+        border: 1.5px solid #CED4DA !important;
+        border-radius: 4px !important;
+    }
+
+    /* Inline Add Row Button */
+    .add-row a,
+    .add-row {
+        color: #D4638F !important;
+        font-weight: 600 !important;
+        padding: 8px 16px !important;
+        display: inline-block !important;
+        background-color: #FFF0F5 !important;
+        border: 1.5px dashed #D4638F !important;
+        border-radius: 6px !important;
+        margin-top: 8px !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+    }
+
+    .add-row a:hover {
+        background-color: #D4638F !important;
+        color: #ffffff !important;
+    }
+
+    /* Action Buttons (Right-side column) */
+    .submit-row input,
+    .submit-row a,
+    .card .btn-primary,
+    .card .btn-success,
+    .card .btn-info {
+        font-weight: 600 !important;
+        letter-spacing: 0.5px;
+        border-radius: 6px !important;
+    }
+
+    /* Delete Button */
+    .submit-row a.deletelink,
+    .btn-danger {
+        background-color: #E63946 !important;
+        border-color: #E63946 !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        border-radius: 6px !important;
+    }
+
+    /* Breadcrumbs */
+    .breadcrumb-item a {
+        color: #D4638F !important;
+        text-decoration: none !important;
+    }
+
+    .breadcrumb-item.active {
+        color: #6C757D !important;
+    }
+
+    /* ------------------- Scoped Dark Theme Mode ------------------- */
+    [data-bs-theme="dark"] label,
+    [data-bs-theme="dark"] .form-group label,
+    [data-bs-theme="dark"] .col-form-label,
+    [data-bs-theme="dark"] .aligned label {
+        color: #F0E6EA !important;
+    }
+
+    [data-bs-theme="dark"] .app-content-header h3,
+    [data-bs-theme="dark"] #content h1,
+    [data-bs-theme="dark"] #content h2,
+    [data-bs-theme="dark"] #content h3 {
+        color: #F0E6EA !important;
+    }
+
+    [data-bs-theme="dark"] .form-control,
+    [data-bs-theme="dark"] input[type="text"],
+    [data-bs-theme="dark"] input[type="number"],
+    [data-bs-theme="dark"] input[type="email"],
+    [data-bs-theme="dark"] input[type="url"],
+    [data-bs-theme="dark"] input[type="password"],
+    [data-bs-theme="dark"] textarea,
+    [data-bs-theme="dark"] select,
+    [data-bs-theme="dark"] .vTextField,
+    [data-bs-theme="dark"] .vLargeTextField {
+        background-color: #2E2228 !important;
+        color: #F8F4F6 !important;
+        border-color: #5A4050 !important;
+    }
+
+    [data-bs-theme="dark"] #jazzy-tabs .nav-link {
+        color: #D4C4CC !important;
+        background-color: #2E2228 !important;
+        border-color: #4A3040 !important;
+    }
+
+    [data-bs-theme="dark"] #jazzy-tabs .nav-link.active {
+        color: #FFFFFF !important;
+        background: linear-gradient(135deg, #D4638F 0%, #B84872 100%) !important;
+        border-color: #B84872 !important;
+    }
+
+    [data-bs-theme="dark"] .table thead th,
+    [data-bs-theme="dark"] table.table th {
+        background-color: #382730 !important;
+        color: #F0E6EA !important;
+        border-color: #4A3040 !important;
+    }
+
 </style>
 {% endblock %}
 
