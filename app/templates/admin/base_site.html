@@ -1373,6 +1373,49 @@
     }
 
     /* ══════════════════════════════
+       DASHBOARD & RECENT ACTIONS
+    ══════════════════════════════ */
+    #recent-actions-module ul {
+        padding: 0 !important;
+        margin: 0 !important;
+        list-style: none !important;
+    }
+    #recent-actions-module li {
+        padding: 10px 14px !important;
+        border-bottom: 1px solid var(--border-color) !important;
+        font-size: 0.85rem !important;
+        color: var(--text-dark) !important;
+        transition: background 0.15s ease !important;
+    }
+    #recent-actions-module li:hover {
+        background: var(--rose-pale) !important;
+    }
+    #recent-actions-module .mini {
+        color: var(--text-muted) !important;
+        font-size: 0.78rem !important;
+    }
+    #content-main .module table td a {
+        color: var(--rose-primary) !important;
+        font-weight: 500 !important;
+    }
+    #content-main .module table td a:hover {
+        color: var(--rose-deep) !important;
+    }
+
+    /* ══════════════════════════════
+       FOOTER
+    ══════════════════════════════ */
+    .main-footer,
+    #footer {
+        background: var(--card-bg) !important;
+        border-top: 1px solid var(--border-color) !important;
+        color: var(--text-muted) !important;
+        font-size: 0.82rem !important;
+        text-align: center !important;
+        padding: 12px 20px !important;
+    }
+
+    /* ══════════════════════════════
        LOGIN PAGE
     ══════════════════════════════ */
     body.login {
@@ -1680,6 +1723,11 @@
     [data-bs-theme="dark"] .add-row a:hover {
         background-color: var(--rose-primary) !important;
         color: #ffffff !important;
+    }
+    [data-bs-theme="dark"] .main-footer,
+    [data-bs-theme="dark"] #footer {
+        background: #1C1018 !important;
+        border-color: #3A2535 !important;
     }
 
 </style>
