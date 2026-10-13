@@ -367,9 +367,16 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 JAZZMIN_SETTINGS = {
     "site_title": "Siddhivinayak Admin",
     "site_header": "Siddhivinayak",
-    "site_brand": "Siddhivinayak Collection",
+    "site_brand": "Siddhivinayak",
     "welcome_sign": "Welcome to Siddhivinayak Admin",
     "copyright": "Siddhivinayak Collection Ltd",
+    # ── Logo ──────────────────────────────────────────────────────
+    # This image replaces the default circle-letter icon in the sidebar
+    "site_logo": "images/main_logo.jpg",
+    "site_logo_classes": "img-circle",
+    "login_logo": "images/main_logo.jpg",
+    "login_logo_dark": "images/main_logo.jpg",
+    # ──────────────────────────────────────────────────────────────
     "search_model": ["catalog.Product", "accounts.User"],
     "show_sidebar": True,
     "navigation_expanded": True,
