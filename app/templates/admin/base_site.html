@@ -2280,6 +2280,72 @@
         color: var(--rose-primary) !important;
     }
 
+    /* Direct Dropdowns for Attribute Name & Value */
+    .spec-cell-wrap {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        position: relative !important;
+        width: 100% !important;
+    }
+    .spec-select-enhanced {
+        background-color: #ffffff !important;
+        color: var(--text-dark) !important;
+        border: 1.5px solid var(--border-color) !important;
+        border-radius: 8px !important;
+        padding: 7px 12px !important;
+        font-size: 0.88rem !important;
+        font-weight: 500 !important;
+        cursor: pointer !important;
+        transition: all 0.2s ease !important;
+        width: 100% !important;
+        height: 38px !important;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C8426A' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e") !important;
+        background-repeat: no-repeat !important;
+        background-position: right 10px center !important;
+        background-size: 14px 14px !important;
+        padding-right: 30px !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+    }
+    .spec-select-enhanced:focus {
+        border-color: var(--rose-primary) !important;
+        box-shadow: 0 0 0 3px rgba(212, 99, 143, 0.18) !important;
+        outline: none !important;
+    }
+    .spec-custom-wrap {
+        display: flex !important;
+        align-items: center !important;
+        gap: 5px !important;
+        width: 100% !important;
+    }
+    .spec-custom-wrap input {
+        flex: 1 !important;
+        height: 38px !important;
+    }
+    .btn-spec-mode {
+        background: #ffffff !important;
+        border: 1.5px solid var(--border-color) !important;
+        border-radius: 6px !important;
+        padding: 6px 9px !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        color: var(--rose-deep) !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        height: 38px !important;
+        transition: all 0.15s ease !important;
+    }
+    .btn-spec-mode:hover {
+        background: var(--rose-blush) !important;
+        border-color: var(--rose-primary) !important;
+        color: var(--plum-dark) !important;
+    }
+
     /* ══════════════════════════════════════════════════════════════
        PRODUCT ID (SKU) VS SIZE VALIDATION & FEEDBACK
     ══════════════════════════════════════════════════════════════ */
@@ -2900,86 +2966,110 @@
             }
         }
 
-        // 2c. Enhance each row in Product Images table
+        // 2c. Enhance each row in Product Images table with Direct Color Dropdown
         imagesGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(row => {
+            const colorCell = row.querySelector('td.field-color');
             const colorInput = row.querySelector('input[name$="-color"]');
-            if (!colorInput) return;
+            if (!colorCell || !colorInput) return;
 
-            colorInput.setAttribute('list', 'product-variant-colors-list');
+            let imgColorSelect = colorCell.querySelector('.image-color-select');
+            let imgCustomWrap = colorCell.querySelector('.image-color-custom-wrap');
 
-            let pillsWrap = row.querySelector('.image-row-quick-pills');
-            if (!pillsWrap) {
-                pillsWrap = document.createElement('div');
-                pillsWrap.className = 'image-row-quick-pills';
-                colorInput.parentNode.appendChild(pillsWrap);
-            }
+            if (!imgColorSelect) {
+                const wrap = document.createElement('div');
+                wrap.className = 'spec-cell-wrap image-cell-wrap-color';
 
-            if (colors.length > 0) {
-                const curVal = colorInput.value.trim().toLowerCase();
-                pillsWrap.innerHTML = `
-                    ${colors.map(c => `
-                        <span class="image-mini-chip ${curVal === c.name.toLowerCase() ? 'active' : ''}" data-color="${c.name}">
-                            <span class="mini-dot" style="background-color: ${c.hex};"></span>
-                            <span>${c.name}</span>
-                        </span>
-                    `).join('')}
-                    <span class="image-mini-chip clear-chip ${!curVal ? 'active' : ''}" data-color="">✕ All</span>
-                `;
+                imgColorSelect = document.createElement('select');
+                imgColorSelect.className = 'form-control spec-select-enhanced image-color-select';
 
-                pillsWrap.querySelectorAll('.image-mini-chip').forEach(chip => {
-                    chip.addEventListener('click', function(e) {
-                        e.preventDefault();
-                        const picked = this.dataset.color || '';
-                        colorInput.value = picked;
-                        pillsWrap.querySelectorAll('.image-mini-chip').forEach(ch => ch.classList.remove('active'));
-                        this.classList.add('active');
+                imgCustomWrap = document.createElement('div');
+                imgCustomWrap.className = 'spec-custom-wrap image-color-custom-wrap';
+                imgCustomWrap.style.display = 'none';
+
+                const backBtn = document.createElement('button');
+                backBtn.type = 'button';
+                backBtn.className = 'btn-spec-mode';
+                backBtn.title = 'Switch back to variant colors dropdown';
+                backBtn.innerHTML = '<i class="fas fa-list"></i> List';
+
+                colorCell.appendChild(wrap);
+                wrap.appendChild(imgColorSelect);
+                wrap.appendChild(imgCustomWrap);
+
+                imgCustomWrap.appendChild(colorInput);
+                imgCustomWrap.appendChild(backBtn);
+
+                backBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    imgCustomWrap.style.display = 'none';
+                    imgColorSelect.style.display = '';
+                    imgColorSelect.value = '';
+                    colorInput.value = '';
+                });
+
+                imgColorSelect.addEventListener('change', function() {
+                    if (imgColorSelect.value === '__custom__') {
+                        imgColorSelect.style.display = 'none';
+                        imgCustomWrap.style.display = 'flex';
+                        colorInput.style.display = 'block';
+                        colorInput.value = '';
+                        colorInput.focus();
+                    } else {
+                        colorInput.value = imgColorSelect.value;
                         colorInput.dispatchEvent(new Event('input', { bubbles: true }));
                         colorInput.dispatchEvent(new Event('change', { bubbles: true }));
-                    });
-                });
-            } else {
-                pillsWrap.innerHTML = '';
-            }
-
-            if (!colorInput.dataset.imgColorWatcher) {
-                colorInput.dataset.imgColorWatcher = 'true';
-                colorInput.addEventListener('input', function() {
-                    const typed = colorInput.value.trim().toLowerCase();
-                    if (pillsWrap) {
-                        pillsWrap.querySelectorAll('.image-mini-chip').forEach(ch => {
-                            const cVal = (ch.dataset.color || '').toLowerCase();
-                            ch.classList.toggle('active', (!typed && !cVal) || (typed && typed === cVal));
-                        });
                     }
                 });
+            }
+
+            // Populate options based on current variant colors
+            let optHtml = `<option value="">Universal (All Colors)</option>`;
+            if (colors.length > 0) {
+                optHtml += `<optgroup label="Variant Colors">`;
+                colors.forEach(c => {
+                    optHtml += `<option value="${c.name}">🎨 ${c.name}</option>`;
+                });
+                optHtml += `</optgroup>`;
+            }
+            optHtml += `<option value="__custom__">✏️ + Type Custom Color...</option>`;
+            imgColorSelect.innerHTML = optHtml;
+
+            const curCol = colorInput.value.trim();
+            if (curCol) {
+                let matched = false;
+                for (let opt of imgColorSelect.options) {
+                    if (opt.value && opt.value.toLowerCase() === curCol.toLowerCase()) {
+                        imgColorSelect.value = opt.value;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (matched) {
+                    imgColorSelect.style.display = '';
+                    imgCustomWrap.style.display = 'none';
+                } else {
+                    imgColorSelect.value = '__custom__';
+                    imgColorSelect.style.display = 'none';
+                    imgCustomWrap.style.display = 'flex';
+                    colorInput.style.display = 'block';
+                }
+            } else {
+                imgColorSelect.style.display = '';
+                imgCustomWrap.style.display = 'none';
+                imgColorSelect.value = '';
             }
         });
     }
 
     // ══════════════════════════════════════════════════════════════
-    // 3. PRODUCT DETAILS (SPECIFICATIONS) SUGGESTIONS
+    // 3. PRODUCT DETAILS (SPECIFICATIONS) DIRECT SELECT DROPDOWNS
     // ══════════════════════════════════════════════════════════════
 
     function initProductSpecificationSuggestions() {
         const specGroup = document.getElementById('specifications-group');
         if (!specGroup) return;
 
-        // 3a. Global Attribute Names Datalist
-        let namesDatalist = document.getElementById('attr-names-preset-list');
-        if (!namesDatalist) {
-            namesDatalist = document.createElement('datalist');
-            namesDatalist.id = 'attr-names-preset-list';
-            document.body.appendChild(namesDatalist);
-        }
-
-        const allNames = new Set(Object.keys(SPECIFICATION_PRESETS));
-        DB_SPEC_NAMES.forEach(n => { if (n && n.trim()) allNames.add(n.trim()); });
-
-        namesDatalist.innerHTML = Array.from(allNames)
-            .map(name => `<option value="${name}">${name}</option>`)
-            .join('');
-
-        // 3b. Mount Quick Add Details Toolbar above table
+        // 3a. Mount Quick Add Details Toolbar above table
         let specToolbar = document.getElementById('quick-spec-toolbar');
         if (!specToolbar) {
             specToolbar = document.createElement('div');
@@ -3001,8 +3091,8 @@
             specToolbar.dataset.initialized = 'true';
             specToolbar.innerHTML = `
                 <div class="quick-spec-header">
-                    <span class="quick-spec-title"><i class="fas fa-sparkles"></i> Preexisting Details / Suggestions:</span>
-                    <span class="quick-spec-hint">Click any attribute below to quickly add it with ready-made options. Type freely if you need a brand new attribute.</span>
+                    <span class="quick-spec-title"><i class="fas fa-sparkles"></i> Quick Add Details:</span>
+                    <span class="quick-spec-hint">Click any shortcut button to add it, or select directly from the dropdowns in each row with zero typing!</span>
                 </div>
                 <div class="quick-spec-pills" id="quick-spec-pills">
                     ${POPULAR_ATTR_BUTTONS.map(attr => `
@@ -3016,75 +3106,258 @@
             specToolbar.querySelectorAll('.quick-spec-btn').forEach(btn => {
                 btn.addEventListener('click', function(e) {
                     e.preventDefault();
-                    const attrName = this.dataset.attr;
-                    quickAddSpecificationRow(attrName);
+                    quickAddSpecificationRow(this.dataset.attr);
                 });
             });
         }
 
-        // 3c. Enhance each Specification row with dynamic value datalist
-        specGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach((row, idx) => {
+        const popularAttrs = [
+            'Fabric', 'Pattern', 'Fit Type', 'Neck Style', 'Sleeve Length',
+            'Occasion', 'Package Contains', 'Wash Care', 'Country of Origin'
+        ];
+        const styleAttrs = [
+            'Print or Pattern Type', 'Collar', 'Sleeve Styling', 'Length',
+            'Ornamentation', 'Hemline', 'Closure Type', 'Bottom Type', 'Dupatta Included'
+        ];
+        const fabricAttrs = [
+            'Material', 'Fabric Composition', 'Inner Lining', 'Weave Type'
+        ];
+        const generalAttrs = [
+            'Manufacturer', 'Net Quantity', 'Season'
+        ];
+
+        const standardSet = new Set([...popularAttrs, ...styleAttrs, ...fabricAttrs, ...generalAttrs]);
+        const extraDbNames = DB_SPEC_NAMES.filter(n => n && !standardSet.has(n));
+
+        // 3b. Transform every row into DIRECT SELECT DROPDOWNS
+        specGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(row => {
+            const nameCell = row.querySelector('td.field-name');
+            const valueCell = row.querySelector('td.field-value');
+            const categorySelect = row.querySelector('select[name$="-category"]');
             const nameInput = row.querySelector('input[name$="-name"]');
             const valueInput = row.querySelector('input[name$="-value"]');
-            const categorySelect = row.querySelector('select[name$="-category"]');
-            if (!nameInput || !valueInput) return;
+            if (!nameCell || !valueCell || !nameInput || !valueInput) return;
 
-            nameInput.setAttribute('list', 'attr-names-preset-list');
+            // ── A. ATTRIBUTE NAME DROPDOWN ────────────────────────────
+            let nameWrap = nameCell.querySelector('.spec-cell-wrap-name');
+            let nameSelect = nameCell.querySelector('.spec-name-select');
+            let nameCustomWrap = nameCell.querySelector('.spec-name-custom-wrap');
 
-            const datalistId = 'spec-values-list-' + idx;
-            let valDatalist = document.getElementById(datalistId);
-            if (!valDatalist) {
-                valDatalist = document.createElement('datalist');
-                valDatalist.id = datalistId;
-                document.body.appendChild(valDatalist);
-            }
-            valueInput.setAttribute('list', datalistId);
+            if (!nameWrap) {
+                nameWrap = document.createElement('div');
+                nameWrap.className = 'spec-cell-wrap spec-cell-wrap-name';
 
-            function updateValuesForCurrentName() {
-                const currentName = nameInput.value.trim();
-                let matchingValues = [];
+                nameSelect = document.createElement('select');
+                nameSelect.className = 'form-control spec-select-enhanced spec-name-select';
 
-                // Look up case-insensitive in presets
-                for (let [presetKey, presetValues] of Object.entries(SPECIFICATION_PRESETS)) {
-                    if (presetKey.toLowerCase() === currentName.toLowerCase()) {
-                        matchingValues = presetValues;
-                        break;
-                    }
+                let nameOptionsHtml = `<option value="">-- Choose Attribute --</option>`;
+                nameOptionsHtml += `<optgroup label="Popular Attributes">` + popularAttrs.map(a => `<option value="${a}">${a}</option>`).join('') + `</optgroup>`;
+                nameOptionsHtml += `<optgroup label="Style & Fit">` + styleAttrs.map(a => `<option value="${a}">${a}</option>`).join('') + `</optgroup>`;
+                nameOptionsHtml += `<optgroup label="Fabric & Care">` + fabricAttrs.map(a => `<option value="${a}">${a}</option>`).join('') + `</optgroup>`;
+                nameOptionsHtml += `<optgroup label="General & Brand">` + generalAttrs.map(a => `<option value="${a}">${a}</option>`).join('') + `</optgroup>`;
+                if (extraDbNames.length > 0) {
+                    nameOptionsHtml += `<optgroup label="Other Attributes">` + extraDbNames.map(a => `<option value="${a}">${a}</option>`).join('') + `</optgroup>`;
                 }
+                nameOptionsHtml += `<option value="__custom__">✏️ + Type New / Custom Attribute...</option>`;
+                nameSelect.innerHTML = nameOptionsHtml;
 
-                if (matchingValues.length === 0 && DB_SPEC_VALUES.length > 0) {
-                    matchingValues = DB_SPEC_VALUES.slice(0, 30);
-                }
+                nameCustomWrap = document.createElement('div');
+                nameCustomWrap.className = 'spec-custom-wrap spec-name-custom-wrap';
+                nameCustomWrap.style.display = 'none';
 
-                valDatalist.innerHTML = matchingValues
-                    .map(v => `<option value="${v}">${v}</option>`)
-                    .join('');
+                const nameBackBtn = document.createElement('button');
+                nameBackBtn.type = 'button';
+                nameBackBtn.className = 'btn-spec-mode';
+                nameBackBtn.title = 'Switch back to preset list';
+                nameBackBtn.innerHTML = '<i class="fas fa-list"></i> List';
 
-                // Auto-match detail category if not already set
-                if (categorySelect && (!categorySelect.value || categorySelect.value === '')) {
-                    const expectedCat = ATTR_CATEGORY_MAP[currentName];
-                    if (expectedCat) {
-                        for (let opt of categorySelect.options) {
-                            if (opt.text.toLowerCase().includes(expectedCat.toLowerCase())) {
-                                categorySelect.value = opt.value;
-                                break;
+                nameCell.appendChild(nameWrap);
+                nameWrap.appendChild(nameSelect);
+                nameWrap.appendChild(nameCustomWrap);
+
+                nameCustomWrap.appendChild(nameInput);
+                nameCustomWrap.appendChild(nameBackBtn);
+
+                nameBackBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    nameCustomWrap.style.display = 'none';
+                    nameSelect.style.display = '';
+                    nameSelect.value = '';
+                    nameInput.value = '';
+                    updateValueOptions();
+                });
+
+                nameSelect.addEventListener('change', function() {
+                    if (nameSelect.value === '__custom__') {
+                        nameSelect.style.display = 'none';
+                        nameCustomWrap.style.display = 'flex';
+                        nameInput.style.display = 'block';
+                        nameInput.value = '';
+                        nameInput.focus();
+                    } else {
+                        nameInput.value = nameSelect.value;
+                        nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+                        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+
+                        // Auto-select category
+                        if (categorySelect && (!categorySelect.value || categorySelect.value === '')) {
+                            const expectedCat = ATTR_CATEGORY_MAP[nameSelect.value];
+                            if (expectedCat) {
+                                for (let opt of categorySelect.options) {
+                                    if (opt.text.toLowerCase().includes(expectedCat.toLowerCase())) {
+                                        categorySelect.value = opt.value;
+                                        break;
+                                    }
+                                }
                             }
                         }
                     }
+                    updateValueOptions();
+                });
+
+                nameInput.addEventListener('input', function() {
+                    updateValueOptions();
+                });
+            }
+
+            // Sync initial state of Attribute Name
+            const currentNameVal = nameInput.value.trim();
+            if (currentNameVal) {
+                let foundMatch = false;
+                for (let opt of nameSelect.options) {
+                    if (opt.value && opt.value.toLowerCase() === currentNameVal.toLowerCase()) {
+                        nameSelect.value = opt.value;
+                        foundMatch = true;
+                        break;
+                    }
+                }
+                if (foundMatch) {
+                    nameSelect.style.display = '';
+                    nameCustomWrap.style.display = 'none';
+                } else {
+                    nameSelect.value = '__custom__';
+                    nameSelect.style.display = 'none';
+                    nameCustomWrap.style.display = 'flex';
+                    nameInput.style.display = 'block';
+                }
+            } else {
+                nameSelect.style.display = '';
+                nameCustomWrap.style.display = 'none';
+                nameSelect.value = '';
+            }
+
+            // ── B. ATTRIBUTE VALUE DROPDOWN ───────────────────────────
+            let valWrap = valueCell.querySelector('.spec-cell-wrap-val');
+            let valSelect = valueCell.querySelector('.spec-value-select');
+            let valCustomWrap = valueCell.querySelector('.spec-value-custom-wrap');
+
+            if (!valWrap) {
+                valWrap = document.createElement('div');
+                valWrap.className = 'spec-cell-wrap spec-cell-wrap-val';
+
+                valSelect = document.createElement('select');
+                valSelect.className = 'form-control spec-select-enhanced spec-value-select';
+
+                valCustomWrap = document.createElement('div');
+                valCustomWrap.className = 'spec-custom-wrap spec-value-custom-wrap';
+                valCustomWrap.style.display = 'none';
+
+                const valBackBtn = document.createElement('button');
+                valBackBtn.type = 'button';
+                valBackBtn.className = 'btn-spec-mode';
+                valBackBtn.title = 'Switch back to dropdown list';
+                valBackBtn.innerHTML = '<i class="fas fa-list"></i> List';
+
+                valueCell.appendChild(valWrap);
+                valWrap.appendChild(valSelect);
+                valWrap.appendChild(valCustomWrap);
+
+                valCustomWrap.appendChild(valueInput);
+                valCustomWrap.appendChild(valBackBtn);
+
+                valBackBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    valCustomWrap.style.display = 'none';
+                    valSelect.style.display = '';
+                    valSelect.value = '';
+                    valueInput.value = '';
+                });
+
+                valSelect.addEventListener('change', function() {
+                    if (valSelect.value === '__custom__') {
+                        valSelect.style.display = 'none';
+                        valCustomWrap.style.display = 'flex';
+                        valueInput.style.display = 'block';
+                        valueInput.value = '';
+                        valueInput.focus();
+                    } else {
+                        valueInput.value = valSelect.value;
+                        valueInput.dispatchEvent(new Event('input', { bubbles: true }));
+                        valueInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+            }
+
+            function updateValueOptions() {
+                const effectiveName = (nameSelect.style.display !== 'none' ? nameSelect.value : nameInput.value).trim();
+                let matchingValues = [];
+
+                if (effectiveName) {
+                    for (let [presetKey, presetValues] of Object.entries(SPECIFICATION_PRESETS)) {
+                        if (presetKey.toLowerCase() === effectiveName.toLowerCase()) {
+                            matchingValues = presetValues;
+                            break;
+                        }
+                    }
+                }
+
+                let valOptionsHtml = '';
+                if (!effectiveName) {
+                    valOptionsHtml = `<option value="">-- Choose Attribute First --</option>`;
+                } else if (matchingValues.length > 0) {
+                    valOptionsHtml = `<option value="">-- Choose ${effectiveName} --</option>`;
+                    matchingValues.forEach(v => {
+                        valOptionsHtml += `<option value="${v}">${v}</option>`;
+                    });
+                } else {
+                    valOptionsHtml = `<option value="">-- Choose ${effectiveName} --</option>`;
+                    if (DB_SPEC_VALUES.length > 0) {
+                        DB_SPEC_VALUES.slice(0, 30).forEach(v => {
+                            valOptionsHtml += `<option value="${v}">${v}</option>`;
+                        });
+                    }
+                }
+                valOptionsHtml += `<option value="__custom__">✏️ + Type New / Custom Value...</option>`;
+                valSelect.innerHTML = valOptionsHtml;
+
+                // Sync value selection
+                const curVal = valueInput.value.trim();
+                if (curVal) {
+                    let hasMatch = false;
+                    for (let opt of valSelect.options) {
+                        if (opt.value && opt.value.toLowerCase() === curVal.toLowerCase()) {
+                            valSelect.value = opt.value;
+                            hasMatch = true;
+                            break;
+                        }
+                    }
+                    if (hasMatch) {
+                        valSelect.style.display = '';
+                        valCustomWrap.style.display = 'none';
+                    } else {
+                        valSelect.value = '__custom__';
+                        valSelect.style.display = 'none';
+                        valCustomWrap.style.display = 'flex';
+                        valueInput.style.display = 'block';
+                    }
+                } else {
+                    valSelect.style.display = '';
+                    valCustomWrap.style.display = 'none';
+                    valSelect.value = '';
                 }
             }
 
-            if (!nameInput.dataset.specWatcher) {
-                nameInput.dataset.specWatcher = 'true';
-                nameInput.addEventListener('input', updateValuesForCurrentName);
-                nameInput.addEventListener('change', updateValuesForCurrentName);
-                nameInput.addEventListener('focus', updateValuesForCurrentName);
-            }
-
-            // Initial population
-            if (nameInput.value.trim()) {
-                updateValuesForCurrentName();
-            }
+            updateValueOptions();
         });
     }
 
@@ -3112,17 +3385,23 @@
         }
 
         if (targetRow) {
+            initProductSpecificationSuggestions();
+            const nameSelect = targetRow.querySelector('.spec-name-select');
             const nameInput = targetRow.querySelector('input[name$="-name"]');
-            const valueInput = targetRow.querySelector('input[name$="-value"]');
-            if (nameInput) {
+            const valSelect = targetRow.querySelector('.spec-value-select');
+
+            if (nameSelect) {
+                nameSelect.value = attrName;
+                nameSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            } else if (nameInput) {
                 nameInput.value = attrName;
                 nameInput.dispatchEvent(new Event('input', { bubbles: true }));
                 nameInput.dispatchEvent(new Event('change', { bubbles: true }));
             }
-            if (valueInput) {
-                valueInput.focus();
+
+            if (valSelect) {
+                valSelect.focus();
             }
-            initProductSpecificationSuggestions();
         }
     }
 

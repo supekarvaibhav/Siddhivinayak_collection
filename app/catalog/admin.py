@@ -101,8 +101,7 @@ class ProductImageForm(forms.ModelForm):
         fields = '__all__'
         widgets = {
             'color': forms.TextInput(attrs={
-                'list': 'product-variant-colors-list',
-                'placeholder': _('Select variant color or type custom...'),
+                'placeholder': _('Type custom color (or pick from dropdown)...'),
                 'class': 'form-control product-image-color-input',
             }),
         }
@@ -137,12 +136,11 @@ class ProductSpecificationForm(forms.ModelForm):
         fields = '__all__'
         widgets = {
             'name': forms.TextInput(attrs={
-                'list': 'attr-names-preset-list',
-                'placeholder': _('e.g. Fabric, Pattern, Fit Type, Neck Style...'),
+                'placeholder': _('Type custom attribute (or pick from dropdown)...'),
                 'class': 'form-control spec-name-input',
             }),
             'value': forms.TextInput(attrs={
-                'placeholder': _('e.g. Pure Cotton, Floral, Regular Fit...'),
+                'placeholder': _('Type custom value (or pick from dropdown)...'),
                 'class': 'form-control spec-value-input',
             }),
         }
