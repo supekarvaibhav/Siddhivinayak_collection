@@ -191,8 +191,6 @@
                 {% endif %}
             </div>
 
-            <p class="text-muted text-base sm:text-lg mb-8 leading-relaxed">{{ product.description|linebreaksbr }}</p>
-
             <form hx-post="{% url 'cart:add' %}" hx-target="#toast-container" hx-swap="beforeend" class="mt-auto">
                 {% csrf_token %}
                 <input type="hidden" name="variant_id" :value="variantId">
@@ -274,6 +272,77 @@
                     <span class="flex items-center gap-2"><i class="bi bi-truck text-brand text-lg"></i> {% trans "Free Delivery over ₹999" %}</span>
                 </div>
             </form>
+
+            <!-- Product Details Section (Structured Specifications Grid + Paragraph Description) -->
+            {% if product.has_specifications or product.clean_description %}
+            <div class="mt-8 rounded-3xl p-6 shadow-sm transition-all"
+                 style="background-color: #ffffff; border: 1.5px solid #F3CFDB; box-shadow: 0 4px 20px -2px rgba(61, 43, 51, 0.06);"
+                 x-data="{ detailsOpen: true }">
+                <!-- Header with Accordion Toggle -->
+                <button type="button" 
+                        @click="detailsOpen = !detailsOpen" 
+                        class="w-full flex items-center justify-between text-left group focus:outline-none">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full" style="background-color: #D4638F;"></span>
+                        <h3 class="text-lg font-bold tracking-tight" style="color: #3D2B33;">
+                            {% trans "Product details" %}
+                        </h3>
+                    </div>
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center transition-colors"
+                         style="background-color: #FDF2F4;">
+                        <i class="bi bi-chevron-up text-xs transition-transform duration-200"
+                           style="color: #B84872;"
+                           :class="{ 'rotate-180': !detailsOpen }"></i>
+                    </div>
+                </button>
+
+                <!-- Details Body -->
+                <div x-show="detailsOpen" 
+                     x-transition:enter="transition ease-out duration-200" 
+                     x-transition:enter-start="opacity-0 -translate-y-2" 
+                     x-transition:enter-end="opacity-100 translate-y-0" 
+                     class="pt-5 mt-4"
+                     style="border-top: 1px solid #F3CFDB;">
+                    
+                    <!-- Specifications 2-Column Grid -->
+                    {% if product.has_specifications %}
+                        {% for group in product.grouped_specifications %}
+                            {% if group.name %}
+                            <div class="my-3 flex items-center gap-2">
+                                <span style="background-color: #FFF0F5; color: #B84872; border: 1px solid #F8D7E3; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 10px; border-radius: 6px;">
+                                    {{ group.name }}
+                                </span>
+                            </div>
+                            {% endif %}
+                            <div class="grid grid-cols-2 gap-x-6 gap-y-4 my-3">
+                                {% for spec in group.specs %}
+                                <div class="flex flex-col">
+                                    <span style="color: #8B7E82; font-size: 12px; font-weight: 500; text-transform: capitalize; margin-bottom: 2px;">
+                                        {{ spec.name }}
+                                    </span>
+                                    <span style="color: #2E1F26; font-size: 15px; font-weight: 700; word-break: break-word;">
+                                        {{ spec.value }}
+                                    </span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Divider between Specifications and Description Paragraph -->
+                    {% if product.has_specifications and product.clean_description %}
+                    <div style="border-top: 1px solid #F3CFDB; margin: 20px 0;"></div>
+                    {% endif %}
+
+                    <!-- Formatted Narrative Description / Key Features -->
+                    {% if product.clean_description %}
+                    <div style="color: #4A3B43; font-size: 14.5px; line-height: 1.7; font-weight: 400;" class="space-y-3">
+                        {{ product.clean_description|linebreaksbr }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
 

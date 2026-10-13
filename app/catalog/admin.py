@@ -4,7 +4,10 @@ from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from import_export.admin import ImportExportModelAdmin
 from modeltranslation.admin import TranslationAdmin
-from .models import Category, Product, ProductVariant, ProductImage, ProductVideo, Brand
+from .models import (
+    Category, Product, ProductVariant, ProductImage, ProductVideo, Brand,
+    ProductDetailCategory, ProductSpecification
+)
 from .resources import ProductResource, ProductVariantResource
 
 # ── Custom Forms ──────────────────────────────
@@ -73,6 +76,33 @@ class ProductVideoInline(admin.TabularInline):
     fields = ('video', 'title', 'display_order')
 
 
+class ProductSpecificationInline(admin.TabularInline):
+    """Inline for adding structured product details / specifications."""
+    model = ProductSpecification
+    extra = 3
+    fields = ('category', 'name', 'value', 'display_order')
+    verbose_name = _('Product Detail / Specification')
+    verbose_name_plural = _('Product Details (e.g. Color, Material, Fit, Occasion)')
+
+
+# ── Product Detail Category Admin ─────────────
+
+@admin.register(ProductDetailCategory)
+class ProductDetailCategoryAdmin(admin.ModelAdmin):
+    """
+    Allows admin to view, create and organize detail categories
+    (e.g., General Details, Fabric & Care, Style & Fit, Dimensions).
+    """
+    list_display = ('name', 'display_order', 'specifications_count')
+    list_editable = ('display_order',)
+    search_fields = ('name',)
+    ordering = ('display_order', 'name')
+
+    def specifications_count(self, obj):
+        return obj.specifications.count()
+    specifications_count.short_description = _('Specifications Using This')
+
+
 # ── Category Admin ───────────────────────────
 
 @admin.register(Category)
@@ -122,9 +152,59 @@ class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
         }),
     )
 
-    inlines = [ProductVariantInline, ProductImageInline, ProductVideoInline]
+    inlines = [ProductSpecificationInline, ProductVariantInline, ProductImageInline, ProductVideoInline]
 
-    actions = ['activate_products', 'deactivate_products', 'mark_featured']
+    actions = [
+        'activate_products', 'deactivate_products', 'mark_featured',
+        'extract_specifications_from_description'
+    ]
+
+    @admin.action(description=_('Extract specifications from description into Product Details'))
+    def extract_specifications_from_description(self, request, queryset):
+        """
+        Parses 'Key: Value' lines from description into structured ProductSpecification
+        objects and cleans up the description paragraph.
+        """
+        import re
+        total_extracted = 0
+        default_cat, _ = ProductDetailCategory.objects.get_or_create(
+            name='General Details', defaults={'display_order': 0}
+        )
+        for product in queryset:
+            if not product.description:
+                continue
+            lines = product.description.splitlines()
+            remaining_lines = []
+            extracted_for_prod = 0
+            
+            for line in lines:
+                stripped = line.strip()
+                if not stripped:
+                    remaining_lines.append('')
+                    continue
+                if stripped.lower() in ['product details', 'top highlights', 'about this item', 'additional information']:
+                    continue
+                m = re.match(r'^([^:\n\r]{2,40}):\s*(.+)$', stripped)
+                if m and len(m.group(1).strip()) < 35 and len(m.group(2).strip()) < 150 and not m.group(1).lower().startswith('http'):
+                    name = m.group(1).strip()
+                    val = m.group(2).strip()
+                    ProductSpecification.objects.get_or_create(
+                        product=product,
+                        name=name,
+                        defaults={'value': val, 'category': default_cat, 'display_order': extracted_for_prod}
+                    )
+                    extracted_for_prod += 1
+                else:
+                    remaining_lines.append(line)
+            
+            if extracted_for_prod > 0:
+                clean_desc = '\n'.join(remaining_lines).strip()
+                clean_desc = re.sub(r'\n{3,}', '\n\n', clean_desc)
+                product.description = clean_desc
+                product.save(update_fields=['description'])
+                total_extracted += extracted_for_prod
+        
+        self.message_user(request, f"Successfully extracted {total_extracted} specifications across selected products.")
 
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
