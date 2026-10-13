@@ -91,6 +91,11 @@ class Order(models.Model):
         null=True, blank=True, verbose_name=_('coupon used')
     )
 
+    # Email notification tracking
+    confirmation_email_sent = models.BooleanField(
+        _('confirmation email sent'), default=False
+    )
+
     created_at = models.DateTimeField(_('ordered at'), auto_now_add=True)
     updated_at = models.DateTimeField(_('last updated'), auto_now=True)
 
@@ -126,6 +131,20 @@ class Order(models.Model):
             parts.append(self.address_line_2)
         parts.append(f'{self.city}, {self.state} - {self.pincode}')
         return ', '.join(parts)
+
+    @property
+    def customer_email(self):
+        """Returns the customer's effective email address for notifications."""
+        if self.email and self.email.strip():
+            return self.email.strip()
+        if self.user and getattr(self.user, 'email', None):
+            return self.user.email.strip()
+        return ''
+
+    def get_payment_status_display(self):
+        """Alias for template compatibility with get_status_display."""
+        return self.get_status_display()
+
 
 
 class OrderItem(models.Model):

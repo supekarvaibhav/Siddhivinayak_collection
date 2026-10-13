@@ -282,16 +282,25 @@ ADMIN_INDEX_TITLE = 'Store Management'
 
 
 
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ──────────────────────────────────────────────
 # Email Config (Brevo / Sendinblue SMTP)
-# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp-relay.brevo.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+# ──────────────────────────────────────────────
+EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST = config('EMAIL_HOST', default='smtp-relay.brevo.com')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
+EMAIL_TIMEOUT = config('EMAIL_TIMEOUT', default=10, cast=int)
 EMAIL_HOST_USER = config('BREVO_SMTP_LOGIN', default='')
 EMAIL_HOST_PASSWORD = config('BREVO_SMTP_PASSWORD', default='')
-DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@siddhivinayak.com')
+
+# In Brevo, the FROM address must be an authorized account email/sender.
+# Fallback to BREVO_SMTP_LOGIN or svcollection23@gmail.com if DEFAULT_FROM_EMAIL is not set.
+_brevo_default_from = config('BREVO_SMTP_LOGIN', default='svcollection23@gmail.com')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default=_brevo_default_from)
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+ADMIN_EMAIL = config('ADMIN_EMAIL', default='svcollection23@gmail.com')
+ADMINS = [('Siddhivinayak Store Admin', ADMIN_EMAIL)]
+EMAIL_SUBJECT_PREFIX = '[Siddhivinayak Collection] '
 
 # django-ratelimit settings
 handler429 = 'catalog.views.ratelimited_error'
