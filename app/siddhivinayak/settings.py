@@ -176,6 +176,7 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Note: staticfiles backend is set in STORAGES dict below (for Django 5.x compat)
+WHITENOISE_MANIFEST_STRICT = False
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Media files (Cloudinary)
@@ -366,9 +367,16 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 JAZZMIN_SETTINGS = {
     "site_title": "Siddhivinayak Admin",
     "site_header": "Siddhivinayak",
-    "site_brand": "Siddhivinayak Collection",
+    "site_brand": "Siddhivinayak",
     "welcome_sign": "Welcome to Siddhivinayak Admin",
     "copyright": "Siddhivinayak Collection Ltd",
+    # ── Logo ──────────────────────────────────────────────────────
+    # This image replaces the default circle-letter icon in the sidebar
+    "site_logo": "images/main_logo.jpg",
+    "site_logo_classes": "img-circle",
+    "login_logo": "images/main_logo.jpg",
+    "login_logo_dark": "images/main_logo.jpg",
+    # ──────────────────────────────────────────────────────────────
     "search_model": ["catalog.Product", "accounts.User"],
     "show_sidebar": True,
     "navigation_expanded": True,
@@ -392,14 +400,15 @@ JAZZMIN_SETTINGS = {
     },
     "default_icon_parents": "fas fa-chevron-circle-right",
     "default_icon_children": "fas fa-circle",
-    "related_modal_active": True,
-    "show_ui_builder": True,
+    "related_modal_active": False,
+    "show_ui_builder": False,
     "order_with_respect_to": ["catalog", "orders", "offers", "accounts", "socialaccount", "auth"],
 }
 
 JAZZMIN_UI_TWEAKS = {
     "theme": "lumen",
     "dark_mode_theme": "darkly",
+    "default_theme_mode": "light",
 }
 
 

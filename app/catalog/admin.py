@@ -81,8 +81,8 @@ class ProductSpecificationInline(admin.TabularInline):
     model = ProductSpecification
     extra = 3
     fields = ('category', 'name', 'value', 'display_order')
-    verbose_name = _('Product Detail / Specification')
-    verbose_name_plural = _('Product Details (e.g. Color, Material, Fit, Occasion)')
+    verbose_name = _('Product Detail')
+    verbose_name_plural = _('Product Details')
 
 
 # ── Product Detail Category Admin ─────────────
