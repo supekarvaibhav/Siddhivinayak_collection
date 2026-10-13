@@ -1178,9 +1178,10 @@
 
     /* Specific Tabular Column Proportions */
     .tabular th.column-sku, .tabular td.field-sku { min-width: 130px !important; width: 140px !important; }
-    .tabular th.column-size, .tabular td.field-size { min-width: 110px !important; width: 120px !important; }
-    .tabular th.column-color, .tabular td.field-color { min-width: 120px !important; width: 130px !important; }
-    .tabular th.column-color_code, .tabular td.field-color_code { min-width: 105px !important; width: 115px !important; }
+    .tabular th.column-size, .tabular td.field-size { min-width: 175px !important; width: 185px !important; white-space: nowrap !important; }
+    .tabular td.field-size select { display: inline-block !important; width: calc(100% - 65px) !important; min-width: 85px !important; }
+    .tabular th.column-color, .tabular td.field-color { min-width: 130px !important; width: 140px !important; }
+    .tabular th.column-color_code, .tabular td.field-color_code { min-width: 145px !important; width: 155px !important; }
     .tabular th.column-stock, .tabular td.field-stock { min-width: 90px !important; width: 100px !important; }
     .tabular th.column-price_override, .tabular td.field-price_override { min-width: 110px !important; width: 120px !important; }
     .tabular th.column-weight_kg, .tabular td.field-weight_kg { min-width: 90px !important; width: 100px !important; }
@@ -1730,6 +1731,360 @@
         border-color: #3A2535 !important;
     }
 
+    /* ══════════════════════════════════════════════════════════════
+       COLOR PICKER SWATCH & CIRCLE WIDGET
+    ══════════════════════════════════════════════════════════════ */
+    .color-picker-widget-wrap {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        width: 100% !important;
+    }
+    .color-swatch-circle {
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        border-radius: 50% !important;
+        border: 2px solid #D8C0D0 !important;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12) !important;
+        cursor: pointer !important;
+        position: relative !important;
+        overflow: hidden !important;
+        flex-shrink: 0 !important;
+        background: conic-gradient(from 0deg, red, yellow, lime, aqua, blue, magenta, red);
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease !important;
+    }
+    .color-swatch-circle:hover {
+        transform: scale(1.12) !important;
+        box-shadow: 0 3px 10px rgba(200, 66, 106, 0.35) !important;
+        border-color: var(--rose-primary) !important;
+    }
+    .color-swatch-circle.has-color {
+        background-image: none !important;
+    }
+    .color-native-picker {
+        position: absolute !important;
+        top: -10px !important;
+        left: -10px !important;
+        width: 50px !important;
+        height: 50px !important;
+        opacity: 0 !important;
+        cursor: pointer !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+    }
+    .color-hex-text,
+    .color-picker-widget-wrap input[type="text"] {
+        flex: 1 !important;
+        min-width: 65px !important;
+        text-transform: uppercase !important;
+        font-family: monospace, sans-serif !important;
+        font-weight: 600 !important;
+        font-size: 0.84rem !important;
+        letter-spacing: 0.5px !important;
+        padding: 6px 8px !important;
+        height: 36px !important;
+    }
+
+    /* Row Quick "+ Color" Button */
+    .btn-quick-add-color {
+        background: linear-gradient(135deg, var(--rose-blush) 0%, #FFFFFF 100%) !important;
+        border: 1.5px solid var(--rose-primary) !important;
+        color: var(--rose-deep) !important;
+        font-size: 0.72rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.3px !important;
+        padding: 4px 7px !important;
+        border-radius: 6px !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 3px !important;
+        transition: all 0.15s ease !important;
+        margin-left: 4px !important;
+        vertical-align: middle !important;
+    }
+    .btn-quick-add-color:hover {
+        background: var(--rose-primary) !important;
+        color: #ffffff !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 2px 6px rgba(200, 66, 106, 0.25) !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       BATCH VARIANT GENERATOR CARD
+    ══════════════════════════════════════════════════════════════ */
+    .quick-variant-card {
+        background: linear-gradient(135deg, #FFFFFF 0%, var(--rose-pale) 100%) !important;
+        border: 1.5px solid var(--border-color) !important;
+        border-radius: 14px !important;
+        padding: 18px 22px !important;
+        margin-bottom: 20px !important;
+        box-shadow: 0 4px 18px rgba(200, 66, 106, 0.08) !important;
+    }
+    .qvg-header {
+        margin-bottom: 14px !important;
+    }
+    .qvg-title-group {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        margin-bottom: 4px !important;
+    }
+    .qvg-badge {
+        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
+        color: #ffffff !important;
+        font-size: 0.7rem !important;
+        font-weight: 800 !important;
+        padding: 3px 8px !important;
+        border-radius: 20px !important;
+        letter-spacing: 0.8px !important;
+    }
+    .qvg-title {
+        color: var(--plum-dark) !important;
+        font-family: 'Playfair Display', Georgia, serif !important;
+        font-weight: 700 !important;
+        font-size: 1.15rem !important;
+        margin: 0 !important;
+    }
+    .qvg-subtitle {
+        color: var(--text-muted) !important;
+        font-size: 0.83rem !important;
+        margin: 0 !important;
+    }
+    .qvg-grid {
+        display: grid !important;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)) !important;
+        gap: 12px !important;
+        margin-bottom: 16px !important;
+        background: #ffffff !important;
+        padding: 14px 16px !important;
+        border-radius: 10px !important;
+        border: 1px solid var(--border-color) !important;
+    }
+    .qvg-field label {
+        display: block !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        color: var(--plum-dark) !important;
+        margin-bottom: 5px !important;
+    }
+    .qvg-field .form-control {
+        height: 38px !important;
+        border-radius: 8px !important;
+        border: 1.5px solid var(--border-color) !important;
+        padding: 6px 12px !important;
+        font-size: 0.88rem !important;
+    }
+    .qvg-colors-section {
+        background: #ffffff !important;
+        padding: 16px !important;
+        border-radius: 10px !important;
+        border: 1px solid var(--border-color) !important;
+        margin-bottom: 16px !important;
+    }
+    .qvg-section-label {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        font-size: 0.82rem !important;
+        font-weight: 700 !important;
+        color: var(--plum-dark) !important;
+        margin-bottom: 10px !important;
+    }
+    .qvg-hint {
+        font-weight: 500 !important;
+        font-size: 0.75rem !important;
+        color: var(--text-muted) !important;
+    }
+    .qvg-preset-chips {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        margin-bottom: 14px !important;
+    }
+    .qvg-chip {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        background: var(--rose-pale) !important;
+        border: 1.5px solid var(--border-color) !important;
+        border-radius: 20px !important;
+        padding: 6px 12px !important;
+        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+        color: var(--text-dark) !important;
+        cursor: pointer !important;
+        transition: all 0.15s ease !important;
+        user-select: none !important;
+    }
+    .qvg-chip:hover {
+        background: var(--rose-blush) !important;
+        border-color: var(--rose-primary) !important;
+        transform: translateY(-1px) !important;
+    }
+    .qvg-chip.active {
+        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
+        color: #ffffff !important;
+        border-color: var(--rose-deep) !important;
+        box-shadow: 0 3px 8px rgba(200, 66, 106, 0.3) !important;
+    }
+    .qvg-chip-circle {
+        width: 14px !important;
+        height: 14px !important;
+        border-radius: 50% !important;
+        border: 1px solid rgba(0, 0, 0, 0.25) !important;
+        flex-shrink: 0 !important;
+    }
+    .qvg-custom-color-row {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        margin-bottom: 14px !important;
+        flex-wrap: wrap !important;
+    }
+    .qvg-custom-color-row input[type="text"] {
+        flex: 1 !important;
+        max-width: 320px !important;
+        min-width: 180px !important;
+        height: 38px !important;
+        border-radius: 8px !important;
+    }
+    .qvg-selection-tray {
+        background: var(--rose-blush) !important;
+        border: 1px dashed var(--rose-primary) !important;
+        border-radius: 8px !important;
+        padding: 10px 14px !important;
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+    .qvg-tray-label {
+        font-size: 0.8rem !important;
+        font-weight: 700 !important;
+        color: var(--rose-deep) !important;
+    }
+    .qvg-tray-chip {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        background: #ffffff !important;
+        border: 1px solid var(--rose-primary) !important;
+        border-radius: 14px !important;
+        padding: 4px 10px !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        color: var(--plum-dark) !important;
+    }
+    .qvg-tray-chip .remove-chip {
+        cursor: pointer !important;
+        color: var(--danger) !important;
+        font-weight: 800 !important;
+        margin-left: 2px !important;
+    }
+    .qvg-empty-msg {
+        font-size: 0.8rem !important;
+        color: var(--text-muted) !important;
+        font-style: italic !important;
+    }
+    .qvg-actions {
+        display: flex !important;
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 12px !important;
+    }
+    .qvg-btn-generate {
+        background: linear-gradient(135deg, var(--rose-deep) 0%, var(--rose-primary) 100%) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 0.88rem !important;
+        letter-spacing: 0.4px !important;
+        padding: 10px 22px !important;
+        border-radius: 8px !important;
+        border: none !important;
+        box-shadow: 0 4px 14px rgba(200, 66, 106, 0.3) !important;
+        transition: all 0.2s ease !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+    .qvg-btn-generate:hover {
+        background: linear-gradient(135deg, #B03258 0%, var(--rose-deep) 100%) !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 6px 18px rgba(200, 66, 106, 0.45) !important;
+    }
+    .qvg-btn-clear {
+        border-radius: 8px !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        padding: 8px 16px !important;
+        border: 1.5px solid var(--border-color) !important;
+        background: #ffffff !important;
+        color: var(--text-muted) !important;
+    }
+    .qvg-btn-clear:hover {
+        background: var(--rose-blush) !important;
+        color: var(--rose-deep) !important;
+    }
+    .qvg-status-msg {
+        font-size: 0.85rem !important;
+        font-weight: 600 !important;
+        margin-left: 6px !important;
+    }
+    .row-just-added {
+        animation: highlightRow 2.5s ease-out !important;
+    }
+    @keyframes highlightRow {
+        0% { background-color: #FEE8F0 !important; }
+        50% { background-color: #FDE0EC !important; }
+        100% { background-color: transparent !important; }
+    }
+
+    /* Dark mode adjustments for generator */
+    [data-bs-theme="dark"] .quick-variant-card {
+        background: #1C121A !important;
+        border-color: #3A2535 !important;
+    }
+    [data-bs-theme="dark"] .qvg-grid,
+    [data-bs-theme="dark"] .qvg-colors-section {
+        background: #170E15 !important;
+        border-color: #3A2535 !important;
+    }
+    [data-bs-theme="dark"] .qvg-title {
+        color: #F0E0EA !important;
+    }
+    [data-bs-theme="dark"] .qvg-field label,
+    [data-bs-theme="dark"] .qvg-section-label {
+        color: #E8D0DA !important;
+    }
+    [data-bs-theme="dark"] .qvg-chip {
+        background: #251622 !important;
+        border-color: #4A2E40 !important;
+        color: #E8D0DA !important;
+    }
+    [data-bs-theme="dark"] .qvg-selection-tray {
+        background: #20131D !important;
+        border-color: var(--rose-primary) !important;
+    }
+    [data-bs-theme="dark"] .qvg-tray-chip {
+        background: #170E15 !important;
+        color: #F0E0EA !important;
+        border-color: var(--rose-primary) !important;
+    }
+    [data-bs-theme="dark"] .color-swatch-circle {
+        border-color: #553348 !important;
+    }
+    [data-bs-theme="dark"] .btn-quick-add-color {
+        background: #251622 !important;
+        color: #F2A7C0 !important;
+        border-color: #E07AA5 !important;
+    }
+
 </style>
 {% endblock %}
 
@@ -1740,4 +2095,594 @@
         <span class="site-title-text">Siddhivinayak Admin</span>
     </a>
 </h1>
+{% endblock %}
+
+{% block extrajs %}
+{{ block.super }}
+<script>
+(function() {
+    'use strict';
+
+    // Fashion & garment color map for intelligent auto-detection
+    const FASHION_COLORS = {
+        'white': '#FFFFFF', 'off white': '#FAF9F6', 'off-white': '#FAF9F6', 'ivory': '#FFFFF0', 'cream': '#FFFDD0',
+        'black': '#000000', 'jet black': '#0A0A0A',
+        'red': '#E50914', 'dark red': '#8B0000', 'crimson': '#DC143C',
+        'maroon': '#800000', 'wine': '#722F37', 'burgundy': '#800020',
+        'blue': '#0066CC', 'navy': '#000080', 'navy blue': '#000080', 'royal blue': '#4169E1', 'sky blue': '#87CEEB', 'baby blue': '#89CFF0',
+        'cyan': '#00FFFF', 'teal': '#008080', 'turquoise': '#40E0D0',
+        'green': '#2E7D32', 'dark green': '#006400', 'bottle green': '#004225', 'olive': '#808000', 'olive green': '#556B2F',
+        'mint': '#98FF98', 'mint green': '#98FF98', 'emerald': '#50C878', 'emerald green': '#50C878', 'lime': '#00FF00',
+        'yellow': '#FFD700', 'mustard': '#FFDB58', 'lemon': '#FFF44F', 'lemon yellow': '#FFF44F',
+        'pink': '#FF69B4', 'baby pink': '#F4C2C2', 'light pink': '#FFB6C1', 'hot pink': '#FF1493', 'rose': '#E07AA5',
+        'peach': '#FFE5B4', 'magenta': '#FF00FF', 'fuchsia': '#FF00FF',
+        'purple': '#800080', 'lavender': '#E6E6FA', 'violet': '#8A2BE2', 'lilac': '#C8A2C8',
+        'orange': '#FF8C00', 'rust': '#B7410E', 'coral': '#FF7F50',
+        'brown': '#8B4513', 'chocolate': '#7B3F00', 'coffee': '#6F4E37', 'tan': '#D2B48C',
+        'beige': '#F5F5DC', 'khaki': '#F0E68C',
+        'grey': '#808080', 'gray': '#808080', 'light grey': '#D3D3D3', 'dark grey': '#A9A9A9', 'charcoal': '#36454F', 'silver': '#C0C0C0',
+        'gold': '#D4AF37', 'golden': '#FFD700', 'copper': '#B87333', 'bronze': '#CD7F32'
+    };
+
+    const POPULAR_PRESETS = [
+        { name: 'White', hex: '#FFFFFF' },
+        { name: 'Black', hex: '#000000' },
+        { name: 'Red', hex: '#E50914' },
+        { name: 'Maroon', hex: '#800000' },
+        { name: 'Navy Blue', hex: '#000080' },
+        { name: 'Royal Blue', hex: '#4169E1' },
+        { name: 'Sky Blue', hex: '#87CEEB' },
+        { name: 'Pink', hex: '#FF69B4' },
+        { name: 'Peach', hex: '#FFE5B4' },
+        { name: 'Mustard', hex: '#FFDB58' },
+        { name: 'Olive Green', hex: '#556B2F' },
+        { name: 'Bottle Green', hex: '#004225' },
+        { name: 'Beige', hex: '#F5F5DC' },
+        { name: 'Grey', hex: '#808080' },
+        { name: 'Lavender', hex: '#E6E6FA' },
+        { name: 'Brown', hex: '#8B4513' },
+        { name: 'Gold', hex: '#D4AF37' },
+        { name: 'Rust', hex: '#B7410E' }
+    ];
+
+    function isValidHex(hex) {
+        return /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(hex);
+    }
+
+    function normalizeHex(hex) {
+        if (!hex) return '';
+        hex = hex.trim();
+        if (!hex.startsWith('#')) hex = '#' + hex;
+        return isValidHex(hex) ? hex.toUpperCase() : '';
+    }
+
+    // Enhance a color_code input with circular swatch & native picker
+    function enhanceColorCodeInput(textInput) {
+        if (!textInput || textInput.dataset.swatchInit === 'true') return;
+        textInput.dataset.swatchInit = 'true';
+
+        const parentCell = textInput.closest('td') || textInput.parentElement;
+        if (!parentCell) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'color-picker-widget-wrap';
+
+        const swatchCircle = document.createElement('div');
+        swatchCircle.className = 'color-swatch-circle';
+        swatchCircle.title = 'Click circle to pick color visually';
+
+        const nativePicker = document.createElement('input');
+        nativePicker.type = 'color';
+        nativePicker.className = 'color-native-picker';
+        nativePicker.tabIndex = -1;
+
+        let currentHex = normalizeHex(textInput.value) || '#FFFFFF';
+        nativePicker.value = currentHex.length === 4 ? '#' + currentHex[1] + currentHex[1] + currentHex[2] + currentHex[2] + currentHex[3] + currentHex[3] : currentHex;
+
+        if (textInput.value && isValidHex(textInput.value.trim())) {
+            swatchCircle.style.backgroundColor = textInput.value.trim();
+            swatchCircle.classList.add('has-color');
+        }
+
+        swatchCircle.appendChild(nativePicker);
+
+        textInput.parentNode.insertBefore(wrapper, textInput);
+        wrapper.appendChild(swatchCircle);
+        wrapper.appendChild(textInput);
+        textInput.classList.add('color-hex-text');
+        textInput.placeholder = '#HEX';
+
+        nativePicker.addEventListener('input', function() {
+            const picked = nativePicker.value.toUpperCase();
+            textInput.value = picked;
+            swatchCircle.style.backgroundColor = picked;
+            swatchCircle.classList.add('has-color');
+            textInput.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+
+        textInput.addEventListener('input', function() {
+            let val = textInput.value.trim();
+            if (val && !val.startsWith('#') && /^[0-9A-Fa-f]{3,6}$/.test(val)) {
+                val = '#' + val;
+            }
+            if (isValidHex(val)) {
+                val = val.toUpperCase();
+                textInput.value = val;
+                nativePicker.value = val.length === 4 ? '#' + val[1]+val[1]+val[2]+val[2]+val[3]+val[3] : val;
+                swatchCircle.style.backgroundColor = val;
+                swatchCircle.classList.add('has-color');
+            } else if (!val) {
+                swatchCircle.style.backgroundColor = '';
+                swatchCircle.classList.remove('has-color');
+            }
+        });
+
+        // Sibling Color Name auto-matching
+        const row = textInput.closest('tr');
+        if (row) {
+            const colorNameInput = row.querySelector('input[name$="-color"]');
+            if (colorNameInput && !colorNameInput.dataset.colorWatcher) {
+                colorNameInput.dataset.colorWatcher = 'true';
+                colorNameInput.addEventListener('input', function() {
+                    const cName = colorNameInput.value.trim().toLowerCase();
+                    if (FASHION_COLORS[cName]) {
+                        const autoHex = FASHION_COLORS[cName];
+                        textInput.value = autoHex;
+                        nativePicker.value = autoHex;
+                        swatchCircle.style.backgroundColor = autoHex;
+                        swatchCircle.classList.add('has-color');
+                        textInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+            }
+        }
+    }
+
+    // Enhance every row with quick [+ Color] button
+    function enhanceVariantRowActions(row) {
+        if (!row || row.classList.contains('empty-form') || row.classList.contains('add-row') || row.dataset.actionInit === 'true') return;
+        row.dataset.actionInit = 'true';
+
+        const skuInput = row.querySelector('input[name$="-sku"]');
+        const sizeSelect = row.querySelector('select[name$="-size"]');
+        const sizeCell = row.querySelector('td.field-size');
+        if (!skuInput || !sizeSelect || !sizeCell) return;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-quick-add-color';
+        btn.title = 'Add another color for this size (copies Product ID & Size)';
+        btn.innerHTML = '<i class="fas fa-plus"></i> Color';
+
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const currentSku = skuInput.value.trim();
+            const currentSize = sizeSelect.value;
+            const stockInput = row.querySelector('input[name$="-stock"]');
+            const priceInput = row.querySelector('input[name$="-price_override"]');
+
+            const newRow = addNewVariantRow({
+                sku: currentSku,
+                size: currentSize,
+                stock: stockInput ? stockInput.value : '6',
+                price: priceInput ? priceInput.value : ''
+            });
+
+            if (newRow) {
+                const newColorInput = newRow.querySelector('input[name$="-color"]');
+                if (newColorInput) {
+                    newColorInput.focus();
+                }
+            }
+        });
+
+        sizeCell.appendChild(btn);
+    }
+
+    // Add new variant row to Django formset
+    function addNewVariantRow(data) {
+        const variantsGroup = document.getElementById('variants-group');
+        if (!variantsGroup) return null;
+
+        const totalFormsInput = document.getElementById('id_variants-TOTAL_FORMS');
+        const emptyRow = document.getElementById('variants-empty');
+        if (!totalFormsInput || !emptyRow) return null;
+
+        const currentTotal = parseInt(totalFormsInput.value, 10);
+        const newTotal = currentTotal + 1;
+
+        const newRow = emptyRow.cloneNode(true);
+        newRow.id = 'variants-' + currentTotal;
+        newRow.classList.remove('empty-form');
+        newRow.classList.add('dynamic-form', 'form-row');
+        newRow.style.display = '';
+
+        // Replace __prefix__ with current index
+        newRow.innerHTML = newRow.innerHTML.replace(/__prefix__/g, currentTotal);
+
+        totalFormsInput.value = newTotal;
+
+        const tbody = variantsGroup.querySelector('table tbody');
+        tbody.insertBefore(newRow, emptyRow);
+
+        if (data) {
+            if (data.sku) {
+                const skuInp = newRow.querySelector('input[name$="-sku"]');
+                if (skuInp) skuInp.value = data.sku;
+            }
+            if (data.size) {
+                const sizeSel = newRow.querySelector('select[name$="-size"]');
+                if (sizeSel) sizeSel.value = data.size;
+            }
+            if (data.color) {
+                const colorInp = newRow.querySelector('input[name$="-color"]');
+                if (colorInp) colorInp.value = data.color;
+            }
+            if (data.color_code) {
+                const hexInp = newRow.querySelector('input[name$="-color_code"]');
+                if (hexInp) hexInp.value = data.color_code;
+            }
+            if (data.stock !== undefined && data.stock !== null) {
+                const stockInp = newRow.querySelector('input[name$="-stock"]');
+                if (stockInp) stockInp.value = data.stock;
+            }
+            if (data.price) {
+                const priceInp = newRow.querySelector('input[name$="-price_override"]');
+                if (priceInp) priceInp.value = data.price;
+            }
+        }
+
+        const hexInp = newRow.querySelector('input[name$="-color_code"]');
+        if (hexInp) enhanceColorCodeInput(hexInp);
+        enhanceVariantRowActions(newRow);
+
+        newRow.classList.add('row-just-added');
+        setTimeout(() => newRow.classList.remove('row-just-added'), 2500);
+
+        if (window.django && window.django.jQuery) {
+            window.django.jQuery(document).trigger('formset:added', [window.django.jQuery(newRow), 'variants']);
+        } else if (window.jQuery) {
+            window.jQuery(document).trigger('formset:added', [window.jQuery(newRow), 'variants']);
+        }
+
+        return newRow;
+    }
+
+    // Build & mount the Quick Add Multiple Colors Generator
+    function initQuickVariantGenerator() {
+        const variantsTab = document.getElementById('product-variants-tab');
+        const variantsGroup = document.getElementById('variants-group');
+        if (!variantsTab || !variantsGroup) return;
+        if (document.getElementById('quick-variant-generator')) return;
+
+        // Collect existing options from any size select
+        const sampleSizeSelect = variantsGroup.querySelector('select[name$="-size"]');
+        const sizeOptions = [];
+        if (sampleSizeSelect) {
+            Array.from(sampleSizeSelect.options).forEach(opt => {
+                if (opt.value) {
+                    sizeOptions.push({ value: opt.value, text: opt.text });
+                }
+            });
+        }
+
+        // Auto-detect last used or existing SKU
+        let existingSku = '';
+        const existingSkuInputs = variantsGroup.querySelectorAll('input[name$="-sku"]');
+        for (let inp of existingSkuInputs) {
+            if (inp.value && inp.value.trim() && !inp.name.includes('__prefix__')) {
+                existingSku = inp.value.trim();
+                break;
+            }
+        }
+
+        // State: currently selected colors for the batch
+        const selectedColors = [];
+
+        // Build HTML
+        const card = document.createElement('div');
+        card.id = 'quick-variant-generator';
+        card.className = 'quick-variant-card';
+        card.innerHTML = `
+            <div class="qvg-header">
+                <div class="qvg-title-group">
+                    <span class="qvg-badge"><i class="fas fa-bolt"></i> BATCH ADD</span>
+                    <h4 class="qvg-title">Quick Add Multiple Colors for Size</h4>
+                </div>
+                <p class="qvg-subtitle">Select a size and pick multiple colors in one go without re-typing Product ID &amp; Size.</p>
+            </div>
+            <div class="qvg-grid">
+                <div class="qvg-field">
+                    <label for="qvg-sku">Product ID / SKU <span class="text-red">*</span></label>
+                    <input type="text" id="qvg-sku" class="form-control" placeholder="e.g. 727270" value="${existingSku}">
+                </div>
+                <div class="qvg-field">
+                    <label for="qvg-size">Size <span class="text-red">*</span></label>
+                    <select id="qvg-size" class="form-control">
+                        ${sizeOptions.map(o => `<option value="${o.value}">${o.text}</option>`).join('')}
+                    </select>
+                </div>
+                <div class="qvg-field">
+                    <label for="qvg-stock">Default Stock</label>
+                    <input type="number" id="qvg-stock" class="form-control" value="6" min="0">
+                </div>
+                <div class="qvg-field">
+                    <label for="qvg-price">Price Override (₹)</label>
+                    <input type="number" id="qvg-price" class="form-control" placeholder="Optional" step="0.01">
+                </div>
+            </div>
+            <div class="qvg-colors-section">
+                <div class="qvg-section-label">
+                    <span>Select Colors to Add:</span>
+                    <span class="qvg-hint">Click preset chips to toggle, or type custom colors below</span>
+                </div>
+                <div class="qvg-preset-chips" id="qvg-preset-chips">
+                    ${POPULAR_PRESETS.map(p => `
+                        <div class="qvg-chip" data-name="${p.name}" data-hex="${p.hex}">
+                            <span class="qvg-chip-circle" style="background-color: ${p.hex};"></span>
+                            <span>${p.name}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="qvg-custom-color-row">
+                    <input type="text" id="qvg-custom-name" class="form-control" placeholder="Type custom color name (e.g. Coral, Teal)">
+                    <div class="color-picker-widget-wrap" style="width: auto;">
+                        <div class="color-swatch-circle" id="qvg-custom-circle" title="Pick custom color" style="background-color: #C8426A;">
+                            <input type="color" id="qvg-custom-hex" class="color-native-picker" value="#C8426A">
+                        </div>
+                        <input type="text" id="qvg-custom-hex-text" class="form-control color-hex-text" value="#C8426A" style="width: 85px;">
+                    </div>
+                    <button type="button" id="qvg-add-custom-btn" class="btn btn-sm btn-secondary">
+                        <i class="fas fa-plus"></i> Add Color
+                    </button>
+                </div>
+                <div class="qvg-selection-tray" id="qvg-selection-tray">
+                    <span class="qvg-tray-label">Selected Colors (<span id="qvg-selected-count">0</span>):</span>
+                    <div class="qvg-tray-chips" id="qvg-tray-chips" style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        <span class="qvg-empty-msg">No colors selected yet. Click any color above!</span>
+                    </div>
+                </div>
+            </div>
+            <div class="qvg-actions">
+                <button type="button" id="qvg-generate-btn" class="btn btn-primary qvg-btn-generate">
+                    <i class="fas fa-bolt"></i> <span id="qvg-btn-text">Add Variants to Table</span>
+                </button>
+                <button type="button" id="qvg-clear-btn" class="btn btn-outline-secondary qvg-btn-clear">
+                    Clear Selection
+                </button>
+                <span id="qvg-status-msg" class="qvg-status-msg"></span>
+            </div>
+        `;
+
+        // Mount before tabular inlines
+        variantsGroup.parentNode.insertBefore(card, variantsGroup);
+
+        // UI Elements
+        const chipsContainer = card.querySelector('#qvg-preset-chips');
+        const trayChips = card.querySelector('#qvg-tray-chips');
+        const countSpan = card.querySelector('#qvg-selected-count');
+        const generateBtn = card.querySelector('#qvg-generate-btn');
+        const btnText = card.querySelector('#qvg-btn-text');
+        const clearBtn = card.querySelector('#qvg-clear-btn');
+        const statusMsg = card.querySelector('#qvg-status-msg');
+        const sizeSelect = card.querySelector('#qvg-size');
+        const skuInput = card.querySelector('#qvg-sku');
+        const stockInput = card.querySelector('#qvg-stock');
+        const priceInput = card.querySelector('#qvg-price');
+
+        // Custom color inputs
+        const customName = card.querySelector('#qvg-custom-name');
+        const customHex = card.querySelector('#qvg-custom-hex');
+        const customHexText = card.querySelector('#qvg-custom-hex-text');
+        const customCircle = card.querySelector('#qvg-custom-circle');
+        const addCustomBtn = card.querySelector('#qvg-add-custom-btn');
+
+        // Sync custom color picker
+        customHex.addEventListener('input', function() {
+            customHexText.value = customHex.value.toUpperCase();
+            customCircle.style.backgroundColor = customHex.value;
+        });
+        customHexText.addEventListener('input', function() {
+            if (isValidHex(customHexText.value.trim())) {
+                customHex.value = customHexText.value.trim();
+                customCircle.style.backgroundColor = customHex.value;
+            }
+        });
+        customName.addEventListener('input', function() {
+            const low = customName.value.trim().toLowerCase();
+            if (FASHION_COLORS[low]) {
+                const hex = FASHION_COLORS[low];
+                customHex.value = hex;
+                customHexText.value = hex;
+                customCircle.style.backgroundColor = hex;
+            }
+        });
+
+        function updateTrayUI() {
+            countSpan.textContent = selectedColors.length;
+            const currentSize = sizeSelect.value || 'Size';
+            if (selectedColors.length === 0) {
+                trayChips.innerHTML = '<span class="qvg-empty-msg">No colors selected yet. Click any color above!</span>';
+                btnText.textContent = `Add Variants to Table`;
+            } else {
+                trayChips.innerHTML = selectedColors.map((c, i) => `
+                    <span class="qvg-tray-chip">
+                        <span class="qvg-chip-circle" style="background-color: ${c.hex};"></span>
+                        <span>${c.name}</span>
+                        <span class="remove-chip" data-idx="${i}">&times;</span>
+                    </span>
+                `).join('');
+                btnText.textContent = `Add ${selectedColors.length} Variants for Size ${currentSize} to Table`;
+            }
+        }
+
+        sizeSelect.addEventListener('change', updateTrayUI);
+
+        // Preset chip click listener
+        chipsContainer.addEventListener('click', function(e) {
+            const chip = e.target.closest('.qvg-chip');
+            if (!chip) return;
+            const name = chip.dataset.name;
+            const hex = chip.dataset.hex;
+
+            const existingIdx = selectedColors.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+            if (existingIdx >= 0) {
+                selectedColors.splice(existingIdx, 1);
+                chip.classList.remove('active');
+            } else {
+                selectedColors.push({ name, hex });
+                chip.classList.add('active');
+            }
+            updateTrayUI();
+        });
+
+        // Add custom color button
+        addCustomBtn.addEventListener('click', function() {
+            const name = customName.value.trim();
+            if (!name) {
+                customName.focus();
+                return;
+            }
+            const hex = normalizeHex(customHexText.value) || '#C8426A';
+            const existingIdx = selectedColors.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+            if (existingIdx < 0) {
+                selectedColors.push({ name, hex });
+            }
+            customName.value = '';
+            updateTrayUI();
+        });
+
+        // Remove chip from tray
+        trayChips.addEventListener('click', function(e) {
+            const removeBtn = e.target.closest('.remove-chip');
+            if (!removeBtn) return;
+            const idx = parseInt(removeBtn.dataset.idx, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < selectedColors.length) {
+                const removed = selectedColors.splice(idx, 1)[0];
+                const chip = chipsContainer.querySelector(`.qvg-chip[data-name="${removed.name}"]`);
+                if (chip) chip.classList.remove('active');
+                updateTrayUI();
+            }
+        });
+
+        // Clear button
+        clearBtn.addEventListener('click', function() {
+            selectedColors.length = 0;
+            chipsContainer.querySelectorAll('.qvg-chip').forEach(c => c.classList.remove('active'));
+            updateTrayUI();
+            statusMsg.textContent = '';
+        });
+
+        // Generate Variants button
+        generateBtn.addEventListener('click', function() {
+            const sku = skuInput.value.trim();
+            const size = sizeSelect.value;
+            const stock = stockInput.value || '6';
+            const price = priceInput.value || '';
+
+            if (!sku) {
+                skuInput.focus();
+                statusMsg.innerHTML = '<span class="text-danger">⚠️ Please enter a Product ID / SKU first!</span>';
+                return;
+            }
+            if (!size) {
+                sizeSelect.focus();
+                statusMsg.innerHTML = '<span class="text-danger">⚠️ Please select a Size!</span>';
+                return;
+            }
+            if (selectedColors.length === 0) {
+                statusMsg.innerHTML = '<span class="text-danger">⚠️ Please select at least one color!</span>';
+                return;
+            }
+
+            // Check existing combinations in table to avoid duplicates
+            const existingCombos = new Set();
+            variantsGroup.querySelectorAll('table tbody tr:not(.empty-form)').forEach(r => {
+                const s = r.querySelector('select[name$="-size"]')?.value;
+                const c = r.querySelector('input[name$="-color"]')?.value.trim().toLowerCase();
+                if (s && c) existingCombos.add(s + '__' + c);
+            });
+
+            let addedCount = 0;
+            let skippedCount = 0;
+
+            selectedColors.forEach(col => {
+                const comboKey = size + '__' + col.name.toLowerCase();
+                if (existingCombos.has(comboKey)) {
+                    skippedCount++;
+                    return;
+                }
+                addNewVariantRow({
+                    sku: sku,
+                    size: size,
+                    color: col.name,
+                    color_code: col.hex,
+                    stock: stock,
+                    price: price
+                });
+                addedCount++;
+            });
+
+            if (addedCount > 0) {
+                statusMsg.innerHTML = `<span class="text-success" style="font-weight:700;"><i class="fas fa-check-circle"></i> Added ${addedCount} variant${addedCount > 1 ? 's' : ''} for Size ${size}!${skippedCount ? ` (${skippedCount} duplicates skipped)` : ''}</span>`;
+                selectedColors.length = 0;
+                chipsContainer.querySelectorAll('.qvg-chip').forEach(c => c.classList.remove('active'));
+                updateTrayUI();
+            } else if (skippedCount > 0) {
+                statusMsg.innerHTML = `<span class="text-warning">⚠️ All ${skippedCount} selected color(s) already exist for Size ${size}!</span>`;
+            }
+        });
+    }
+
+    // Main initialization routine
+    function initAllVariantFeatures() {
+        // 1. Enhance all existing color_code inputs across table
+        document.querySelectorAll('input[name$="-color_code"]').forEach(enhanceColorCodeInput);
+
+        // 2. Enhance all existing rows with [+ Color] button
+        const variantsGroup = document.getElementById('variants-group');
+        if (variantsGroup) {
+            variantsGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(enhanceVariantRowActions);
+        }
+
+        // 3. Mount the Quick Add Multiple Colors Generator
+        initQuickVariantGenerator();
+    }
+
+    // Run on DOM ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAllVariantFeatures);
+    } else {
+        initAllVariantFeatures();
+    }
+
+    // Run when switching to Product Variants tab
+    document.addEventListener('click', function(e) {
+        const tabLink = e.target.closest('a[href="#product-variants-tab"]');
+        if (tabLink) {
+            setTimeout(initAllVariantFeatures, 80);
+        }
+    });
+
+    // Watch for dynamically added rows (e.g. Django default "+ Add another")
+    const variantsGroup = document.getElementById('variants-group');
+    if (variantsGroup) {
+        const observer = new MutationObserver(function(mutations) {
+            let needsEnhance = false;
+            for (let m of mutations) {
+                if (m.addedNodes.length > 0) {
+                    needsEnhance = true;
+                    break;
+                }
+            }
+            if (needsEnhance) {
+                document.querySelectorAll('input[name$="-color_code"]').forEach(enhanceColorCodeInput);
+                variantsGroup.querySelectorAll('table tbody tr:not(.empty-form):not(.add-row)').forEach(enhanceVariantRowActions);
+            }
+        });
+        observer.observe(variantsGroup, { childList: true, subtree: true });
+    }
+
+})();
+</script>
 {% endblock %}
