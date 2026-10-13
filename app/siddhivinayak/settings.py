@@ -322,11 +322,10 @@ AUTHENTICATION_BACKENDS = ['accounts.backends.EmailBackend', 'django.contrib.aut
 
 
 
-# Allauth Settings
+# Allauth Settings (modern allauth >= 65.x configuration)
 SOCIALACCOUNT_LOGIN_ON_GET = True
-ACCOUNT_EMAIL_REQUIRED = True
-ACCOUNT_USERNAME_REQUIRED = False
-ACCOUNT_AUTHENTICATION_METHOD = 'email'
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
