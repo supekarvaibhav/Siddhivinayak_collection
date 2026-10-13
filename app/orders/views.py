@@ -3,7 +3,7 @@ from django.db.models import F
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
-from django.http import JsonResponse
+from django.http import JsonResponse, Http404
 from django.db import transaction
 from cart.cart import Cart
 from .models import Order, OrderItem
@@ -158,10 +158,21 @@ def remove_coupon(request):
     return redirect('orders:checkout')
 
 
-@login_required
 def order_confirmation(request, order_id):
-    """Order success page after payment."""
-    order = get_object_or_404(Order, id=order_id, user=request.user)
+    """Order success page after payment (supports authenticated and guest checkout)."""
+    if request.user.is_authenticated:
+        order = get_object_or_404(Order, id=order_id, user=request.user)
+    else:
+        guest_order_id = request.session.get('guest_order_id')
+        if guest_order_id != order_id:
+            raise Http404("Order not found.")
+        order = get_object_or_404(Order, id=order_id, user__isnull=True)
+
+    # Safety net: ensure confirmation email was dispatched if payment is confirmed
+    if order.status == Order.Status.PAID and not getattr(order, 'confirmation_email_sent', False):
+        from .emails import send_order_confirmation_email_async
+        send_order_confirmation_email_async(order.id)
+
     return render(request, 'orders/confirmation.html', {'order': order})
 
 
