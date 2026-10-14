@@ -160,13 +160,19 @@ def remove_coupon(request):
 
 def order_confirmation(request, order_id):
     """Order success page after payment (supports authenticated and guest checkout)."""
+    order = None
     if request.user.is_authenticated:
-        order = get_object_or_404(Order, id=order_id, user=request.user)
-    else:
+        try:
+            order = Order.objects.get(id=order_id, user=request.user)
+        except Order.DoesNotExist:
+            pass
+
+    if order is None:
         guest_order_id = request.session.get('guest_order_id')
-        if guest_order_id != order_id:
+        if guest_order_id == order_id:
+            order = get_object_or_404(Order, id=order_id)
+        else:
             raise Http404("Order not found.")
-        order = get_object_or_404(Order, id=order_id, user__isnull=True)
 
     # Safety net: ensure confirmation email was dispatched if payment is confirmed
     if order.status == Order.Status.PAID and not getattr(order, 'confirmation_email_sent', False):
