@@ -45,8 +45,9 @@
 <!-- Razorpay form -->
 <form name="razorpay-form" id="razorpay-form" action="{% url 'payments:callback' %}" method="POST" style="display: none;">
     {% csrf_token %}
+    <input type="hidden" name="order_id" value="{{ order.id }}">
     <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
-    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+    <input type="hidden" name="razorpay_order_id" id="razorpay_order_id" value="{{ order.razorpay_order_id }}">
     <input type="hidden" name="razorpay_signature" id="razorpay_signature">
 </form>
 {% endblock %}
@@ -58,15 +59,15 @@
         "key": "{{ razorpay_key_id }}",
         "amount": "{{ amount_paisa }}",
         "currency": "{{ currency }}",
-        "name": "{{ store_name }}",
+        "name": "{{ store_name|default:'Siddhivinayak Collection' }}",
         "description": "Order #{{ order.order_number }}",
         "image": "/static/images/main_logo.jpg",
-        "order_id": "{{ razorpay_order_id }}",
+        "order_id": "{{ order.razorpay_order_id }}",
         "handler": function (response){
             // Copy response data to form and submit to Django
-            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
-            document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
-            document.getElementById('razorpay_signature').value = response.razorpay_signature;
+            document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id || '';
+            document.getElementById('razorpay_order_id').value = response.razorpay_order_id || '{{ order.razorpay_order_id }}';
+            document.getElementById('razorpay_signature').value = response.razorpay_signature || '';
             
             // Show loading state
             var btn = document.getElementById('rzp-button1');
