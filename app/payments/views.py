@@ -53,11 +53,11 @@ def payment_callback(request):
     if not all([razorpay_order_id, payment_id, signature]):
         return HttpResponseBadRequest('Missing payment parameters.')
 
-    # Depending on auth status, we might not have a user
-    if request.user.is_authenticated:
-        order = get_object_or_404(Order, razorpay_order_id=razorpay_order_id, user=request.user)
-    else:
-        order = get_object_or_404(Order, razorpay_order_id=razorpay_order_id, user__isnull=True)
+    try:
+        order = Order.objects.get(razorpay_order_id=razorpay_order_id)
+    except Order.DoesNotExist:
+        logger.error(f"payment_callback: No order found for razorpay_order_id={razorpay_order_id}")
+        return HttpResponseBadRequest('Invalid payment order reference.')
 
     if verify_payment_signature(razorpay_order_id, payment_id, signature):
         order.razorpay_payment_id = payment_id
@@ -69,10 +69,14 @@ def payment_callback(request):
         cart = Cart(request)
         cart.clear()
 
+        # Persist order id in session so the confirmation page is always viewable
+        request.session['guest_order_id'] = order.id
+
         # Shiprocket in background
         def _push_to_shiprocket(order_id):
             from orders.models import Order as _Order
             from delivery.utils import create_shiprocket_order
+            from django.db import connections
             try:
                 _order = _Order.objects.get(id=order_id)
                 sr_order_id, sr_shipment_id = create_shiprocket_order(_order)
@@ -83,6 +87,8 @@ def payment_callback(request):
                     logger.info(f'Shiprocket order created for {_order.order_number}: {sr_order_id}')
             except Exception as e:
                 logger.error(f'Shiprocket background push failed for order {order_id}: {e}')
+            finally:
+                connections.close_all()
 
         thread = threading.Thread(target=_push_to_shiprocket, args=(order.id,), daemon=True)
         thread.start()
