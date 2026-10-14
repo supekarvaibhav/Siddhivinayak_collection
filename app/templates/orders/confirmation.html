@@ -14,7 +14,12 @@
             <span class="text-brand tracking-[0.2em] uppercase text-xs font-semibold block mb-2">{% trans "Order Confirmed" %}</span>
             <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33] mb-4">{% trans "Thank you for your order!" %}</h1>
             <p class="text-muted text-lg max-w-md mx-auto leading-relaxed">
-                {% trans "We have received your order and are currently processing it. An email confirmation has been sent to you." %}
+                {% trans "We have received your order and are currently processing it." %}
+                {% if order.customer_email %}
+                <span class="block mt-2 text-sm text-[#3D2B33]">An email confirmation and invoice has been dispatched to <strong>{{ order.customer_email }}</strong>.</span>
+                {% else %}
+                <span class="block mt-2 text-sm text-[#3D2B33]">An email confirmation has been dispatched.</span>
+                {% endif %}
             </p>
         </div>
         

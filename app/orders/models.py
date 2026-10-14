@@ -95,6 +95,10 @@ class Order(models.Model):
     confirmation_email_sent = models.BooleanField(
         _('confirmation email sent'), default=False
     )
+    email_delivery_status = models.CharField(
+        _('email delivery status'), max_length=255, blank=True, default='',
+        help_text=_('Latest delivery status or error details for order notification.')
+    )
 
     created_at = models.DateTimeField(_('ordered at'), auto_now_add=True)
     updated_at = models.DateTimeField(_('last updated'), auto_now=True)

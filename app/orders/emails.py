@@ -11,12 +11,43 @@ from django.core.mail import EmailMultiAlternatives, send_mail
 from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 
+from django.utils import timezone
+
 logger = logging.getLogger(__name__)
+
+
+class EmailResult:
+    """
+    Transparent result object that behaves both as a boolean (True/False)
+    and as an iterable tuple (success, message).
+    Ensures 100% backwards compatibility with callers checking `if send_order_confirmation_email(...)`
+    while enabling diagnostic consumers like Django admin to inspect the exact failure reason.
+    """
+    def __init__(self, success: bool, message: str):
+        self.success = bool(success)
+        self.message = str(message)
+
+    def __bool__(self):
+        return self.success
+
+    def __iter__(self):
+        return iter((self.success, self.message))
+
+    def __repr__(self):
+        return f"<EmailResult success={self.success} message='{self.message}'>"
+
+    def __str__(self):
+        return self.message
 
 
 def _get_from_email():
     """Returns a properly formatted from_email with display name."""
-    raw_from = getattr(settings, 'DEFAULT_FROM_EMAIL', '') or 'svcollection23@gmail.com'
+    raw_from = (
+        getattr(settings, 'DEFAULT_FROM_EMAIL', '') or
+        getattr(settings, 'EMAIL_HOST_USER', '') or
+        'svcollection23@gmail.com'
+    )
+    raw_from = raw_from.strip().strip("'").strip('"')
     if '<' in raw_from and '>' in raw_from:
         return raw_from
     return formataddr(('Siddhivinayak Collection', raw_from))
@@ -27,6 +58,7 @@ def send_order_confirmation_email(order_or_id, force_resend=False):
     Sends order confirmation email with HTML & plain text invoice.
     Can be called synchronously or within async worker.
     Safe against missing emails, template errors, and Brevo relay rejections.
+    Returns EmailResult(success: bool, message: str).
     """
     from .models import Order
 
@@ -34,27 +66,52 @@ def send_order_confirmation_email(order_or_id, force_resend=False):
         try:
             order = Order.objects.prefetch_related('items__product', 'items__variant').get(id=order_or_id)
         except Order.DoesNotExist:
-            logger.error(f"Cannot send confirmation email: Order id={order_or_id} not found.")
-            return False
+            err_msg = f"Cannot send confirmation email: Order id={order_or_id} not found."
+            logger.error(err_msg)
+            return EmailResult(False, err_msg)
     else:
         order = order_or_id
 
     # Resolve recipient email address
     recipient = (order.customer_email or '').strip()
     if not recipient or '@' not in recipient:
-        logger.warning(
-            f"Cannot send confirmation email for order #{order.order_number}: "
-            f"No valid customer email address found on order or user."
+        err_msg = (
+            f"No valid customer email address found on order #{order.order_number}. "
+            f"(order.email='{order.email or ''}', user.email='{getattr(order.user, 'email', '')}')."
         )
-        return False
+        logger.warning(err_msg)
+        try:
+            Order.objects.filter(id=order.id).update(
+                email_delivery_status="Failed: Customer email address is missing/empty on order"
+            )
+            order.email_delivery_status = "Failed: Customer email address is missing/empty on order"
+        except Exception:
+            pass
+        return EmailResult(False, err_msg)
 
     # Check idempotency — avoid duplicate emails unless force_resend is True
     if order.confirmation_email_sent and not force_resend:
-        logger.info(
-            f"Confirmation email already marked sent for order #{order.order_number}. "
-            f"Skipping duplicate send."
+        info_msg = f"Confirmation email already sent previously to {recipient}."
+        logger.info(info_msg)
+        return EmailResult(True, info_msg)
+
+    # Check Brevo credentials availability
+    host_user = getattr(settings, 'EMAIL_HOST_USER', '')
+    host_password = getattr(settings, 'EMAIL_HOST_PASSWORD', '')
+    if not host_user or not host_password:
+        err_msg = (
+            "Brevo SMTP credentials are not configured in server environment. "
+            "Please ensure BREVO_SMTP_LOGIN and BREVO_SMTP_PASSWORD are set in Railway variables."
         )
-        return True
+        logger.error(f"[Order #{order.order_number}] {err_msg}")
+        try:
+            Order.objects.filter(id=order.id).update(
+                email_delivery_status="Failed: Brevo SMTP credentials not configured in environment"
+            )
+            order.email_delivery_status = "Failed: Brevo SMTP credentials not configured in environment"
+        except Exception:
+            pass
+        return EmailResult(False, err_msg)
 
     from_email = _get_from_email()
     support_email = getattr(settings, 'ADMIN_EMAIL', 'svcollection23@gmail.com')
@@ -121,9 +178,16 @@ def send_order_confirmation_email(order_or_id, force_resend=False):
 
         msg.send(fail_silently=False)
 
+        now_str = timezone.now().strftime('%d %b %Y, %I:%M %p')
+        status_note = f"Sent to {recipient} on {now_str}"
+
         # Mark confirmation email as sent in DB
-        Order.objects.filter(id=order.id).update(confirmation_email_sent=True)
+        Order.objects.filter(id=order.id).update(
+            confirmation_email_sent=True,
+            email_delivery_status=status_note,
+        )
         order.confirmation_email_sent = True
+        order.email_delivery_status = status_note
 
         logger.info(
             f"Successfully sent order confirmation email for #{order.order_number} to {recipient} "
@@ -133,14 +197,25 @@ def send_order_confirmation_email(order_or_id, force_resend=False):
         # Send copy / alert to store admin
         send_admin_order_notification(order)
 
-        return True
+        return EmailResult(True, f"Successfully delivered confirmation email to {recipient}.")
 
     except Exception as exc:
+        exc_type = type(exc).__name__
+        exc_detail = str(exc).strip()
+        err_msg = f"{exc_type}: {exc_detail}"
         logger.exception(
             f"CRITICAL: Failed to send order confirmation email for order #{order.order_number} "
-            f"to {recipient}: {exc}"
+            f"to {recipient}: {err_msg}"
         )
-        return False
+        try:
+            fail_note = f"Failed: {err_msg[:240]}"
+            Order.objects.filter(id=order.id).update(
+                email_delivery_status=fail_note
+            )
+            order.email_delivery_status = fail_note
+        except Exception:
+            pass
+        return EmailResult(False, f"SMTP Error sending to {recipient}: {err_msg}")
 
 
 def send_admin_order_notification(order):

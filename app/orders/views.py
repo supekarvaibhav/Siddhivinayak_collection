@@ -62,9 +62,27 @@ def checkout(request):
                 messages.error(request, _('Please select a shipping address.'))
                 return redirect('orders:checkout')
             address = get_object_or_404(Address, id=address_id, user=request.user)
+
+            # Determine customer email for order updates & invoice
+            user_email = (getattr(request.user, 'email', '') or '').strip()
+            form_email = (request.POST.get('account_email') or request.POST.get('email') or '').strip()
+            effective_email = user_email or form_email
+
+            if not effective_email:
+                messages.error(
+                    request,
+                    _('Please provide an email address so we can send your order confirmation and invoice.')
+                )
+                return redirect('orders:checkout')
+
+            # If user profile had no email on file, persist it to their account
+            if not user_email and form_email:
+                request.user.email = form_email
+                request.user.save(update_fields=['email'])
+
             shipping_data = {
                 'full_name': address.full_name,
-                'email': request.user.email,
+                'email': effective_email,
                 'phone': address.phone,
                 'address_line_1': address.address_line_1,
                 'address_line_2': address.address_line_2,

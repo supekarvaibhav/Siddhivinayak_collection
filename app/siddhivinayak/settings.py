@@ -286,19 +286,40 @@ ADMIN_INDEX_TITLE = 'Store Management'
 # Email Config (Brevo / Sendinblue SMTP)
 # ──────────────────────────────────────────────
 EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
-EMAIL_HOST = config('EMAIL_HOST', default='smtp-relay.brevo.com')
-EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
-EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
-EMAIL_TIMEOUT = config('EMAIL_TIMEOUT', default=10, cast=int)
-EMAIL_HOST_USER = config('BREVO_SMTP_LOGIN', default='')
-EMAIL_HOST_PASSWORD = config('BREVO_SMTP_PASSWORD', default='')
+EMAIL_HOST = (
+    config('BREVO_SMTP_SERVER', default='') or
+    config('EMAIL_HOST', default='smtp-relay.brevo.com')
+).strip().strip("'").strip('"')
+
+EMAIL_PORT = config('EMAIL_PORT', default=config('BREVO_SMTP_PORT', default=587, cast=int), cast=int)
+
+if EMAIL_PORT == 465:
+    EMAIL_USE_SSL = True
+    EMAIL_USE_TLS = False
+else:
+    EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
+    EMAIL_USE_SSL = False
+
+EMAIL_TIMEOUT = config('EMAIL_TIMEOUT', default=15, cast=int)
+
+EMAIL_HOST_USER = (
+    config('BREVO_SMTP_LOGIN', default='') or
+    config('EMAIL_HOST_USER', default='')
+).strip().strip("'").strip('"')
+
+EMAIL_HOST_PASSWORD = (
+    config('BREVO_SMTP_PASSWORD', default='') or
+    config('EMAIL_HOST_PASSWORD', default='')
+).strip().strip("'").strip('"')
 
 # In Brevo, the FROM address must be an authorized account email/sender.
-# Fallback to BREVO_SMTP_LOGIN or svcollection23@gmail.com if DEFAULT_FROM_EMAIL is not set.
-_brevo_default_from = config('BREVO_SMTP_LOGIN', default='svcollection23@gmail.com')
-DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default=_brevo_default_from)
+_brevo_default_from = EMAIL_HOST_USER or 'svcollection23@gmail.com'
+DEFAULT_FROM_EMAIL = (
+    config('DEFAULT_FROM_EMAIL', default='') or
+    _brevo_default_from
+).strip().strip("'").strip('"')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
-ADMIN_EMAIL = config('ADMIN_EMAIL', default='svcollection23@gmail.com')
+ADMIN_EMAIL = config('ADMIN_EMAIL', default='svcollection23@gmail.com').strip().strip("'").strip('"')
 ADMINS = [('Siddhivinayak Store Admin', ADMIN_EMAIL)]
 EMAIL_SUBJECT_PREFIX = '[Siddhivinayak Collection] '
 
