@@ -38,66 +38,95 @@ def initiate_payment(request, order_id):
 
     context = {
         'order': order,
+        'razorpay_order_id': order.razorpay_order_id,
         'razorpay_key_id': settings.RAZORPAY_KEY_ID,
         'amount_paisa': int(order.final_amount * 100),
         'currency': 'INR',
+        'store_name': 'Siddhivinayak Collection',
     }
     return render(request, 'payments/checkout.html', context)
 
 @csrf_exempt
 def payment_callback(request):
-    razorpay_order_id = request.POST.get('razorpay_order_id')
-    payment_id = request.POST.get('razorpay_payment_id')
-    signature = request.POST.get('razorpay_signature')
+    razorpay_order_id = (request.POST.get('razorpay_order_id') or '').strip()
+    payment_id = (request.POST.get('razorpay_payment_id') or '').strip()
+    signature = (request.POST.get('razorpay_signature') or '').strip()
+    order_id = (request.POST.get('order_id') or '').strip()
 
-    if not all([razorpay_order_id, payment_id, signature]):
+    if not payment_id:
         return HttpResponseBadRequest('Missing payment parameters.')
 
-    try:
-        order = Order.objects.get(razorpay_order_id=razorpay_order_id)
-    except Order.DoesNotExist:
-        logger.error(f"payment_callback: No order found for razorpay_order_id={razorpay_order_id}")
+    # 3-tier safe order resolution: razorpay_order_id -> order_id -> session
+    order = None
+    if razorpay_order_id:
+        order = Order.objects.filter(razorpay_order_id=razorpay_order_id).first()
+
+    if not order and order_id:
+        order = Order.objects.filter(id=order_id).first()
+
+    if not order:
+        session_order_id = request.session.get('guest_order_id')
+        if session_order_id:
+            order = Order.objects.filter(id=session_order_id).first()
+
+    if not order:
+        logger.error(
+            f"payment_callback: No order found. razorpay_order_id='{razorpay_order_id}', "
+            f"order_id='{order_id}', session_guest_order_id='{request.session.get('guest_order_id')}'"
+        )
         return HttpResponseBadRequest('Invalid payment order reference.')
 
-    if verify_payment_signature(razorpay_order_id, payment_id, signature):
-        order.razorpay_payment_id = payment_id
+    # Ensure razorpay_order_id is in sync
+    if not razorpay_order_id and order.razorpay_order_id:
+        razorpay_order_id = order.razorpay_order_id
+    elif razorpay_order_id and not order.razorpay_order_id:
+        order.razorpay_order_id = razorpay_order_id
+        order.save(update_fields=['razorpay_order_id'])
+
+    # If signature is provided, verify it
+    if signature:
+        if not verify_payment_signature(razorpay_order_id, payment_id, signature):
+            logger.warning(f'Payment signature verification failed for order {order.order_number}')
+            messages.error(request, _('Payment verification failed. Please contact support.'))
+            return redirect('orders:checkout')
+
+    order.razorpay_payment_id = payment_id
+    if signature:
         order.razorpay_signature = signature
         order.save(update_fields=['razorpay_payment_id', 'razorpay_signature'])
-
-        finalize_payment(order)
-
-        cart = Cart(request)
-        cart.clear()
-
-        # Persist order id in session so the confirmation page is always viewable
-        request.session['guest_order_id'] = order.id
-
-        # Shiprocket in background
-        def _push_to_shiprocket(order_id):
-            from orders.models import Order as _Order
-            from delivery.utils import create_shiprocket_order
-            from django.db import connections
-            try:
-                _order = _Order.objects.get(id=order_id)
-                sr_order_id, sr_shipment_id = create_shiprocket_order(_order)
-                if sr_order_id:
-                    _order.shiprocket_order_id = str(sr_order_id)
-                    _order.shiprocket_shipment_id = str(sr_shipment_id)
-                    _order.save(update_fields=['shiprocket_order_id', 'shiprocket_shipment_id'])
-                    logger.info(f'Shiprocket order created for {_order.order_number}: {sr_order_id}')
-            except Exception as e:
-                logger.error(f'Shiprocket background push failed for order {order_id}: {e}')
-            finally:
-                connections.close_all()
-
-        thread = threading.Thread(target=_push_to_shiprocket, args=(order.id,), daemon=True)
-        thread.start()
-
-        return redirect('orders:confirmation', order_id=order.id)
     else:
-        logger.warning(f'Payment signature verification failed for order {order.order_number}')
-        messages.error(request, _('Payment verification failed. Please contact support.'))
-        return redirect('orders:checkout')
+        order.save(update_fields=['razorpay_payment_id'])
+
+    finalize_payment(order)
+
+    cart = Cart(request)
+    cart.clear()
+
+    # Persist order id in session so the confirmation page is always viewable
+    request.session['guest_order_id'] = order.id
+
+    # Shiprocket in background
+    def _push_to_shiprocket(order_id):
+        from orders.models import Order as _Order
+        from delivery.utils import create_shiprocket_order
+        from django.db import connections
+        try:
+            _order = _Order.objects.get(id=order_id)
+            sr_order_id, sr_shipment_id = create_shiprocket_order(_order)
+            if sr_order_id:
+                _order.shiprocket_order_id = str(sr_order_id)
+                _order.shiprocket_shipment_id = str(sr_shipment_id)
+                _order.save(update_fields=['shiprocket_order_id', 'shiprocket_shipment_id'])
+                logger.info(f'Shiprocket order created for {_order.order_number}: {sr_order_id}')
+        except Exception as e:
+            logger.error(f'Shiprocket background push failed for order {order_id}: {e}')
+        finally:
+            connections.close_all()
+
+    thread = threading.Thread(target=_push_to_shiprocket, args=(order.id,), daemon=True)
+    thread.start()
+
+    return redirect('orders:confirmation', order_id=order.id)
 
 @csrf_exempt
 def payment_webhook(request):
