@@ -95,23 +95,47 @@ def send_order_confirmation_email(order_or_id, force_resend=False):
         logger.info(info_msg)
         return EmailResult(True, info_msg)
 
-    # Check Brevo credentials availability
-    host_user = getattr(settings, 'EMAIL_HOST_USER', '')
-    host_password = getattr(settings, 'EMAIL_HOST_PASSWORD', '')
-    if not host_user or not host_password:
-        err_msg = (
-            "Brevo SMTP credentials are not configured in server environment. "
-            "Please ensure BREVO_SMTP_LOGIN and BREVO_SMTP_PASSWORD are set in Railway variables."
-        )
-        logger.error(f"[Order #{order.order_number}] {err_msg}")
-        try:
-            Order.objects.filter(id=order.id).update(
-                email_delivery_status="Failed: Brevo SMTP credentials not configured in environment"
+    # Guard: verify that the email backend is actually configured
+    backend = getattr(settings, 'EMAIL_BACKEND', '')
+    is_anymail_brevo = 'brevo' in backend.lower() or 'sendinblue' in backend.lower()
+
+    if is_anymail_brevo:
+        # Anymail Brevo REST API — check for API key
+        anymail_cfg = getattr(settings, 'ANYMAIL', {})
+        api_key = anymail_cfg.get('BREVO_API_KEY', '') or anymail_cfg.get('SENDINBLUE_API_KEY', '')
+        if not api_key:
+            err_msg = (
+                "Brevo API key (BREVO_API_KEY) is not configured in Railway Variables. "
+                "Go to app.brevo.com → Profile → SMTP & API → API Keys → generate a v3 key, "
+                "then add it as BREVO_API_KEY in your Railway environment variables."
             )
-            order.email_delivery_status = "Failed: Brevo SMTP credentials not configured in environment"
-        except Exception:
-            pass
-        return EmailResult(False, err_msg)
+            logger.error(f"[Order #{order.order_number}] {err_msg}")
+            try:
+                Order.objects.filter(id=order.id).update(
+                    email_delivery_status="Failed: BREVO_API_KEY not set in Railway Variables"
+                )
+                order.email_delivery_status = "Failed: BREVO_API_KEY not set in Railway Variables"
+            except Exception:
+                pass
+            return EmailResult(False, err_msg)
+    else:
+        # SMTP fallback — check for SMTP credentials
+        host_user = getattr(settings, 'EMAIL_HOST_USER', '')
+        host_password = getattr(settings, 'EMAIL_HOST_PASSWORD', '')
+        if not host_user or not host_password:
+            err_msg = (
+                "Email is not configured: BREVO_API_KEY not found (needed for Brevo REST API on Railway). "
+                "Add BREVO_API_KEY to Railway Variables — get it from app.brevo.com → SMTP & API → API Keys."
+            )
+            logger.error(f"[Order #{order.order_number}] {err_msg}")
+            try:
+                Order.objects.filter(id=order.id).update(
+                    email_delivery_status="Failed: Email backend credentials not configured"
+                )
+                order.email_delivery_status = "Failed: Email backend credentials not configured"
+            except Exception:
+                pass
+            return EmailResult(False, err_msg)
 
     from_email = _get_from_email()
     support_email = getattr(settings, 'ADMIN_EMAIL', 'svcollection23@gmail.com')
