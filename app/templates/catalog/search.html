@@ -1,15 +1,33 @@
 {% extends 'base.html' %}
 {% load i18n %}
 
-{% block title %}{% if query %}{% trans "Search Results for" %} "{{ query }}"{% else %}{% trans "All Products" %}{% endif %}{% endblock %}
+{% block title %}{% if is_sale %}{% trans "Festive Sale Collection" %}{% elif query %}{% trans "Search Results for" %} "{{ query }}"{% else %}{% trans "All Products" %}{% endif %}{% endblock %}
 
 {% block content %}
 <div class="bg-rose py-10 sm:py-14 border-b border-rose text-center">
     <div class="max-w-4xl mx-auto px-4">
-        <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">{% if query %}{% trans "Search Collection" %}{% else %}{% trans "Complete Catalog" %}{% endif %}</span>
-        <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33] mb-3">{% if query %}{% trans "Search Results" %}{% else %}{% trans "All Products" %}{% endif %}</h1>
+        <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">
+            {% if is_sale %}
+                {% trans "Festive Special Offers" %}
+            {% elif query %}
+                {% trans "Search Collection" %}
+            {% else %}
+                {% trans "Complete Catalog" %}
+            {% endif %}
+        </span>
+        <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33] mb-3">
+            {% if is_sale %}
+                {% trans "Festive Sale Collection" %}
+            {% elif query %}
+                {% trans "Search Results" %}
+            {% else %}
+                {% trans "All Products" %}
+            {% endif %}
+        </h1>
         <p class="text-muted text-base sm:text-lg">
-            {% if query %}
+            {% if is_sale %}
+                {% trans "Limited time festive deals & special discounts" %}
+            {% elif query %}
                 {% trans "Showing results for" %} <span class="font-bold text-brand">"{{ query }}"</span> 
             {% else %}
                 {% trans "Browsing our entire collection" %} 

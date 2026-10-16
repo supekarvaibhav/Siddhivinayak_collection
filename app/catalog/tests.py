@@ -95,3 +95,22 @@ class DeliveryPincodeTests(TestCase):
     def test_invalid_pincode(self):
         res = check_pincode_serviceability("000000")
         self.assertFalse(res['success'])
+
+
+class ShopRouteTests(TestCase):
+    def test_shop_url_resolves_and_renders(self):
+        client = Client()
+        response = client.get('/en/shop/')
+        self.assertEqual(response.status_code, 200)
+
+    def test_shop_sale_filter_renders(self):
+        client = Client()
+        response = client.get('/en/shop/?sale=true')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context['is_sale'])
+
+    def test_products_url_resolves(self):
+        client = Client()
+        response = client.get('/en/products/')
+        self.assertEqual(response.status_code, 200)
+
