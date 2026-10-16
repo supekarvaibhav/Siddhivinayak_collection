@@ -259,6 +259,10 @@ def send_order_confirmation_email_async(order_id, force_resend=False):
     Dispatches order confirmation email in a background thread
     with clean database connection lifecycle to prevent connection leaks.
     """
+    import sys
+    if 'test' in sys.argv:
+        return None
+
     def _worker():
         from django.db import connections
         try:

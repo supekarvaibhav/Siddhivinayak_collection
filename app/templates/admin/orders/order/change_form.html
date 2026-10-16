@@ -4,6 +4,16 @@
 {% block object-tools-items %}
     {% if original.pk %}
     <li>
+        <a href="{% url 'orders:invoice' original.pk %}" target="_blank" class="historylink" style="background: #ffffff; color: #C8426A !important; border: 1.5px solid #C8426A; font-weight: 700; border-radius: 6px; padding: 6px 14px; margin-right: 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+            📄 {% trans "Print Tax Invoice" %}
+        </a>
+    </li>
+    <li>
+        <a href="{% url 'orders:packing_slip' original.pk %}" target="_blank" class="historylink" style="background: #ffffff; color: #4A3E3D !important; border: 1.5px solid #d1d5db; font-weight: 700; border-radius: 6px; padding: 6px 14px; margin-right: 6px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+            📦 {% trans "Print Packing Slip" %}
+        </a>
+    </li>
+    <li>
         <a href="{% url 'admin:orders_order_send_email' original.pk %}" class="historylink" style="background: #C8426A; color: #ffffff !important; border: 1px solid #A83256; font-weight: 700; border-radius: 6px; padding: 6px 14px; margin-right: 8px; text-decoration: none; display: inline-block;">
             ✉ {% if original.confirmation_email_sent %}{% trans "Resend Confirmation Email Now" %}{% else %}{% trans "Send Confirmation Email Now" %}{% endif %}
         </a>

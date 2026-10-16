@@ -100,7 +100,16 @@ class Order(models.Model):
         help_text=_('Latest delivery status or error details for order notification.')
     )
 
+    # Cancellation & Return tracking
+    cancellation_reason = models.TextField(
+        _('cancellation reason'), blank=True, default=''
+    )
+    cancelled_at = models.DateTimeField(
+        _('cancelled at'), null=True, blank=True
+    )
+
     created_at = models.DateTimeField(_('ordered at'), auto_now_add=True)
+
     updated_at = models.DateTimeField(_('last updated'), auto_now=True)
 
     class Meta:
@@ -108,10 +117,11 @@ class Order(models.Model):
         verbose_name_plural = _('orders')
         ordering = ['-created_at']
         indexes = [
-            models.Index(fields=['user', '-created_at']),
-            models.Index(fields=['status']),
-            models.Index(fields=['razorpay_order_id']),
+            models.Index(fields=['user', '-created_at'], name='orders_order_user_idx'),
+            models.Index(fields=['status'], name='orders_order_status_idx'),
+            models.Index(fields=['razorpay_order_id'], name='orders_order_rzp_idx'),
         ]
+
 
     def __str__(self):
         return self.order_number
@@ -186,3 +196,56 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f'{self.product_name} × {self.quantity}'
+
+
+class OrderReturnRequest(models.Model):
+    """
+    Customer return or size exchange request for delivered orders.
+    """
+    class RequestType(models.TextChoices):
+        RETURN = 'return', _('Return & Refund')
+        EXCHANGE = 'exchange', _('Size / Color Exchange')
+
+    class Reason(models.TextChoices):
+        SIZE_TOO_SMALL = 'size_too_small', _('Size is too small')
+        SIZE_TOO_LARGE = 'size_too_large', _('Size is too large')
+        FABRIC_QUALITY = 'fabric_quality', _('Fabric / Quality not as expected')
+        COLOR_MISMATCH = 'color_mismatch', _('Color differs from photo')
+        DEFECTIVE = 'defective', _('Defective / Damaged product')
+        OTHER = 'other', _('Other reason')
+
+    class Status(models.TextChoices):
+        REQUESTED = 'requested', _('Requested')
+        APPROVED = 'approved', _('Approved')
+        REJECTED = 'rejected', _('Rejected')
+        COMPLETED = 'completed', _('Completed')
+
+    order = models.ForeignKey(
+        Order, on_delete=models.CASCADE,
+        related_name='return_requests', verbose_name=_('order')
+    )
+    request_type = models.CharField(
+        _('request type'), max_length=20,
+        choices=RequestType.choices, default=RequestType.EXCHANGE
+    )
+    reason = models.CharField(
+        _('reason'), max_length=30,
+        choices=Reason.choices, default=Reason.SIZE_TOO_SMALL
+    )
+    details = models.TextField(_('additional details / replacement specifications'), blank=True)
+    status = models.CharField(
+        _('status'), max_length=20,
+        choices=Status.choices, default=Status.REQUESTED
+    )
+    created_at = models.DateTimeField(_('requested at'), auto_now_add=True)
+    resolved_at = models.DateTimeField(_('resolved at'), null=True, blank=True)
+    admin_notes = models.TextField(_('admin notes'), blank=True)
+
+    class Meta:
+        verbose_name = _('return / exchange request')
+        verbose_name_plural = _('return / exchange requests')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.get_request_type_display()} for #{self.order.order_number}"
+

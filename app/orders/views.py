@@ -220,3 +220,139 @@ def order_history(request):
     return render(request, 'orders/history.html', {'orders': orders})
 
 
+from django.contrib.admin.views.decorators import staff_member_required
+from django.views.decorators.http import require_POST
+from .models import OrderReturnRequest
+from catalog.models import ProductVariant
+
+
+def order_invoice(request, order_id):
+    """
+    Render a printable, official GST-compliant tax invoice.
+    Accessible by the order owner, guest session, or staff.
+    """
+    if request.user.is_staff:
+        order = get_object_or_404(Order, id=order_id)
+    elif request.user.is_authenticated:
+        order = get_object_or_404(Order, id=order_id, user=request.user)
+    else:
+        guest_order_id = request.session.get('guest_order_id')
+        if guest_order_id != order_id:
+            raise Http404("Order not found.")
+        order = get_object_or_404(Order, id=order_id, user__isnull=True)
+
+    items = order.items.select_related('variant', 'product').all()
+    # Calculate tax breakdown (assuming 5% GST inclusive: 2.5% CGST + 2.5% SGST)
+    final_float = float(order.final_amount)
+    taxable_amount = round(final_float / 1.05, 2)
+    tax_total = round(final_float - taxable_amount, 2)
+    cgst = round(tax_total / 2.0, 2)
+    sgst = round(tax_total - cgst, 2)
+
+    return render(request, 'orders/invoice.html', {
+        'order': order,
+        'items': items,
+        'taxable_amount': taxable_amount,
+        'cgst': cgst,
+        'sgst': sgst,
+        'store_name': 'Siddhivinayak Collection',
+        'store_tagline': 'Premium Ethnic Wear & Fashion',
+        'store_address': 'Shop No. 4, Ground Floor, Laxmi Complex, Opp. Market Yard, Latur, Maharashtra 413512',
+        'store_gstin': '27ABCDE1234F1Z5',
+        'store_phone': '+91 9403552121',
+        'store_email': 'support@siddhivinayakcollection.com',
+    })
+
+
+@staff_member_required
+def order_packing_slip(request, order_id):
+    """
+    Render a single-page warehouse dispatch packing slip for picking and packaging.
+    """
+    order = get_object_or_404(
+        Order.objects.prefetch_related('items__variant', 'items__product'),
+        id=order_id
+    )
+    return render(request, 'orders/packing_slip.html', {
+        'order': order,
+        'items': order.items.all(),
+    })
+
+
+@login_required
+@require_POST
+def cancel_order(request, order_id):
+    """
+    Allow customer to cancel their order if status is pending, paid, or confirmed.
+    Safely restores inventory atomically.
+    """
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+
+    cancellable_statuses = [Order.Status.PENDING, Order.Status.PAID, Order.Status.CONFIRMED]
+    if order.status not in cancellable_statuses:
+        messages.error(
+            request,
+            _('This order cannot be cancelled as it has already been processed or shipped.')
+        )
+        return redirect('orders:detail', order_id=order.id)
+
+    reason = request.POST.get('cancellation_reason', '').strip()
+    if not reason:
+        reason = _('Cancelled by customer')
+
+    from django.utils import timezone
+    with transaction.atomic():
+        # Restore stock for each item in order
+        for item in order.items.select_related('variant'):
+            if item.variant:
+                ProductVariant.objects.filter(id=item.variant.id).update(stock=F('stock') + item.quantity)
+
+        order.status = Order.Status.CANCELLED
+        order.cancellation_reason = reason
+        order.cancelled_at = timezone.now()
+        order.save(update_fields=['status', 'cancellation_reason', 'cancelled_at'])
+
+    messages.success(request, _('Your order has been successfully cancelled and your reserved items have been restocked.'))
+    return redirect('orders:detail', order_id=order.id)
+
+
+@login_required
+@require_POST
+def request_return(request, order_id):
+    """
+    Submit a return or size exchange request for a delivered order.
+    """
+    order = get_object_or_404(Order, id=order_id, user=request.user)
+
+    if order.status != Order.Status.DELIVERED:
+        messages.error(request, _('Return or exchange requests can only be placed for delivered orders.'))
+        return redirect('orders:detail', order_id=order.id)
+
+    # Check existing open request
+    if order.return_requests.filter(status__in=['requested', 'approved']).exists():
+        messages.warning(request, _('You already have an active return/exchange request for this order.'))
+        return redirect('orders:detail', order_id=order.id)
+
+    req_type = request.POST.get('request_type', 'exchange')
+    if req_type not in ['return', 'exchange']:
+        req_type = 'exchange'
+
+    reason = request.POST.get('reason', 'size_too_small')
+    details = request.POST.get('details', '').strip()
+
+    OrderReturnRequest.objects.create(
+        order=order,
+        request_type=req_type,
+        reason=reason,
+        details=details,
+        status=OrderReturnRequest.Status.REQUESTED
+    )
+
+    messages.success(
+        request,
+        _('Your return/exchange request has been received! Our support team will contact you within 24 hours.')
+    )
+    return redirect('orders:detail', order_id=order.id)
+
+
+

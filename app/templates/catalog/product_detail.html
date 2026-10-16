@@ -19,15 +19,15 @@
 {
   "@context": "https://schema.org/",
   "@type": "Product",
-  "name": "{{ product.name }}",
+  "name": "{{ product.name|escapejs }}",
   "image": [
     "{% if product.primary_image %}{{ product.primary_image.url }}{% endif %}"
   ],
-  "description": "{{ product.description|striptags }}",
+  "description": "{{ product.description|striptags|escapejs }}",
   "sku": "{{ product.id }}",
   "brand": {
     "@type": "Brand",
-    "name": "{{ product.brand.name|default:'Siddhivinayak Collection' }}"
+    "name": "{{ product.brand.name|default:'Siddhivinayak Collection'|escapejs }}"
   },
   "offers": {
     "@type": "Offer",
@@ -36,10 +36,16 @@
     "price": "{{ product.effective_price }}",
     "availability": "https://schema.org/{% if product.in_stock %}InStock{% else %}OutOfStock{% endif %}",
     "itemCondition": "https://schema.org/NewCondition"
-  }
+  }{% if product.review_count > 0 %},
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "{{ product.average_rating }}",
+    "reviewCount": "{{ product.review_count }}"
+  }{% endif %}
 }
 </script>
 {% endblock %}
+
 {% block content %}
 <!-- Breadcrumbs -->
 <div class="bg-rose py-4 border-b border-rose">
@@ -62,6 +68,7 @@
          selectedColor: null,
          quantity: 1,
          mainImage: '{% if product.primary_image %}{% cloudinary_url product.primary_image.image.url "full" %}{% endif %}',
+         galleryImages: [],
          
          init() {
              const inStock = this.variants.filter(v => v.stock > 0);
@@ -97,8 +104,6 @@
              return img ? `url('${img.thumb}')` : 'none';
          },
          
-         galleryImages: [],
-         
          get activeGallery() {
              if (this.galleryImages.length > 0) return this.galleryImages;
              return this.colorImages;
@@ -119,6 +124,14 @@
              return this.matchingVariant ? this.matchingVariant.stock > 0 : false;
          },
          
+         get stockCount() {
+             return this.matchingVariant ? this.matchingVariant.stock : 0;
+         },
+         
+         get isLowStock() {
+             return this.matchingVariant && this.matchingVariant.stock > 0 && this.matchingVariant.stock <= 3;
+         },
+         
          get currentPrice() {
              return this.matchingVariant && this.matchingVariant.price !== 'None' 
                  ? this.matchingVariant.price 
@@ -136,9 +149,9 @@
          get buttonText() {
              const needsSize = this.variants.some(v => v.size && v.size.trim() !== '');
              const needsColor = this.variants.some(v => v.color && v.color.trim() !== '');
-             if (!this.canAddToCart && this.selectedSize && this.selectedColor && !this.isAvailable) return 'Out of Stock';
-             if ((needsSize && !this.selectedSize) || (needsColor && !this.selectedColor)) return 'Select Options';
-             return 'Add to Cart';
+             if (!this.canAddToCart && this.selectedSize && this.selectedColor && !this.isAvailable) return '{% trans "Out of Stock" %}';
+             if ((needsSize && !this.selectedSize) || (needsColor && !this.selectedColor)) return '{% trans "Select Options" %}';
+             return '{% trans "Add to Bag" %}';
          }
      }">
 
@@ -184,14 +197,52 @@
             
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33] mb-4 leading-tight">{{ product.name }}</h1>
             
-            <div class="flex items-center gap-4 mb-6 pb-6 border-b border-rose">
-                <span class="text-3xl lg:text-4xl font-bold text-[#3D2B33]">₹<span x-text="currentPrice"></span></span>
-                {% if product.is_on_sale %}
-                <span class="text-xl text-muted line-through">₹{{ product.base_price }}</span>
+            <!-- Price and Star Rating Overview -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4 pb-4 border-b border-rose">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl lg:text-4xl font-bold text-[#3D2B33]">₹<span x-text="currentPrice"></span></span>
+                    {% if product.is_on_sale %}
+                    <span class="text-xl text-muted line-through">₹{{ product.base_price }}</span>
+                    {% endif %}
+                </div>
+                
+                {% if product.review_count > 0 %}
+                <a href="#reviews" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-xs font-bold hover:bg-amber-100 transition-colors">
+                    <i class="bi bi-star-fill text-amber-500"></i>
+                    <span>{{ product.average_rating }}</span>
+                    <span class="text-muted font-normal">({{ product.review_count }} {% trans "reviews" %})</span>
+                </a>
                 {% endif %}
             </div>
 
-            <form hx-post="{% url 'cart:add' %}" hx-target="#toast-container" hx-swap="beforeend" class="mt-auto">
+            <!-- Dynamic Stock & Urgency Scarcity Banner -->
+            <div class="mb-5 min-h-[30px]">
+                <template x-if="matchingVariant && isLowStock">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 text-xs font-bold animate-pulse shadow-xs">
+                        <i class="bi bi-fire text-amber-600 text-base"></i>
+                        <span>{% trans "Hurry! Only" %} <strong x-text="stockCount"></strong> {% trans "left in stock — selling fast" %}</span>
+                    </div>
+                </template>
+                <template x-if="matchingVariant && matchingVariant.stock > 3">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+                        <i class="bi bi-check2-circle text-emerald-600 text-base"></i>
+                        <span>{% trans "In Stock • Ready to dispatch within 24 hours" %}</span>
+                    </div>
+                </template>
+                <template x-if="matchingVariant && matchingVariant.stock === 0">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200 text-xs font-medium">
+                        <i class="bi bi-x-circle text-rose-500 text-base"></i>
+                        <span>{% trans "Currently Out of Stock in this combination" %}</span>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Add to Cart Form -->
+            <form hx-post="{% url 'cart:add' %}" 
+                  hx-target="#toast-container" 
+                  hx-swap="beforeend" 
+                  @htmx:after-request="$dispatch('open-cart-drawer')" 
+                  class="mt-auto">
                 {% csrf_token %}
                 <input type="hidden" name="variant_id" :value="variantId">
                 
@@ -199,9 +250,10 @@
                 <div class="mb-6">
                     <div class="flex justify-between items-center mb-3">
                         <h3 class="font-bold text-[#3D2B33]">{% trans "Select Size" %}</h3>
-                        <button type="button" onclick="sizeGuideModal.showModal()" class="text-sm text-brand hover:underline font-medium flex items-center gap-1.5"><i class="bi bi-rulers"></i> {% trans "Size Guide" %}</button>
+                        <button type="button" onclick="sizeGuideModal.showModal()" class="text-sm text-brand hover:underline font-medium flex items-center gap-1.5">
+                            <i class="bi bi-rulers text-base"></i> {% trans "Size Guide" %}
+                        </button>
                     </div>
-                    
 
                     <div class="flex flex-wrap gap-2">
                         {% for size in product.available_sizes %}
@@ -234,7 +286,7 @@
                 </div>
                 {% endif %}
 
-                <div class="flex gap-4 mt-8">
+                <div class="flex gap-4 mt-6">
                     <!-- Quantity Selector -->
                     <div class="join border border-rose rounded-xl bg-white shadow-sm">
                         <button type="button" @click="quantity = Math.max(1, quantity - 1)" class="join-item btn btn-ghost px-4 text-xl text-[#3D2B33] hover:bg-rose hover:text-brand">−</button>
@@ -242,34 +294,83 @@
                         <button type="button" @click="quantity = Math.min(10, quantity + 1)" class="join-item btn btn-ghost px-4 text-xl text-[#3D2B33] hover:bg-rose hover:text-brand">+</button>
                     </div>
                     
-                    <!-- Add to Cart -->
+                    <!-- Add to Bag CTA -->
                     <button type="submit" 
-                            class="btn flex-grow rounded-xl text-lg shadow-lg transition-all hover:scale-[1.02]"
+                            class="btn flex-grow rounded-xl text-lg shadow-lg shadow-brand/20 transition-all hover:scale-[1.02]"
                             style="background-color: #D4638F; color: white; border: none;"
                             :disabled="!canAddToCart"
                             :class="!canAddToCart ? 'opacity-50 cursor-not-allowed shadow-none hover:scale-100' : ''">
-                        <i class="bi bi-cart3 text-xl mr-2"></i> <span x-text="buttonText"></span>
+                        <i class="bi bi-bag-plus text-xl mr-2"></i> <span x-text="buttonText"></span>
                     </button>
                 </div>
+
+                <!-- Product-Specific 1-Click WhatsApp Inquiry -->
+                <a :href="'https://wa.me/919403552121?text=' + encodeURIComponent('Hi Siddhivinayak Collection, I am interested in *{{ product.name|escapejs }}*' + (selectedSize ? ' (Size: ' + selectedSize + ')' : '') + (selectedColor ? ' (Color: ' + selectedColor + ')' : '') + '. Product Link: ' + window.location.href + ' - Could you please share more details?')" 
+                   target="_blank" 
+                   rel="noopener noreferrer" 
+                   class="btn btn-outline border-[#25D366] text-[#075E54] hover:bg-[#25D366] hover:text-white hover:border-[#25D366] rounded-xl text-sm font-bold flex items-center justify-center gap-2 mt-3.5 py-3 w-full transition-all duration-200 shadow-xs">
+                    <i class="bi bi-whatsapp text-lg text-[#25D366] group-hover:text-white"></i> 
+                    <span>{% trans "Inquire / Custom Fit on WhatsApp" %}</span>
+                </a>
                 
-                <!-- Pincode Checker -->
-                <div class="mt-8 p-5 bg-rose/50 rounded-2xl border border-rose" x-data="{ pincode: '', status: null, check() { if(this.pincode.length === 6) { this.status = 'loading'; setTimeout(() => this.status = 'success', 800); } } }">
-                    <h4 class="font-bold text-sm mb-2 text-[#3D2B33] flex items-center gap-2"><i class="bi bi-geo-alt text-brand"></i> {% trans "Check Delivery Details" %}</h4>
+                <!-- Real Pincode Delivery & COD Estimator -->
+                <div class="mt-8 p-5 bg-rose/40 rounded-2xl border border-rose"
+                     x-data="{ 
+                         pincode: localStorage.getItem('user_pincode') || '', 
+                         status: null, 
+                         data: null, 
+                         init() { if (this.pincode && this.pincode.length === 6) this.check(); },
+                         async check() { 
+                             if (this.pincode.length !== 6) return;
+                             this.status = 'loading'; 
+                             try {
+                                 const res = await fetch('{% url 'delivery:check_pincode' %}?pincode=' + this.pincode);
+                                 this.data = await res.json();
+                                 if (this.data.success) {
+                                     this.status = 'success';
+                                     localStorage.setItem('user_pincode', this.pincode);
+                                 } else {
+                                     this.status = 'error';
+                                 }
+                             } catch (e) {
+                                 this.status = 'error';
+                                 this.data = { message: '{% trans "Unable to check pincode. Please try again." %}' };
+                             }
+                         } 
+                     }">
+                    <h4 class="font-bold text-sm mb-2 text-[#3D2B33] flex items-center justify-between">
+                        <span class="flex items-center gap-2"><i class="bi bi-geo-alt-fill text-brand"></i> {% trans "Check Delivery & COD Availability" %}</span>
+                        <span x-show="status === 'success'" class="text-xs text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200" style="display: none;">✓ Serviceable</span>
+                    </h4>
                     <div class="flex gap-2 relative">
-                        <input type="text" x-model="pincode" @keyup.enter="check" maxlength="6" placeholder="{% trans 'Enter Pincode' %}" class="input input-bordered w-full bg-white border-rose rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 text-[#3D2B33] placeholder:text-muted/60">
-                        <button type="button" @click="check" class="btn btn-sm bg-brand hover:bg-brand-dark text-white border-none rounded-lg font-bold absolute right-1.5 top-1.5 bottom-1.5 h-auto min-h-0 px-4" x-show="pincode.length === 6">{% trans "Check" %}</button>
+                        <input type="text" x-model="pincode" @keyup.enter="check" maxlength="6" placeholder="{% trans 'Enter 6-digit Pincode' %}" class="input input-bordered w-full bg-white border-rose rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 text-[#3D2B33] placeholder:text-muted/60 text-sm font-medium tracking-wide">
+                        <button type="button" @click="check" class="btn btn-sm bg-brand hover:bg-brand-dark text-white border-none rounded-lg font-bold absolute right-1.5 top-1.5 bottom-1.5 h-auto min-h-0 px-4" :disabled="pincode.length !== 6">{% trans "Check" %}</button>
                     </div>
-                    <div x-show="status === 'loading'" class="text-xs text-muted mt-2 flex items-center gap-1.5">
-                        <span class="loading loading-spinner loading-xs text-brand"></span> {% trans "Checking availability..." %}
+                    <div x-show="status === 'loading'" class="text-xs text-muted mt-2.5 flex items-center gap-1.5" style="display: none;">
+                        <span class="loading loading-spinner loading-xs text-brand"></span> {% trans "Checking delivery serviceability..." %}
                     </div>
-                    <div x-show="status === 'success'" class="text-sm text-[#3D2B33] mt-2 font-medium flex items-center gap-2 bg-white/80 border border-rose p-2.5 rounded-xl shadow-sm" style="display: none;">
-                        <i class="bi bi-check-circle-fill text-brand"></i> {% trans "Delivery available. Estimated in 3-5 days." %}
+                    <div x-show="status === 'error'" class="text-xs text-rose-700 mt-2.5 font-medium flex items-center gap-1.5 bg-rose-50 border border-rose-200 p-2.5 rounded-xl" style="display: none;">
+                        <i class="bi bi-exclamation-triangle-fill"></i> <span x-text="data ? data.message : 'Invalid Pincode'"></span>
+                    </div>
+                    <div x-show="status === 'success'" class="mt-3 space-y-2" style="display: none;">
+                        <div class="text-sm text-[#3D2B33] font-medium flex items-center gap-2.5 bg-white border border-rose p-3 rounded-xl shadow-xs">
+                            <i class="bi bi-truck text-brand text-2xl flex-shrink-0"></i>
+                            <div>
+                                <div>{% trans "Estimated Delivery by" %} <strong class="text-brand font-bold" x-text="data ? data.estimated_date : ''"></strong></div>
+                                <div class="text-xs text-muted">Shipping to <span class="font-semibold text-[#3D2B33]" x-text="data ? data.region : ''"></span> (<span x-text="data ? data.zone : ''"></span>)</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-semibold px-2 text-[#3D2B33]">
+                            <span class="flex items-center gap-1 text-emerald-700"><i class="bi bi-check-circle-fill"></i> {% trans "Cash on Delivery Available" %}</span>
+                            <span class="flex items-center gap-1 text-brand"><i class="bi bi-shield-check"></i> {% trans "Free Shipping Eligible" %}</span>
+                        </div>
                     </div>
                 </div>
                 
                 <div class="flex flex-wrap items-center gap-6 mt-6 p-4 bg-rose rounded-2xl border border-rose text-sm font-medium text-[#3D2B33]">
-                    <span class="flex items-center gap-2"><i class="bi bi-shield-check text-brand text-lg"></i> {% trans "100% Original" %}</span>
+                    <span class="flex items-center gap-2"><i class="bi bi-shield-check text-brand text-lg"></i> {% trans "100% Original Quality" %}</span>
                     <span class="flex items-center gap-2"><i class="bi bi-truck text-brand text-lg"></i> {% trans "Free Delivery over ₹999" %}</span>
+                    <span class="flex items-center gap-2"><i class="bi bi-arrow-counterclockwise text-brand text-lg"></i> {% trans "Easy 7-Day Exchange" %}</span>
                 </div>
             </form>
 
@@ -346,6 +447,116 @@
         </div>
     </div>
 
+    <!-- Customer Reviews & Ratings Section -->
+    <div id="reviews" class="mt-20 pt-10 border-t border-rose">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-8">
+            <div>
+                <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">{% trans "Customer Experiences" %}</span>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#3D2B33]">{% trans "Ratings & Reviews" %}</h2>
+            </div>
+            <button type="button" onclick="reviewModal.showModal()" class="btn bg-brand hover:bg-brand-dark text-white rounded-xl font-bold px-6 border-none shadow-md">
+                <i class="bi bi-pencil-square mr-1"></i> {% trans "Write a Review" %}
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Review Summary Card -->
+            <div class="bg-white p-6 rounded-3xl border border-rose shadow-xs flex flex-col justify-between">
+                <div>
+                    <h3 class="font-bold text-lg text-[#3D2B33] mb-4">{% trans "Customer Feedback" %}</h3>
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="text-5xl font-extrabold text-[#3D2B33] font-serif">{{ product.average_rating|default:"0.0" }}</div>
+                        <div>
+                            <div class="flex text-amber-500 text-lg">
+                                {% for i in "12345" %}
+                                <i class="bi {% if forloop.counter <= product.average_rating %}bi-star-fill{% elif forloop.counter <= product.average_rating|add:0.5 %}bi-star-half{% else %}bi-star{% endif %}"></i>
+                                {% endfor %}
+                            </div>
+                            <div class="text-xs text-muted mt-1">{% trans "Based on" %} {{ product.review_count }} {% trans "verified ratings" %}</div>
+                        </div>
+                    </div>
+
+                    <!-- Star Distribution Bars -->
+                    {% if product.review_count > 0 %}
+                    <div class="space-y-2 mb-6">
+                        {% for b in product.rating_breakdown %}
+                        <div class="flex items-center gap-3 text-xs">
+                            <span class="w-12 text-muted font-medium">{{ b.star }} {% trans "stars" %}</span>
+                            <div class="flex-grow bg-rose rounded-full h-2 overflow-hidden">
+                                <div class="bg-amber-400 h-2 rounded-full" style="width: {{ b.percent }}%;"></div>
+                            </div>
+                            <span class="w-8 text-right font-bold text-[#3D2B33]">{{ b.count }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Fit Feedback Breakdown -->
+                <div class="pt-4 border-t border-rose">
+                    <span class="text-xs font-bold uppercase tracking-wider text-muted block mb-2">{% trans "Fit Assessment" %}</span>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-emerald-800 font-bold bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
+                            ✓ {{ product.fit_breakdown.true_to_size }}% {% trans "True to Size" %}
+                        </span>
+                        {% if product.fit_breakdown.runs_small > 0 %}
+                        <span class="text-muted">{{ product.fit_breakdown.runs_small }}% {% trans "Runs Small" %}</span>
+                        {% endif %}
+                        {% if product.fit_breakdown.runs_large > 0 %}
+                        <span class="text-muted">{{ product.fit_breakdown.runs_large }}% {% trans "Runs Large" %}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reviews List -->
+            <div class="lg:col-span-2 space-y-4">
+                {% if reviews %}
+                    {% for r in reviews %}
+                    <div class="p-5 rounded-2xl bg-white border border-rose shadow-xs">
+                        <div class="flex items-start justify-between mb-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h4 class="font-bold text-sm text-[#3D2B33]">{{ r.customer_name }}</h4>
+                                    {% if r.is_verified_purchase %}
+                                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                                        <i class="bi bi-patch-check-fill text-emerald-600"></i> {% trans "Verified Buyer" %}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <div class="flex text-amber-500 text-xs">
+                                        {% for i in "12345" %}
+                                        <i class="bi {% if forloop.counter <= r.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <span class="text-xs text-muted">• {{ r.created_at|date:"M d, Y" }}</span>
+                                    <span class="text-xs px-2 py-0.2 rounded-md bg-rose/60 text-[#3D2B33] font-medium">{{ r.get_fit_rating_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        {% if r.headline %}
+                        <h5 class="font-bold text-sm text-[#3D2B33] mt-2">{{ r.headline }}</h5>
+                        {% endif %}
+                        <p class="text-sm text-[#4A3B43] mt-1.5 leading-relaxed">{{ r.comment }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="p-10 rounded-3xl bg-white border border-rose text-center flex flex-col items-center justify-center">
+                        <div class="w-16 h-16 rounded-full bg-rose flex items-center justify-center text-brand mb-3">
+                            <i class="bi bi-chat-heart text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold text-base text-[#3D2B33] mb-1">{% trans "No reviews yet" %}</h4>
+                        <p class="text-xs text-muted max-w-sm mb-4">{% trans "Be the first to share your thoughts on this product and help other ethnic fashion lovers." %}</p>
+                        <button type="button" onclick="reviewModal.showModal()" class="btn btn-outline border-brand text-brand hover:bg-brand hover:text-white rounded-xl btn-sm font-bold">
+                            {% trans "Leave First Review" %}
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
     <!-- Related Products -->
     {% if related_products %}
     <div class="mt-20 pt-10 border-t border-rose">
@@ -359,6 +570,21 @@
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {% for rel_product in related_products %}
                 {% include 'catalog/_product_card.html' with product=rel_product %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recently Viewed Products Section -->
+    {% if recently_viewed %}
+    <div class="mt-16 pt-10 border-t border-rose">
+        <div class="mb-8">
+            <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">{% trans "Your Browsing History" %}</span>
+            <h2 class="text-2xl sm:text-3xl font-serif font-bold text-[#3D2B33]">{% trans "Recently Viewed" %}</h2>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            {% for r_prod in recently_viewed %}
+                {% include 'catalog/_product_card.html' with product=r_prod %}
             {% endfor %}
         </div>
     </div>
@@ -393,35 +619,201 @@
 ]
 </script>
 
-<!-- Size Guide Modal -->
-<dialog id="sizeGuideModal" class="modal modal-bottom sm:modal-middle">
-    <div class="modal-box p-0 overflow-hidden max-w-2xl rounded-3xl border border-rose bg-white shadow-2xl">
+<!-- Multi-Category Interactive Size Guide Modal -->
+<dialog id="sizeGuideModal" class="modal modal-bottom sm:modal-middle" x-data="{ tab: 'mens', unit: 'in' }">
+    <div class="modal-box p-0 overflow-hidden max-w-3xl rounded-3xl border border-rose bg-white shadow-2xl">
         <form method="dialog">
-            <button class="btn btn-sm btn-circle bg-rose hover:bg-brand hover:text-white border-none absolute right-3 top-3 z-10 text-[#3D2B33] transition-colors"><i class="bi bi-x-lg"></i></button>
+            <button class="btn btn-sm btn-circle bg-rose hover:bg-brand hover:text-white border-none absolute right-4 top-4 z-10 text-[#3D2B33] transition-colors"><i class="bi bi-x-lg"></i></button>
         </form>
         <div class="p-6 sm:p-8 bg-white">
-            <h3 class="font-serif font-bold text-2xl sm:text-3xl text-[#3D2B33] mb-4 text-center">{% trans "Size Guide" %}</h3>
-            <div class="overflow-x-auto">
-                <table class="table table-sm">
+            <div class="text-center mb-6">
+                <span class="text-brand uppercase text-xs tracking-widest font-bold">{% trans "Precision Fit" %}</span>
+                <h3 class="font-serif font-bold text-2xl sm:text-3xl text-[#3D2B33]">{% trans "Size & Measurement Guide" %}</h3>
+            </div>
+
+            <!-- Tab Buttons & Unit Toggle -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-rose">
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" @click="tab = 'mens'" :class="tab === 'mens' ? 'bg-brand text-white' : 'bg-rose text-[#3D2B33] hover:bg-rose/80'" class="px-4 py-2 rounded-xl text-xs font-bold transition-colors">
+                        {% trans "Men's Ethnic" %}
+                    </button>
+                    <button type="button" @click="tab = 'womens'" :class="tab === 'womens' ? 'bg-brand text-white' : 'bg-rose text-[#3D2B33] hover:bg-rose/80'" class="px-4 py-2 rounded-xl text-xs font-bold transition-colors">
+                        {% trans "Women's Wear" %}
+                    </button>
+                    <button type="button" @click="tab = 'kids'" :class="tab === 'kids' ? 'bg-brand text-white' : 'bg-rose text-[#3D2B33] hover:bg-rose/80'" class="px-4 py-2 rounded-xl text-xs font-bold transition-colors">
+                        {% trans "Kids Collection" %}
+                    </button>
+                    <button type="button" @click="tab = 'measure'" :class="tab === 'measure' ? 'bg-brand text-white' : 'bg-rose text-[#3D2B33] hover:bg-rose/80'" class="px-4 py-2 rounded-xl text-xs font-bold transition-colors">
+                        {% trans "How to Measure" %}
+                    </button>
+                </div>
+
+                <!-- Unit Switcher -->
+                <div class="join border border-rose rounded-xl overflow-hidden bg-rose/40">
+                    <button type="button" @click="unit = 'in'" :class="unit === 'in' ? 'bg-brand text-white' : 'text-[#3D2B33]'" class="join-item px-3 py-1 text-xs font-bold">Inches</button>
+                    <button type="button" @click="unit = 'cm'" :class="unit === 'cm' ? 'bg-brand text-white' : 'text-[#3D2B33]'" class="join-item px-3 py-1 text-xs font-bold">CM</button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Men's Size Chart -->
+            <div x-show="tab === 'mens'" class="overflow-x-auto">
+                <table class="table table-sm w-full">
                     <thead class="bg-brand text-white font-heading">
                         <tr>
-                            <th class="py-3 px-4 rounded-l-xl">{% trans "Size" %}</th>
-                            <th class="py-3 px-4">{% trans "Chest (in)" %}</th>
-                            <th class="py-3 px-4">{% trans "Waist (in)" %}</th>
-                            <th class="py-3 px-4 rounded-r-xl">{% trans "Length (in)" %}</th>
+                            <th class="py-3 px-4 rounded-l-xl">{% trans "Standard Size" %}</th>
+                            <th class="py-3 px-4">{% trans "Chest" %} (<span x-text="unit"></span>)</th>
+                            <th class="py-3 px-4">{% trans "Waist" %} (<span x-text="unit"></span>)</th>
+                            <th class="py-3 px-4">{% trans "Shoulder" %} (<span x-text="unit"></span>)</th>
+                            <th class="py-3 px-4 rounded-r-xl">{% trans "Kurta Length" %} (<span x-text="unit"></span>)</th>
                         </tr>
                     </thead>
                     <tbody class="text-[#3D2B33]">
-                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">S</td><td>36</td><td>30</td><td>28</td></tr>
-                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">M</td><td>38</td><td>32</td><td>29</td></tr>
-                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">L</td><td>40</td><td>34</td><td>30</td></tr>
-                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">XL</td><td>42</td><td>36</td><td>31</td></tr>
-                        <tr class="hover:bg-rose/30"><td class="font-bold">XXL</td><td>44</td><td>38</td><td>32</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">S (36)</td><td x-text="unit === 'in' ? '38' : '96.5'">38</td><td x-text="unit === 'in' ? '34' : '86.4'">34</td><td x-text="unit === 'in' ? '17.5' : '44.5'">17.5</td><td x-text="unit === 'in' ? '40' : '101.6'">40</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">M (38)</td><td x-text="unit === 'in' ? '40' : '101.6'">40</td><td x-text="unit === 'in' ? '36' : '91.4'">36</td><td x-text="unit === 'in' ? '18' : '45.7'">18</td><td x-text="unit === 'in' ? '42' : '106.7'">42</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">L (40)</td><td x-text="unit === 'in' ? '42' : '106.7'">42</td><td x-text="unit === 'in' ? '38' : '96.5'">38</td><td x-text="unit === 'in' ? '18.5' : '47'">18.5</td><td x-text="unit === 'in' ? '44' : '111.8'">44</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">XL (42)</td><td x-text="unit === 'in' ? '44' : '111.8'">44</td><td x-text="unit === 'in' ? '40' : '101.6'">40</td><td x-text="unit === 'in' ? '19' : '48.3'">19</td><td x-text="unit === 'in' ? '45' : '114.3'">45</td></tr>
+                        <tr class="hover:bg-rose/30"><td class="font-bold">XXL (44)</td><td x-text="unit === 'in' ? '46' : '116.8'">46</td><td x-text="unit === 'in' ? '42' : '106.7'">42</td><td x-text="unit === 'in' ? '19.5' : '49.5'">19.5</td><td x-text="unit === 'in' ? '46' : '116.8'">46</td></tr>
                     </tbody>
                 </table>
             </div>
-            <p class="text-xs text-center text-muted mt-4">{% trans "Measurements may vary slightly depending on the style and fabric." %}</p>
+
+            <!-- Tab 2: Women's Size Chart -->
+            <div x-show="tab === 'womens'" style="display: none;" class="overflow-x-auto">
+                <table class="table table-sm w-full">
+                    <thead class="bg-brand text-white font-heading">
+                        <tr>
+                            <th class="py-3 px-4 rounded-l-xl">{% trans "Size" %}</th>
+                            <th class="py-3 px-4">{% trans "Bust" %} (<span x-text="unit"></span>)</th>
+                            <th class="py-3 px-4">{% trans "Waist" %} (<span x-text="unit"></span>)</th>
+                            <th class="py-3 px-4">{% trans "Hip" %} (<span x-text="unit"></span>)</th>
+                            <th class="py-3 px-4 rounded-r-xl">{% trans "Length" %} (<span x-text="unit"></span>)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-[#3D2B33]">
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">XS</td><td x-text="unit === 'in' ? '34' : '86'">34</td><td x-text="unit === 'in' ? '28' : '71'">28</td><td x-text="unit === 'in' ? '36' : '91'">36</td><td x-text="unit === 'in' ? '42' : '106'">42</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">S</td><td x-text="unit === 'in' ? '36' : '91'">36</td><td x-text="unit === 'in' ? '30' : '76'">30</td><td x-text="unit === 'in' ? '38' : '96'">38</td><td x-text="unit === 'in' ? '43' : '109'">43</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">M</td><td x-text="unit === 'in' ? '38' : '96'">38</td><td x-text="unit === 'in' ? '32' : '81'">32</td><td x-text="unit === 'in' ? '40' : '101'">40</td><td x-text="unit === 'in' ? '44' : '112'">44</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">L</td><td x-text="unit === 'in' ? '40' : '101'">40</td><td x-text="unit === 'in' ? '34' : '86'">34</td><td x-text="unit === 'in' ? '42' : '106'">42</td><td x-text="unit === 'in' ? '45' : '114'">45</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">XL</td><td x-text="unit === 'in' ? '42' : '106'">42</td><td x-text="unit === 'in' ? '36' : '91'">36</td><td x-text="unit === 'in' ? '44' : '111'">44</td><td x-text="unit === 'in' ? '46' : '116'">46</td></tr>
+                        <tr class="hover:bg-rose/30"><td class="font-bold">XXL</td><td x-text="unit === 'in' ? '44' : '112'">44</td><td x-text="unit === 'in' ? '38' : '96'">38</td><td x-text="unit === 'in' ? '46' : '117'">46</td><td x-text="unit === 'in' ? '46' : '116'">46</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tab 3: Kids Size Chart -->
+            <div x-show="tab === 'kids'" style="display: none;" class="overflow-x-auto">
+                <table class="table table-sm w-full">
+                    <thead class="bg-brand text-white font-heading">
+                        <tr>
+                            <th class="py-3 px-4 rounded-l-xl">{% trans "Age Group" %}</th>
+                            <th class="py-3 px-4">{% trans "Height" %} (<span x-text="unit"></span>)</th>
+                            <th class="py-3 px-4">{% trans "Chest" %} (<span x-text="unit"></span>)</th>
+                            <th class="py-3 px-4 rounded-r-xl">{% trans "Waist" %} (<span x-text="unit"></span>)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-[#3D2B33]">
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">2 - 3 Y</td><td x-text="unit === 'in' ? '36 - 38' : '92 - 98'">36 - 38</td><td x-text="unit === 'in' ? '21' : '53'">21</td><td x-text="unit === 'in' ? '20' : '51'">20</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">4 - 5 Y</td><td x-text="unit === 'in' ? '41 - 43' : '104 - 110'">41 - 43</td><td x-text="unit === 'in' ? '23' : '58'">23</td><td x-text="unit === 'in' ? '21' : '53'">21</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">6 - 7 Y</td><td x-text="unit === 'in' ? '46 - 48' : '116 - 122'">46 - 48</td><td x-text="unit === 'in' ? '25' : '63'">25</td><td x-text="unit === 'in' ? '22' : '56'">22</td></tr>
+                        <tr class="border-b border-rose hover:bg-rose/30"><td class="font-bold">8 - 9 Y</td><td x-text="unit === 'in' ? '51 - 53' : '128 - 134'">51 - 53</td><td x-text="unit === 'in' ? '27' : '68'">27</td><td x-text="unit === 'in' ? '24' : '61'">24</td></tr>
+                        <tr class="hover:bg-rose/30"><td class="font-bold">10 - 11 Y</td><td x-text="unit === 'in' ? '55 - 58' : '140 - 146'">55 - 58</td><td x-text="unit === 'in' ? '29' : '74'">29</td><td x-text="unit === 'in' ? '26' : '66'">26</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tab 4: How to Measure Guide -->
+            <div x-show="tab === 'measure'" style="display: none;" class="space-y-4 text-sm text-[#4A3B43]">
+                <div class="p-4 bg-rose/40 rounded-2xl border border-rose">
+                    <h4 class="font-bold text-[#3D2B33] mb-1 flex items-center gap-2"><i class="bi bi-rulers text-brand"></i> {% trans "Chest / Bust Measurement" %}</h4>
+                    <p class="text-xs text-muted">{% trans "Measure around the fullest part of your chest or bust, keeping the measuring tape comfortably snug and horizontal under the arms." %}</p>
+                </div>
+                <div class="p-4 bg-rose/40 rounded-2xl border border-rose">
+                    <h4 class="font-bold text-[#3D2B33] mb-1 flex items-center gap-2"><i class="bi bi-arrows-expand text-brand"></i> {% trans "Waist Measurement" %}</h4>
+                    <p class="text-xs text-muted">{% trans "Measure around your natural waistline, usually located just above the belly button, where your body creases when bending slightly." %}</p>
+                </div>
+                <div class="p-4 bg-rose/40 rounded-2xl border border-rose">
+                    <h4 class="font-bold text-[#3D2B33] mb-1 flex items-center gap-2"><i class="bi bi-arrow-down-up text-brand"></i> {% trans "Garment Length" %}</h4>
+                    <p class="text-xs text-muted">{% trans "For Kurtas and Dresses, measure vertically from the highest point of your shoulder seam down to your desired hemline." %}</p>
+                </div>
+            </div>
+
+            <p class="text-xs text-center text-muted mt-6">{% trans "Need custom alterations or tailored sizing? Tap our WhatsApp button for personalized sizing assistance." %}</p>
         </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- Write a Review Modal -->
+<dialog id="reviewModal" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box max-w-lg rounded-3xl border border-rose bg-white shadow-2xl p-6 sm:p-8">
+        <form method="dialog">
+            <button class="btn btn-sm btn-circle bg-rose hover:bg-brand hover:text-white border-none absolute right-4 top-4 z-10 text-[#3D2B33] transition-colors"><i class="bi bi-x-lg"></i></button>
+        </form>
+        
+        <div class="mb-6">
+            <span class="text-brand text-xs uppercase tracking-widest font-bold">{% trans "Share Your Experience" %}</span>
+            <h3 class="font-serif font-bold text-2xl text-[#3D2B33] mt-1">{% trans "Write a Review" %}</h3>
+            <p class="text-xs text-muted mt-1">{{ product.name }}</p>
+        </div>
+
+        <form action="{% url 'catalog:add_review' product.id %}" method="POST" x-data="{ rating: 5 }">
+            {% csrf_token %}
+            
+            <!-- Star Rating Picker -->
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-[#3D2B33] uppercase tracking-wider mb-2">{% trans "Overall Rating" %}</label>
+                <div class="flex items-center gap-2">
+                    <input type="hidden" name="rating" :value="rating">
+                    <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
+                        <button type="button" @click="rating = star" class="text-2xl transition-transform hover:scale-110 focus:outline-none">
+                            <i class="bi" :class="star <= rating ? 'bi-star-fill text-amber-500' : 'bi-star text-muted/40'"></i>
+                        </button>
+                    </template>
+                    <span class="ml-2 text-sm font-bold text-[#3D2B33]" x-text="rating + ' / 5 Stars'"></span>
+                </div>
+            </div>
+
+            <!-- Fit Rating Selection -->
+            <div class="mb-5">
+                <label class="block text-xs font-bold text-[#3D2B33] uppercase tracking-wider mb-2">{% trans "How does it fit?" %}</label>
+                <div class="grid grid-cols-3 gap-2 text-xs">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="fit_rating" value="runs_small" class="peer sr-only">
+                        <div class="p-2.5 text-center rounded-xl border border-rose peer-checked:border-brand peer-checked:bg-brand/5 peer-checked:text-brand font-medium">{% trans "Runs Small" %}</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="fit_rating" value="true_to_size" class="peer sr-only" checked>
+                        <div class="p-2.5 text-center rounded-xl border border-rose peer-checked:border-brand peer-checked:bg-brand/5 peer-checked:text-brand font-medium">{% trans "True to Size" %}</div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="fit_rating" value="runs_large" class="peer sr-only">
+                        <div class="p-2.5 text-center rounded-xl border border-rose peer-checked:border-brand peer-checked:bg-brand/5 peer-checked:text-brand font-medium">{% trans "Runs Large" %}</div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Customer Name -->
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-[#3D2B33] uppercase tracking-wider mb-1">{% trans "Your Name" %}</label>
+                <input type="text" name="customer_name" value="{% if user.is_authenticated %}{{ user.get_full_name|default:user.username }}{% endif %}" placeholder="{% trans 'Enter your name' %}" required class="input input-bordered w-full rounded-xl border-rose focus:border-brand text-sm bg-white">
+            </div>
+
+            <!-- Review Title / Headline -->
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-[#3D2B33] uppercase tracking-wider mb-1">{% trans "Headline (Optional)" %}</label>
+                <input type="text" name="headline" placeholder="{% trans 'e.g. Beautiful fabric and elegant fit!' %}" class="input input-bordered w-full rounded-xl border-rose focus:border-brand text-sm bg-white">
+            </div>
+
+            <!-- Review Comments -->
+            <div class="mb-6">
+                <label class="block text-xs font-bold text-[#3D2B33] uppercase tracking-wider mb-1">{% trans "Review Comments" %}</label>
+                <textarea name="comment" rows="4" placeholder="{% trans 'Share details about the fabric quality, stitching, color accuracy, and overall experience...' %}" required class="textarea textarea-bordered w-full rounded-xl border-rose focus:border-brand text-sm bg-white"></textarea>
+            </div>
+
+            <button type="submit" class="btn bg-brand hover:bg-brand-dark text-white rounded-xl w-full font-bold border-none shadow-lg shadow-brand/20">
+                {% trans "Submit Review" %}
+            </button>
+        </form>
     </div>
     <form method="dialog" class="modal-backdrop"><button>close</button></form>
 </dialog>

@@ -6,8 +6,9 @@ from import_export.admin import ImportExportModelAdmin
 from modeltranslation.admin import TranslationAdmin
 from .models import (
     Category, Product, ProductVariant, ProductImage, ProductVideo, Brand,
-    ProductDetailCategory, ProductSpecification
+    ProductDetailCategory, ProductSpecification, ProductReview
 )
+
 from .resources import ProductResource, ProductVariantResource
 
 # ── Custom Forms ──────────────────────────────
@@ -349,12 +350,33 @@ class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
 
 # ── ProductVariant Admin ─────────────────────
 
+class LowStockFilter(admin.SimpleListFilter):
+    title = _('stock level')
+    parameter_name = 'stock_level'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('out', _('Out of Stock (0)')),
+            ('low', _('Low Stock (1–3)')),
+            ('healthy', _('In Stock (>3)')),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == 'out':
+            return queryset.filter(stock=0)
+        if self.value() == 'low':
+            return queryset.filter(stock__gt=0, stock__lte=3)
+        if self.value() == 'healthy':
+            return queryset.filter(stock__gt=3)
+        return queryset
+
+
 @admin.register(ProductVariant)
 class ProductVariantAdmin(ImportExportModelAdmin):
     resource_class = ProductVariantResource
 
-    list_display = ('get_product_id', 'product', 'size', 'color', 'stock', 'effective_price')
-    list_filter = ('size', 'product__category')
+    list_display = ('get_product_id', 'product', 'size', 'color', 'stock_badge', 'stock', 'effective_price')
+    list_filter = (LowStockFilter, 'size', 'product__category')
     search_fields = ('sku', 'product__name', 'color')
     list_editable = ('stock',)
 
@@ -363,8 +385,53 @@ class ProductVariantAdmin(ImportExportModelAdmin):
     get_product_id.short_description = _('Product ID')
     get_product_id.admin_order_field = 'sku'
 
+    def stock_badge(self, obj):
+        if obj.stock == 0:
+            return format_html('<span style="color:#fff; background:#EF4444; padding:2px 8px; border-radius:12px; font-weight:bold; font-size:11px;">Out of Stock</span>')
+        elif obj.stock <= 3:
+            return format_html('<span style="color:#78350F; background:#FDE68A; padding:2px 8px; border-radius:12px; font-weight:bold; font-size:11px;">Low ({})</span>', obj.stock)
+        return format_html('<span style="color:#065F46; background:#D1FAE5; padding:2px 8px; border-radius:12px; font-weight:bold; font-size:11px;">{} in stock</span>', obj.stock)
+    stock_badge.short_description = _('Stock Status')
+
     actions = ['mark_out_of_stock']
 
     @admin.action(description=_('Mark selected as out of stock'))
     def mark_out_of_stock(self, request, queryset):
         queryset.update(stock=0)
+
+
+# ── ProductReview Admin ──────────────────────
+
+@admin.register(ProductReview)
+class ProductReviewAdmin(admin.ModelAdmin):
+    list_display = ('product', 'customer_name', 'rating_stars', 'fit_rating_display', 'verified_badge', 'is_approved', 'created_at')
+    list_filter = ('rating', 'fit_rating', 'is_verified_purchase', 'is_approved', 'created_at')
+    search_fields = ('product__name', 'customer_name', 'headline', 'comment')
+    list_editable = ('is_approved',)
+    actions = ['approve_reviews', 'reject_reviews']
+
+    def rating_stars(self, obj):
+        stars = '★' * obj.rating + '☆' * (5 - obj.rating)
+        color = '#F59E0B' if obj.rating >= 4 else '#DC2626'
+        return format_html('<span style="color:{}; font-size:14px; font-weight:bold;">{}</span>', color, stars)
+    rating_stars.short_description = _('Rating')
+    rating_stars.admin_order_field = 'rating'
+
+    def fit_rating_display(self, obj):
+        return obj.get_fit_rating_display()
+    fit_rating_display.short_description = _('Fit')
+
+    def verified_badge(self, obj):
+        if obj.is_verified_purchase:
+            return format_html('<span style="color:#065F46; background:#D1FAE5; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold;">✓ Verified</span>')
+        return format_html('<span style="color:#6B7280; font-size:11px;">Standard</span>')
+    verified_badge.short_description = _('Purchase Status')
+
+    @admin.action(description=_('Approve selected reviews'))
+    def approve_reviews(self, request, queryset):
+        queryset.update(is_approved=True)
+
+    @admin.action(description=_('Hide / Reject selected reviews'))
+    def reject_reviews(self, request, queryset):
+        queryset.update(is_approved=False)
+

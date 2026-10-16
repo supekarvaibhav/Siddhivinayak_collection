@@ -220,14 +220,15 @@
                 </ul>
             </div>
             
-            <a href="{% url 'cart:detail' %}" class="btn btn-circle bg-[#D4638F] hover:bg-[#B84872] text-white border-2 border-[#D4638F] hover:border-[#B84872] shadow-lg shadow-[#D4638F]/40 hover:scale-110 transition-all duration-300 ring-2 ring-white ring-offset-1" title="{% trans 'Cart' %}">
+            <button type="button" @click="$dispatch('open-cart-drawer')" class="btn btn-circle bg-[#D4638F] hover:bg-[#B84872] text-white border-2 border-[#D4638F] hover:border-[#B84872] shadow-lg shadow-[#D4638F]/40 hover:scale-110 transition-all duration-300 ring-2 ring-white ring-offset-1" title="{% trans 'Shopping Bag' %}">
                 <div class="indicator">
                     <i class="bi bi-cart3 text-xl"></i>
                     <div hx-get="{% url 'cart:badge' %}" hx-trigger="cartUpdated from:body" hx-swap="innerHTML">
                         {% include 'cart/_cart_badge.html' %}
                     </div>
                 </div>
-            </a>
+            </button>
+
             
             <!-- Language Switcher -->
             <div class="dropdown dropdown-end ml-2">
@@ -444,28 +445,64 @@
             <i class="bi bi-grid text-xl"></i>
             <span class="btm-nav-label text-[10px] mt-1">{% trans "Shop" %}</span>
         </a>
-        <a href="{% url 'cart:detail' %}" class="{% if '/cart' in request.path %}active text-brand{% endif %} relative">
+        <button type="button" @click="$dispatch('open-cart-drawer')" class="{% if '/cart' in request.path %}active text-brand{% endif %} relative flex flex-col items-center justify-center">
             <i class="bi bi-cart3 text-xl"></i>
-            <span class="btm-nav-label text-[10px] mt-1">{% trans "Cart" %}</span>
+            <span class="btm-nav-label text-[10px] mt-1">{% trans "Bag" %}</span>
             <!-- Mobile Badge Target -->
             <div id="mobile-cart-badge" class="absolute top-2 right-4" hx-get="{% url 'cart:badge' %}?mobile=true" hx-trigger="cartUpdated from:body" hx-swap="innerHTML">
                 {% include 'cart/_cart_badge.html' with mobile=True %}
             </div>
-        </a>
+        </button>
         <a href="{% url 'accounts:profile' %}" class="{% if '/accounts' in request.path %}active text-brand{% endif %}">
             <i class="bi bi-person text-xl"></i>
             <span class="btm-nav-label text-[10px] mt-1">{% trans "Profile" %}</span>
         </a>
     </div>
 
-
-
-
     <!-- Floating WhatsApp Button -->
     <a href="https://wa.me/919403552121" target="_blank" class="fixed bottom-24 lg:bottom-8 right-4 lg:right-8 bg-[#25D366] text-white w-12 h-12 lg:w-14 lg:h-14 rounded-full flex items-center justify-center shadow-lg shadow-[#25D366]/30 hover:scale-110 transition-transform z-50">
         <i class="bi bi-whatsapp text-2xl lg:text-3xl"></i>
     </a>
 
+    <!-- Slide-Out Mini Cart Drawer (Alpine.js + HTMX) -->
+    <div x-data="{ cartDrawerOpen: false }"
+         @open-cart-drawer.window="cartDrawerOpen = true; htmx.trigger('#cart-drawer-content', 'loadDrawer')"
+         @close-cart-drawer.window="cartDrawerOpen = false">
+        
+        <!-- Backdrop -->
+        <div x-show="cartDrawerOpen" 
+             x-transition:enter="transition-opacity ease-linear duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition-opacity ease-linear duration-300"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             @click="cartDrawerOpen = false"
+             class="fixed inset-0 bg-black/60 backdrop-blur-xs z-[998]"
+             style="display: none;"></div>
+
+        <!-- Slide Panel -->
+        <div x-show="cartDrawerOpen"
+             x-transition:enter="transition ease-in-out duration-300 transform"
+             x-transition:enter-start="translate-x-full"
+             x-transition:enter-end="translate-x-0"
+             x-transition:leave="transition ease-in-out duration-300 transform"
+             x-transition:leave-start="translate-x-0"
+             x-transition:leave-end="translate-x-full"
+             class="fixed inset-y-0 right-0 max-w-full w-full sm:w-[440px] bg-white z-[999] shadow-2xl flex flex-col"
+             style="display: none;">
+            
+            <div id="cart-drawer-content" 
+                 class="h-full flex flex-col"
+                 hx-get="{% url 'cart:drawer' %}" 
+                 hx-trigger="loadDrawer, cartUpdated from:body" 
+                 hx-swap="innerHTML">
+                {% include 'cart/_cart_drawer.html' %}
+            </div>
+        </div>
+    </div>
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>
+

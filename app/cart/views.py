@@ -65,6 +65,12 @@ def cart_update(request):
     variant = get_object_or_404(ProductVariant, id=variant_id)
     cart.add(variant, quantity=quantity, override_quantity=True)
 
+    if request.headers.get('HX-Request'):
+        from django.template.response import TemplateResponse
+        response = TemplateResponse(request, 'cart/_cart_drawer.html', {'cart': cart})
+        response['HX-Trigger'] = 'cartUpdated'
+        return response
+
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({
             'success': True,
@@ -83,6 +89,12 @@ def cart_remove(request):
 
     variant = get_object_or_404(ProductVariant, id=variant_id)
     cart.remove(variant)
+
+    if request.headers.get('HX-Request'):
+        from django.template.response import TemplateResponse
+        response = TemplateResponse(request, 'cart/_cart_drawer.html', {'cart': cart})
+        response['HX-Trigger'] = 'cartUpdated'
+        return response
 
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({
@@ -105,3 +117,9 @@ def cart_badge(request):
     # Context processor injects 'cart' automatically
     mobile = request.GET.get('mobile') == 'true'
     return render(request, 'cart/_cart_badge.html', {'mobile': mobile})
+
+def cart_drawer(request):
+    """Return just the cart drawer snippet for HTMX live updates."""
+    cart = Cart(request)
+    return render(request, 'cart/_cart_drawer.html', {'cart': cart})
+
