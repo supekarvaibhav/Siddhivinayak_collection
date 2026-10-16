@@ -92,6 +92,9 @@
 </head>
 <body class="min-h-screen flex flex-col bg-surface text-[#3D2B33] antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 
+    <!-- Festive Flash Sale Sticky Countdown Ticker -->
+    {% include 'offers/_flash_sale_ticker.html' %}
+
     <!-- Global Sale Ticker -->
     {% if global_sale_labels %}
     <div class="bg-brand text-white overflow-hidden py-2 whitespace-nowrap text-sm font-medium">

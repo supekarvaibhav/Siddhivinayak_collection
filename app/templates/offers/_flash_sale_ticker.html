@@ -1,0 +1,157 @@
+{% if active_flash_sale and active_flash_sale.is_live %}
+{% with css=active_flash_sale.theme_css %}
+<div
+    id="flash-sale-ticker-{{ active_flash_sale.id }}"
+    class="relative z-40 text-white overflow-hidden transition-all duration-500 shadow-md border-b"
+    style="background: {{ css.bg_gradient }}; border-color: {{ css.border_color }};"
+    x-data="{
+        dismissed: sessionStorage.getItem('flash_sale_dismissed_{{ active_flash_sale.id }}') === 'true',
+        endTime: new Date('{{ active_flash_sale.end_time_iso }}').getTime(),
+        days: '00',
+        hours: '00',
+        minutes: '00',
+        seconds: '00',
+        isExpired: false,
+        copied: false,
+        init() {
+            this.update();
+            this.timer = setInterval(() => this.update(), 1000);
+        },
+        update() {
+            const now = new Date().getTime();
+            const diff = this.endTime - now;
+            if (diff <= 0) {
+                this.days = '00';
+                this.hours = '00';
+                this.minutes = '00';
+                this.seconds = '00';
+                this.isExpired = true;
+                clearInterval(this.timer);
+                return;
+            }
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            this.days = String(d).padStart(2, '0');
+            this.hours = String(h).padStart(2, '0');
+            this.minutes = String(m).padStart(2, '0');
+            this.seconds = String(s).padStart(2, '0');
+        },
+        copyCode(code) {
+            if (!code) return;
+            navigator.clipboard.writeText(code).then(() => {
+                this.copied = true;
+                setTimeout(() => { this.copied = false; }, 3000);
+            });
+        },
+        dismiss() {
+            this.dismissed = true;
+            sessionStorage.setItem('flash_sale_dismissed_{{ active_flash_sale.id }}', 'true');
+        }
+    }"
+    x-show="!dismissed && !isExpired"
+    x-transition:leave="transition ease-in duration-300 transform -translate-y-full opacity-0"
+>
+    <!-- Background festive decorative ambient glimmers -->
+    <div class="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-2 relative flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+        
+        <!-- Left: Badge & Headline -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wide shadow-sm animate-pulse"
+                style="background-color: {{ css.badge_bg }}; color: {{ css.badge_text }};"
+            >
+                <i class="bi bi-lightning-charge-fill text-xs"></i>
+                <span>{{ active_flash_sale.badge_text }}</span>
+            </span>
+
+            <span class="font-heading font-bold text-xs sm:text-sm tracking-tight text-white flex items-center gap-1.5">
+                <span>{{ active_flash_sale.headline }}</span>
+                {% if active_flash_sale.subheadline %}
+                <span class="hidden md:inline text-white/80 font-normal text-xs">&bull; {{ active_flash_sale.subheadline }}</span>
+                {% endif %}
+            </span>
+        </div>
+
+        <!-- Center: Live Countdown Clock -->
+        <div class="flex items-center gap-1.5 sm:gap-2 my-0.5 sm:my-0">
+            <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-white/80 hidden xs:inline">
+                Ends In:
+            </span>
+            <div class="flex items-center gap-1 font-mono text-xs sm:text-sm font-bold">
+                <!-- Days (if > 0) -->
+                <template x-if="parseInt(days) > 0">
+                    <div class="flex items-center gap-1">
+                        <span class="px-1.5 py-0.5 rounded-md backdrop-blur-md border shadow-inner"
+                              style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }};"
+                              x-text="days">00</span>
+                        <span class="text-[10px] font-sans text-white/70">d</span>
+                        <span class="text-white/40">:</span>
+                    </div>
+                </template>
+
+                <!-- Hours -->
+                <span class="px-1.5 py-0.5 rounded-md backdrop-blur-md border shadow-inner"
+                      style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }};"
+                      x-text="hours">00</span>
+                <span class="text-[10px] font-sans text-white/70">h</span>
+                <span class="text-white/40">:</span>
+
+                <!-- Minutes -->
+                <span class="px-1.5 py-0.5 rounded-md backdrop-blur-md border shadow-inner"
+                      style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }};"
+                      x-text="minutes">00</span>
+                <span class="text-[10px] font-sans text-white/70">m</span>
+                <span class="text-white/40">:</span>
+
+                <!-- Seconds -->
+                <span class="px-1.5 py-0.5 rounded-md backdrop-blur-md border shadow-inner text-amber-200"
+                      style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }};"
+                      x-text="seconds">00</span>
+                <span class="text-[10px] font-sans text-white/70">s</span>
+            </div>
+        </div>
+
+        <!-- Right: Coupon Code & CTA & Dismiss -->
+        <div class="flex items-center gap-2 sm:gap-3 ml-auto sm:ml-0">
+            {% if active_flash_sale.coupon_code %}
+            <button
+                type="button"
+                @click="copyCode('{{ active_flash_sale.coupon_code }}')"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold border transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm group"
+                style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }}; color: #FFFFFF;"
+                title="Click to copy coupon code"
+            >
+                <i class="bi" :class="copied ? 'bi-check2-circle text-emerald-300' : 'bi-scissors text-white/70 group-hover:rotate-45 transition-transform'"></i>
+                <span x-show="!copied">CODE: <strong class="underline decoration-dotted decoration-white/60">{{ active_flash_sale.coupon_code }}</strong></span>
+                <span x-show="copied" x-cloak class="text-emerald-300 font-sans font-bold">Copied!</span>
+            </button>
+            {% endif %}
+
+            <a
+                href="{{ active_flash_sale.cta_link }}"
+                class="inline-flex items-center gap-1 px-3.5 py-1 rounded-full text-xs font-bold tracking-wide transition-all duration-300 hover:scale-105 active:scale-95 shadow-md"
+                style="background-color: {{ css.btn_bg }}; color: {{ css.btn_text }};"
+            >
+                <span>{{ active_flash_sale.cta_text }}</span>
+                <i class="bi bi-arrow-right text-[11px]"></i>
+            </a>
+
+            <button
+                type="button"
+                @click="dismiss()"
+                class="w-6 h-6 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/20 transition-colors"
+                title="Dismiss banner"
+                aria-label="Dismiss banner"
+            >
+                <i class="bi bi-x text-base"></i>
+            </button>
+        </div>
+
+    </div>
+</div>
+{% endwith %}
+{% endif %}

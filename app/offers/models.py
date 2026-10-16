@@ -235,3 +235,186 @@ class InstagramPost(models.Model):
     def __str__(self):
         return self.title or f"Instagram Post #{self.id}"
 
+
+class FlashSaleManager(models.Manager):
+    def current_active(self):
+        """
+        Return the single currently running flash sale with highest priority.
+        start_time <= now <= end_time and is_active=True.
+        """
+        now = timezone.now()
+        return self.filter(
+            is_active=True,
+            start_time__lte=now,
+            end_time__gt=now,
+        ).order_by('-priority', '-created_at').first()
+
+
+class FlashSale(models.Model):
+    """
+    Festive Flash Sale & Countdown Timer event.
+    Displays a luxury sticky urgency ticker at top of screen, homepage festive card,
+    and product detail countdown strip.
+    """
+    class Theme(models.TextChoices):
+        FESTIVE_ROSE = 'festive_rose', _('Festive Rose & Wine (Luxury Default)')
+        ROYAL_GOLD = 'royal_gold', _('Royal Burgundy & Warm Gold')
+        MIDNIGHT_ROSE = 'midnight_rose', _('Midnight Glamour & Metallic Pink')
+        SUNSET_ORANGE = 'sunset_orange', _('Festive Saffron & Marigold Glow')
+
+    title = models.CharField(
+        _('sale title / occasion'), max_length=150,
+        help_text=_('E.g. Diwali Dhamaka Special, Navratri Grand Flash Sale, Wedding Season Gala')
+    )
+    badge_text = models.CharField(
+        _('badge text'), max_length=60, default='⚡ FLASH DEAL',
+        help_text=_('E.g. ⚡ FLASH SALE, 🪔 DIWALI SPECIAL, 🔥 LIMITED OFFER')
+    )
+    headline = models.CharField(
+        _('main offer headline'), max_length=200,
+        help_text=_('E.g. Flat 30% OFF on Festive Silk Sarees & Kurtas')
+    )
+    subheadline = models.CharField(
+        _('subheadline / conditions'), max_length=250, blank=True,
+        help_text=_('E.g. Use code at checkout • Free Express Shipping on orders above ₹999')
+    )
+    coupon_code = models.CharField(
+        _('coupon code'), max_length=30, blank=True,
+        help_text=_('Optional coupon code that users can copy in 1 click (e.g. FESTIVE30)')
+    )
+    cta_text = models.CharField(
+        _('button text'), max_length=50, default='Shop Now',
+        help_text=_('CTA text, e.g. Shop Now, Explore Deals, Claim Offer')
+    )
+    cta_link = models.CharField(
+        _('button link URL'), max_length=500, default='/shop/?sale=true',
+        help_text=_('URL where the button redirects.')
+    )
+    theme = models.CharField(
+        _('color theme'), max_length=30,
+        choices=Theme.choices, default=Theme.FESTIVE_ROSE
+    )
+    start_time = models.DateTimeField(
+        _('start date & time'),
+        help_text=_('When the flash sale goes live.')
+    )
+    end_time = models.DateTimeField(
+        _('end date & time'),
+        help_text=_('When the countdown reaches zero and the sale expires.')
+    )
+    is_active = models.BooleanField(
+        _('active'), default=True,
+        help_text=_('Uncheck to temporarily disable without deleting.')
+    )
+    priority = models.PositiveIntegerField(
+        _('priority order'), default=0,
+        help_text=_('Higher priority flash sales take precedence if dates overlap.')
+    )
+    show_on_homepage = models.BooleanField(
+        _('show festive card on homepage'), default=True,
+        help_text=_('Display a dedicated luxury festive spotlight banner on homepage.')
+    )
+    show_on_pdp = models.BooleanField(
+        _('show countdown pill on product detail pages'), default=True,
+        help_text=_('Display high-urgency countdown strip above Add to Cart button on PDP.')
+    )
+    created_at = models.DateTimeField(_('created at'), auto_now_add=True)
+    updated_at = models.DateTimeField(_('updated at'), auto_now=True)
+
+    objects = FlashSaleManager()
+
+    class Meta:
+        verbose_name = _('festive flash sale')
+        verbose_name_plural = _('festive flash sales')
+        ordering = ['-priority', '-start_time']
+
+    def __str__(self):
+        return f"{self.title} ({self.get_theme_display()})"
+
+    @property
+    def is_live(self):
+        now = timezone.now()
+        return self.is_active and self.start_time <= now <= self.end_time
+
+    @property
+    def is_upcoming(self):
+        now = timezone.now()
+        return self.is_active and now < self.start_time
+
+    @property
+    def is_expired(self):
+        now = timezone.now()
+        return now > self.end_time
+
+    @property
+    def seconds_remaining(self):
+        if not self.is_live:
+            return 0
+        diff = (self.end_time - timezone.now()).total_seconds()
+        return max(0, int(diff))
+
+    @property
+    def end_time_iso(self):
+        return self.end_time.isoformat()
+
+    @property
+    def theme_css(self):
+        themes = {
+            self.Theme.FESTIVE_ROSE: {
+                'bg_gradient': 'linear-gradient(135deg, #7B1B38 0%, #C8426A 50%, #D86088 100%)',
+                'badge_bg': '#FFF0F5',
+                'badge_text': '#9B1B47',
+                'pill_bg': 'rgba(255, 255, 255, 0.22)',
+                'accent_color': '#FFE4EE',
+                'btn_bg': '#FFFFFF',
+                'btn_text': '#9B1B47',
+                'border_color': 'rgba(255, 255, 255, 0.3)',
+            },
+            self.Theme.ROYAL_GOLD: {
+                'bg_gradient': 'linear-gradient(135deg, #2E050D 0%, #61121E 50%, #9C6C1B 100%)',
+                'badge_bg': '#FFF8DC',
+                'badge_text': '#61121E',
+                'pill_bg': 'rgba(218, 165, 32, 0.22)',
+                'accent_color': '#FCE883',
+                'btn_bg': '#F5D061',
+                'btn_text': '#330810',
+                'border_color': 'rgba(245, 208, 97, 0.4)',
+            },
+            self.Theme.MIDNIGHT_ROSE: {
+                'bg_gradient': 'linear-gradient(135deg, #140810 0%, #280E1D 50%, #801C47 100%)',
+                'badge_bg': '#FFE6F0',
+                'badge_text': '#801C47',
+                'pill_bg': 'rgba(255, 255, 255, 0.16)',
+                'accent_color': '#FFB3D1',
+                'btn_bg': '#FFFFFF',
+                'btn_text': '#660C33',
+                'border_color': 'rgba(200, 66, 106, 0.45)',
+            },
+            self.Theme.SUNSET_ORANGE: {
+                'bg_gradient': 'linear-gradient(135deg, #7A132C 0%, #B83A1B 50%, #D35400 100%)',
+                'badge_bg': '#FFF3E0',
+                'badge_text': '#9C2710',
+                'pill_bg': 'rgba(255, 255, 255, 0.22)',
+                'accent_color': '#FFE0B2',
+                'btn_bg': '#FFFFFF',
+                'btn_text': '#9C2710',
+                'border_color': 'rgba(255, 255, 255, 0.35)',
+            },
+        }
+        return themes.get(self.theme, themes[self.Theme.FESTIVE_ROSE])
+
+
+# Invalidate caches on FlashSale save/delete
+from django.db.models.signals import post_save, post_delete
+from django.dispatch import receiver
+from django.core.cache import cache
+
+@receiver([post_save, post_delete], sender=FlashSale)
+def clear_flash_sale_cache(sender, **kwargs):
+    cache.delete('active_flash_sale')
+
+@receiver([post_save, post_delete], sender=SaleLabel)
+def clear_sale_label_cache(sender, **kwargs):
+    cache.delete('active_sale_labels')
+
+

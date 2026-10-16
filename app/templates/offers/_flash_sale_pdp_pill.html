@@ -1,0 +1,82 @@
+{% if active_flash_sale and active_flash_sale.is_live and active_flash_sale.show_on_pdp %}
+{% with css=active_flash_sale.theme_css %}
+<div
+    class="p-3 rounded-2xl border transition-all duration-300 shadow-sm text-white"
+    style="background: {{ css.bg_gradient }}; border-color: {{ css.border_color }};"
+    x-data="{
+        endTime: new Date('{{ active_flash_sale.end_time_iso }}').getTime(),
+        days: '00',
+        hours: '00',
+        minutes: '00',
+        seconds: '00',
+        isExpired: false,
+        copied: false,
+        init() {
+            this.update();
+            this.timer = setInterval(() => this.update(), 1000);
+        },
+        update() {
+            const now = new Date().getTime();
+            const diff = this.endTime - now;
+            if (diff <= 0) {
+                this.isExpired = true;
+                clearInterval(this.timer);
+                return;
+            }
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            this.days = String(d).padStart(2, '0');
+            this.hours = String(h).padStart(2, '0');
+            this.minutes = String(m).padStart(2, '0');
+            this.seconds = String(s).padStart(2, '0');
+        },
+        copyCoupon(code) {
+            if (!code) return;
+            navigator.clipboard.writeText(code).then(() => {
+                this.copied = true;
+                setTimeout(() => { this.copied = false; }, 3000);
+            });
+        }
+    }"
+    x-show="!isExpired"
+>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
+            <div class="text-xs font-bold leading-tight">
+                <span class="text-amber-200 uppercase tracking-wider font-extrabold">{{ active_flash_sale.badge_text }}:</span>
+                <span class="text-white">{{ active_flash_sale.headline }}</span>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+            <!-- Countdown -->
+            <div class="flex items-center gap-1 font-mono text-xs font-bold text-white bg-black/20 px-2 py-1 rounded-lg">
+                <i class="bi bi-clock-history text-amber-300 mr-0.5"></i>
+                <template x-if="parseInt(days) > 0">
+                    <span><span x-text="days">00</span>d :</span>
+                </template>
+                <span x-text="hours">00</span>h :
+                <span x-text="minutes">00</span>m :
+                <span class="text-amber-200" x-text="seconds">00</span>s
+            </div>
+
+            {% if active_flash_sale.coupon_code %}
+            <button
+                type="button"
+                @click="copyCoupon('{{ active_flash_sale.coupon_code }}')"
+                class="px-2 py-1 rounded-lg text-[11px] font-mono font-bold border transition-transform active:scale-95 flex items-center gap-1"
+                style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }}; color: #FFFFFF;"
+                title="Click to copy coupon code"
+            >
+                <span x-show="!copied">Use: <u>{{ active_flash_sale.coupon_code }}</u></span>
+                <span x-show="copied" x-cloak class="text-emerald-300">✓ Copied</span>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endwith %}
+{% endif %}
