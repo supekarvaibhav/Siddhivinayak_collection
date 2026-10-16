@@ -1,0 +1,154 @@
+{% if active_flash_sale and active_flash_sale.is_live and active_flash_sale.show_on_homepage %}
+{% with css=active_flash_sale.theme_css %}
+<section
+    class="relative my-8 sm:my-12 px-4 max-w-7xl mx-auto"
+    x-data="{
+        endTime: new Date('{{ active_flash_sale.end_time_iso }}').getTime(),
+        days: '00',
+        hours: '00',
+        minutes: '00',
+        seconds: '00',
+        isExpired: false,
+        copied: false,
+        init() {
+            this.update();
+            this.timer = setInterval(() => this.update(), 1000);
+        },
+        update() {
+            const now = new Date().getTime();
+            const diff = this.endTime - now;
+            if (diff <= 0) {
+                this.isExpired = true;
+                clearInterval(this.timer);
+                return;
+            }
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+            this.days = String(d).padStart(2, '0');
+            this.hours = String(h).padStart(2, '0');
+            this.minutes = String(m).padStart(2, '0');
+            this.seconds = String(s).padStart(2, '0');
+        },
+        copyCoupon(code) {
+            if (!code) return;
+            navigator.clipboard.writeText(code).then(() => {
+                this.copied = true;
+                setTimeout(() => { this.copied = false; }, 3000);
+            });
+        }
+    }"
+    x-show="!isExpired"
+>
+    <!-- Card Container -->
+    <div
+        class="relative rounded-3xl overflow-hidden p-6 sm:p-10 md:p-12 shadow-2xl text-white border"
+        style="background: {{ css.bg_gradient }}; border-color: {{ css.border_color }};"
+    >
+        <!-- Festive Pattern Backdrop -->
+        <div class="absolute -right-16 -bottom-16 w-80 h-80 rounded-full bg-white/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -top-16 w-80 h-80 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8 md:gap-10">
+            
+            <!-- Left Column: Copy & Details -->
+            <div class="w-full lg:w-3/5 text-center lg:text-left space-y-4">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black tracking-wider uppercase shadow-md"
+                     style="background-color: {{ css.badge_bg }}; color: {{ css.badge_text }};">
+                    <i class="bi bi-stars"></i>
+                    <span>{{ active_flash_sale.badge_text }}</span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-current animate-ping"></span>
+                </div>
+
+                <h2 class="text-2xl sm:text-4xl md:text-5xl font-serif font-bold tracking-tight text-white leading-tight">
+                    {{ active_flash_sale.headline }}
+                </h2>
+
+                {% if active_flash_sale.subheadline %}
+                <p class="text-sm sm:text-base text-white/90 max-w-xl leading-relaxed">
+                    {{ active_flash_sale.subheadline }}
+                </p>
+                {% endif %}
+
+                <!-- Coupon Box & CTA -->
+                <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                    {% if active_flash_sale.coupon_code %}
+                    <div
+                        @click="copyCoupon('{{ active_flash_sale.coupon_code }}')"
+                        class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg group"
+                        style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }};"
+                        title="Click to copy coupon code"
+                    >
+                        <i class="bi bi-tag-fill text-amber-200"></i>
+                        <span class="text-xs uppercase tracking-wider text-white/80">Code:</span>
+                        <span class="font-mono font-black text-sm tracking-widest text-white group-hover:text-amber-200 transition-colors">
+                            {{ active_flash_sale.coupon_code }}
+                        </span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md"
+                              :class="copied ? 'bg-emerald-500 text-white' : 'bg-white/20 text-white/90'">
+                            <span x-show="!copied"><i class="bi bi-copy mr-1"></i>Copy</span>
+                            <span x-show="copied" x-cloak><i class="bi bi-check2 mr-1"></i>Copied!</span>
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    <a
+                        href="{{ active_flash_sale.cta_link }}"
+                        class="px-6 py-3 rounded-2xl font-bold text-sm tracking-wide shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 flex items-center gap-2"
+                        style="background-color: {{ css.btn_bg }}; color: {{ css.btn_text }};"
+                    >
+                        <span>{{ active_flash_sale.cta_text }}</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right Column: Big Countdown Timer -->
+            <div class="w-full lg:w-2/5 flex flex-col items-center justify-center">
+                <div class="text-xs uppercase tracking-widest text-white/80 font-bold mb-3 flex items-center gap-2">
+                    <i class="bi bi-stopwatch-fill text-amber-300"></i>
+                    <span>Offer Ends Strictly In</span>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2 sm:gap-3 w-full max-w-sm">
+                    <!-- Days -->
+                    <div class="flex flex-col items-center p-3 sm:p-4 rounded-2xl backdrop-blur-md border shadow-inner"
+                         style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }};">
+                        <span class="font-mono text-2xl sm:text-4xl font-extrabold text-white tracking-tight" x-text="days">00</span>
+                        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-white/70 mt-1 font-semibold">Days</span>
+                    </div>
+
+                    <!-- Hours -->
+                    <div class="flex flex-col items-center p-3 sm:p-4 rounded-2xl backdrop-blur-md border shadow-inner"
+                         style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }};">
+                        <span class="font-mono text-2xl sm:text-4xl font-extrabold text-white tracking-tight" x-text="hours">00</span>
+                        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-white/70 mt-1 font-semibold">Hours</span>
+                    </div>
+
+                    <!-- Minutes -->
+                    <div class="flex flex-col items-center p-3 sm:p-4 rounded-2xl backdrop-blur-md border shadow-inner"
+                         style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }};">
+                        <span class="font-mono text-2xl sm:text-4xl font-extrabold text-white tracking-tight" x-text="minutes">00</span>
+                        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-white/70 mt-1 font-semibold">Mins</span>
+                    </div>
+
+                    <!-- Seconds -->
+                    <div class="flex flex-col items-center p-3 sm:p-4 rounded-2xl backdrop-blur-md border shadow-inner"
+                         style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }};">
+                        <span class="font-mono text-2xl sm:text-4xl font-extrabold text-amber-200 tracking-tight" x-text="seconds">00</span>
+                        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-amber-200/80 mt-1 font-semibold">Secs</span>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-[11px] text-white/70 text-center flex items-center gap-1.5">
+                    <i class="bi bi-shield-check text-emerald-300"></i>
+                    <span>Prices automatically update at checkout &bull; Limited inventory</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+{% endwith %}
+{% endif %}

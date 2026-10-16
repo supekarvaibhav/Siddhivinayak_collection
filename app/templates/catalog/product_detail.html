@@ -215,6 +215,11 @@
                 {% endif %}
             </div>
 
+            <!-- Festive Flash Deal Countdown Strip -->
+            <div class="mb-4">
+                {% include 'offers/_flash_sale_pdp_pill.html' %}
+            </div>
+
             <!-- Dynamic Stock & Urgency Scarcity Banner -->
             <div class="mb-5 min-h-[30px]">
                 <template x-if="matchingVariant && isLowStock">
