@@ -88,6 +88,20 @@ def apply_filters(request, products):
     if max_price:
         products = products.filter(base_price__lte=max_price)
 
+    # Sale / Deals filter (?sale=true)
+    if request.GET.get('sale') in ['true', '1']:
+        from django.utils import timezone
+        now = timezone.now()
+        sale_qs = products.filter(
+            sale_price__isnull=False,
+            sale_price__gt=0
+        ).filter(
+            Q(sale_start__isnull=True) | Q(sale_start__lte=now),
+            Q(sale_end__isnull=True) | Q(sale_end__gte=now),
+        )
+        if sale_qs.exists():
+            products = sale_qs
+
     sort = request.GET.get('sort', 'newest')
     if sort == 'price_low':
         products = products.order_by('base_price')
@@ -316,6 +330,7 @@ def search_view(request):
         'query': query,
         'products': products_page,
         'current_sort': sort,
+        'is_sale': request.GET.get('sale') in ['true', '1'],
     }
     context.update(get_filter_context(request, base_queryset=base_products))
     return render(request, 'catalog/search.html', context)

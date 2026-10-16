@@ -115,22 +115,8 @@
             </div>
         </div>
 
-        <!-- Right: Coupon Code & CTA & Dismiss -->
+        <!-- Right: CTA & Dismiss -->
         <div class="flex items-center gap-2 sm:gap-3 ml-auto sm:ml-0">
-            {% if active_flash_sale.coupon_code %}
-            <button
-                type="button"
-                @click="copyCode('{{ active_flash_sale.coupon_code }}')"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-bold border transition-all duration-200 hover:scale-105 active:scale-95 shadow-sm group"
-                style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }}; color: #FFFFFF;"
-                title="Click to copy coupon code"
-            >
-                <i class="bi" :class="copied ? 'bi-check2-circle text-emerald-300' : 'bi-scissors text-white/70 group-hover:rotate-45 transition-transform'"></i>
-                <span x-show="!copied">CODE: <strong class="underline decoration-dotted decoration-white/60">{{ active_flash_sale.coupon_code }}</strong></span>
-                <span x-show="copied" x-cloak class="text-emerald-300 font-sans font-bold">Copied!</span>
-            </button>
-            {% endif %}
-
             <a
                 href="{{ active_flash_sale.cta_link }}"
                 class="inline-flex items-center gap-1 px-3.5 py-1 rounded-full text-xs font-bold tracking-wide transition-all duration-300 hover:scale-105 active:scale-95 shadow-md"
