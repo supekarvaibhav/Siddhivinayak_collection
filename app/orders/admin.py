@@ -19,7 +19,7 @@ class OrderItemInline(admin.TabularInline):
 class OrderAdmin(admin.ModelAdmin):
     list_display = (
         'order_number', 'full_name', 'customer_email_display', 'phone', 'city',
-        'final_amount_display', 'status_badge', 'email_status_badge', 'created_at',
+        'final_amount_display', 'status_badge', 'email_status_badge', 'email_action_button', 'created_at',
     )
     list_filter = ('status', 'confirmation_email_sent', 'created_at', 'state')
     search_fields = ('order_number', 'full_name', 'email', 'phone')
@@ -89,19 +89,56 @@ class OrderAdmin(admin.ModelAdmin):
             else:
                 self.message_user(request, f"Order #{order.order_number}: {msg}", messages.ERROR)
         except Order.DoesNotExist:
-            self.message_user(request, "Order not found.", messages.ERROR)
+            self.message_user(request, "Order not found in database.", messages.ERROR)
+
+        next_url = request.GET.get('next')
+        if next_url:
+            return redirect(next_url)
         return redirect('admin:orders_order_change', order_id)
 
+    def email_action_button(self, obj):
+        """Action button displayed directly inside the orders list table."""
+        if not obj or not obj.id:
+            return "-"
+        from django.urls import reverse
+        send_url = reverse('admin:orders_order_send_email', args=[obj.id])
+        full_url = f"{send_url}?next=/admin/orders/order/"
+
+        if obj.confirmation_email_sent:
+            return format_html(
+                '<a href="{}" class="button btn btn-sm" style="background:#C8426A; color:#ffffff !important; '
+                'font-weight:600; padding:4px 10px; border-radius:6px; text-decoration:none; display:inline-block; '
+                'font-size:11px; white-space:nowrap; border:1px solid #A83256;" title="Resend email to customer">'
+                '✉ Resend Email</a>',
+                full_url,
+            )
+        else:
+            return format_html(
+                '<a href="{}" class="button btn btn-sm" style="background:#28a745; color:#ffffff !important; '
+                'font-weight:700; padding:4px 10px; border-radius:6px; text-decoration:none; display:inline-block; '
+                'font-size:11px; white-space:nowrap; border:1px solid #1e7e34; box-shadow:0 2px 4px rgba(40,167,69,0.3);" '
+                'title="Send confirmation email now">'
+                '✉ Send Email Now</a>',
+                full_url,
+            )
+    email_action_button.short_description = _('Send Email')
+
     def email_actions(self, obj):
+        """Action button displayed inside the order detail/edit form."""
         if not obj or not obj.id:
             return "-"
         from django.urls import reverse
         url = reverse('admin:orders_order_send_email', args=[obj.id])
         return format_html(
-            '<a class="button" href="{}" style="background:#BC187F; color:#fff; font-weight:600; '
-            'padding:6px 14px; border-radius:6px; text-decoration:none; display:inline-block;">'
+            '<div style="background:#FAF4F7; border:1px solid #EDD8E6; padding:12px; border-radius:8px; margin-top:4px;">'
+            '<a class="button btn" href="{}" style="background:#C8426A; color:#ffffff !important; font-weight:700; '
+            'padding:8px 16px; border-radius:6px; text-decoration:none; display:inline-block; font-size:13px; '
+            'box-shadow:0 2px 6px rgba(200,66,106,0.25);">'
             '✉ Resend Confirmation Email Now</a>'
-            '<p style="color:#666; font-size:12px; margin-top:6px;">Status: <strong>{}</strong></p>',
+            '<div style="color:#555; font-size:12px; margin-top:8px;">'
+            'Current Status: <strong style="color:#2D1B28;">{}</strong>'
+            '</div>'
+            '</div>',
             url,
             obj.email_delivery_status or ("Sent" if obj.confirmation_email_sent else "Pending")
         )

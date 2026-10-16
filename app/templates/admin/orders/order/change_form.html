@@ -1,0 +1,13 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls %}
+
+{% block object-tools-items %}
+    {% if original.pk %}
+    <li>
+        <a href="{% url 'admin:orders_order_send_email' original.pk %}" class="historylink" style="background: #C8426A; color: #ffffff !important; border: 1px solid #A83256; font-weight: 700; border-radius: 6px; padding: 6px 14px; margin-right: 8px; text-decoration: none; display: inline-block;">
+            ✉ {% if original.confirmation_email_sent %}{% trans "Resend Confirmation Email Now" %}{% else %}{% trans "Send Confirmation Email Now" %}{% endif %}
+        </a>
+    </li>
+    {% endif %}
+    {{ block.super }}
+{% endblock %}
