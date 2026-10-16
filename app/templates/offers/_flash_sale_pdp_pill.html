@@ -53,7 +53,7 @@
 
         <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
             <!-- Countdown -->
-            <div class="flex items-center gap-1 font-mono text-xs font-bold text-white bg-black/20 px-2 py-1 rounded-lg">
+            <div class="flex items-center gap-1 font-mono text-xs font-bold text-white bg-black/20 px-2.5 py-1 rounded-lg">
                 <i class="bi bi-clock-history text-amber-300 mr-0.5"></i>
                 <template x-if="parseInt(days) > 0">
                     <span><span x-text="days">00</span>d :</span>
@@ -62,19 +62,6 @@
                 <span x-text="minutes">00</span>m :
                 <span class="text-amber-200" x-text="seconds">00</span>s
             </div>
-
-            {% if active_flash_sale.coupon_code %}
-            <button
-                type="button"
-                @click="copyCoupon('{{ active_flash_sale.coupon_code }}')"
-                class="px-2 py-1 rounded-lg text-[11px] font-mono font-bold border transition-transform active:scale-95 flex items-center gap-1"
-                style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }}; color: #FFFFFF;"
-                title="Click to copy coupon code"
-            >
-                <span x-show="!copied">Use: <u>{{ active_flash_sale.coupon_code }}</u></span>
-                <span x-show="copied" x-cloak class="text-emerald-300">✓ Copied</span>
-            </button>
-            {% endif %}
         </div>
     </div>
 </div>

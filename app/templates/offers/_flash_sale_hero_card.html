@@ -71,31 +71,11 @@
                 </p>
                 {% endif %}
 
-                <!-- Coupon Box & CTA -->
+                <!-- CTA -->
                 <div class="pt-2 flex flex-wrap items-center justify-center lg:justify-start gap-4">
-                    {% if active_flash_sale.coupon_code %}
-                    <div
-                        @click="copyCoupon('{{ active_flash_sale.coupon_code }}')"
-                        class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border backdrop-blur-md cursor-pointer transition-all duration-300 hover:scale-105 active:scale-95 shadow-lg group"
-                        style="background-color: {{ css.pill_bg }}; border-color: {{ css.border_color }};"
-                        title="Click to copy coupon code"
-                    >
-                        <i class="bi bi-tag-fill text-amber-200"></i>
-                        <span class="text-xs uppercase tracking-wider text-white/80">Code:</span>
-                        <span class="font-mono font-black text-sm tracking-widest text-white group-hover:text-amber-200 transition-colors">
-                            {{ active_flash_sale.coupon_code }}
-                        </span>
-                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md"
-                              :class="copied ? 'bg-emerald-500 text-white' : 'bg-white/20 text-white/90'">
-                            <span x-show="!copied"><i class="bi bi-copy mr-1"></i>Copy</span>
-                            <span x-show="copied" x-cloak><i class="bi bi-check2 mr-1"></i>Copied!</span>
-                        </span>
-                    </div>
-                    {% endif %}
-
                     <a
                         href="{{ active_flash_sale.cta_link }}"
-                        class="px-6 py-3 rounded-2xl font-bold text-sm tracking-wide shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 flex items-center gap-2"
+                        class="px-8 py-3.5 rounded-2xl font-bold text-sm tracking-wide shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 flex items-center gap-2"
                         style="background-color: {{ css.btn_bg }}; color: {{ css.btn_text }};"
                     >
                         <span>{{ active_flash_sale.cta_text }}</span>
