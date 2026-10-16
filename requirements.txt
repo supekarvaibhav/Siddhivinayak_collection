@@ -18,6 +18,9 @@ whitenoise>=6.5
 razorpay>=1.4
 requests>=2.31
 
+# ─── Email via API (not SMTP — Railway blocks outbound SMTP ports) ──────────────
+django-anymail[brevo]>=10.0
+
 # ─── Django Extensions ─────────────────────────────────────────────────────────
 django-modeltranslation>=0.19
 django-import-export>=4.0

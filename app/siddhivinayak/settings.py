@@ -68,6 +68,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.google',
     'django_ratelimit',
     'widget_tweaks',
+    'anymail',
 
     # Project apps
     'accounts',
@@ -282,41 +283,61 @@ ADMIN_INDEX_TITLE = 'Store Management'
 
 
 
-# ──────────────────────────────────────────────
-# Email Config (Brevo / Sendinblue SMTP)
-# ──────────────────────────────────────────────
-EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
-EMAIL_HOST = (
-    config('BREVO_SMTP_SERVER', default='') or
-    config('EMAIL_HOST', default='smtp-relay.brevo.com')
-).strip().strip("'").strip('"')
+# ──────────────────────────────────────────────────────────────────────────────
+# Email — Brevo REST API via django-anymail
+# WHY: Railway (and most cloud hosts) permanently block outbound TCP on ports
+#      25, 465, 587 (SMTP) to prevent spam.  HTTPS (port 443) is never blocked.
+#      django-anymail calls Brevo's REST API over HTTPS — no SMTP at all.
+#
+# SETUP STEPS (only needed once):
+#   1. Log in to https://app.brevo.com
+#   2. Go to:  Profile icon → SMTP & API → API Keys tab
+#   3. Click "Generate a new API key"  (name it e.g. "Railway Production")
+#   4. Copy the key (starts with xkeysib-…)
+#   5. In Railway dashboard → Variables, add:
+#        BREVO_API_KEY = xkeysib-your-actual-key-here
+#   6. Verify your sender in Brevo:
+#      Senders & IP → Senders → Add sender → svcollection23@gmail.com
+# ──────────────────────────────────────────────────────────────────────────────
+_brevo_api_key = config('BREVO_API_KEY', default='')
 
-EMAIL_PORT = config('EMAIL_PORT', default=config('BREVO_SMTP_PORT', default=587, cast=int), cast=int)
-
-if EMAIL_PORT == 465:
-    EMAIL_USE_SSL = True
-    EMAIL_USE_TLS = False
+if _brevo_api_key:
+    # ── Production: Brevo API (HTTPS, port 443 — always works on Railway) ──
+    EMAIL_BACKEND = 'anymail.backends.brevo.EmailBackend'
+    ANYMAIL = {
+        'BREVO_API_KEY': _brevo_api_key,
+        'SEND_DEFAULTS': {
+            'tags': ['siddhivinayak-collection'],
+        },
+    }
 else:
-    EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
-    EMAIL_USE_SSL = False
+    # ── Fallback: SMTP (works locally, times out on Railway without BREVO_API_KEY) ──
+    EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
+    EMAIL_HOST = (
+        config('BREVO_SMTP_SERVER', default='') or
+        config('EMAIL_HOST', default='smtp-relay.brevo.com')
+    ).strip().strip("'").strip('"')
+    EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+    if EMAIL_PORT == 465:
+        EMAIL_USE_SSL = True
+        EMAIL_USE_TLS = False
+    else:
+        EMAIL_USE_TLS = True
+        EMAIL_USE_SSL = False
+    EMAIL_TIMEOUT = 15
+    EMAIL_HOST_USER = (
+        config('BREVO_SMTP_LOGIN', default='') or
+        config('EMAIL_HOST_USER', default='')
+    ).strip().strip("'").strip('"')
+    EMAIL_HOST_PASSWORD = (
+        config('BREVO_SMTP_PASSWORD', default='') or
+        config('EMAIL_HOST_PASSWORD', default='')
+    ).strip().strip("'").strip('"')
 
-EMAIL_TIMEOUT = config('EMAIL_TIMEOUT', default=15, cast=int)
-
-EMAIL_HOST_USER = (
-    config('BREVO_SMTP_LOGIN', default='') or
-    config('EMAIL_HOST_USER', default='')
-).strip().strip("'").strip('"')
-
-EMAIL_HOST_PASSWORD = (
-    config('BREVO_SMTP_PASSWORD', default='') or
-    config('EMAIL_HOST_PASSWORD', default='')
-).strip().strip("'").strip('"')
-
-# In Brevo, the FROM address must be an authorized account email/sender.
-_brevo_default_from = EMAIL_HOST_USER or 'svcollection23@gmail.com'
 DEFAULT_FROM_EMAIL = (
     config('DEFAULT_FROM_EMAIL', default='') or
-    _brevo_default_from
+    config('BREVO_SMTP_LOGIN', default='') or
+    'svcollection23@gmail.com'
 ).strip().strip("'").strip('"')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 ADMIN_EMAIL = config('ADMIN_EMAIL', default='svcollection23@gmail.com').strip().strip("'").strip('"')

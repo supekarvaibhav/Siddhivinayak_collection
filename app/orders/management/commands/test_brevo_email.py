@@ -30,28 +30,48 @@ class Command(BaseCommand):
         recipient = options['recipient']
         order_num = options.get('order_num')
         self.stdout.write(self.style.NOTICE("═══════════════════════════════════════════════════════════"))
-        self.stdout.write(self.style.NOTICE("  Siddhivinayak Collection — Brevo SMTP Diagnostic Tool"))
+        self.stdout.write(self.style.NOTICE("  Siddhivinayak Collection — Email Delivery Diagnostic Tool"))
         self.stdout.write(self.style.NOTICE("═══════════════════════════════════════════════════════════"))
 
-        self.stdout.write(f"EMAIL_BACKEND       : {getattr(settings, 'EMAIL_BACKEND', 'Not set')}")
-        self.stdout.write(f"EMAIL_HOST          : {getattr(settings, 'EMAIL_HOST', 'Not set')}")
-        self.stdout.write(f"EMAIL_PORT          : {getattr(settings, 'EMAIL_PORT', 'Not set')}")
-        self.stdout.write(f"EMAIL_USE_TLS       : {getattr(settings, 'EMAIL_USE_TLS', 'Not set')}")
-        self.stdout.write(f"EMAIL_USE_SSL       : {getattr(settings, 'EMAIL_USE_SSL', 'Not set')}")
-        self.stdout.write(f"EMAIL_TIMEOUT       : {getattr(settings, 'EMAIL_TIMEOUT', 'Not set')}s")
-        self.stdout.write(f"EMAIL_HOST_USER     : {getattr(settings, 'EMAIL_HOST_USER', '') or '(Empty)'}")
-        has_password = bool(getattr(settings, 'EMAIL_HOST_PASSWORD', ''))
-        self.stdout.write(f"EMAIL_HOST_PASSWORD : {'✓ Configured (hidden)' if has_password else '✗ MISSING'}")
+        backend = getattr(settings, 'EMAIL_BACKEND', 'Not set')
+        is_anymail_brevo = 'brevo' in backend.lower() or 'sendinblue' in backend.lower()
+        anymail_cfg = getattr(settings, 'ANYMAIL', {})
+        brevo_api_key = anymail_cfg.get('BREVO_API_KEY', '') or anymail_cfg.get('SENDINBLUE_API_KEY', '')
+
+        self.stdout.write(f"EMAIL_BACKEND       : {backend}")
+        if is_anymail_brevo:
+            self.stdout.write(self.style.SUCCESS("  ✓ Using Brevo REST API (HTTPS) — not SMTP — Railway compatible!"))
+            self.stdout.write(f"BREVO_API_KEY       : {'✓ Configured (' + brevo_api_key[:8] + '...)' if brevo_api_key else '✗ MISSING - add BREVO_API_KEY in Railway Variables'}")
+        else:
+            self.stdout.write(f"EMAIL_HOST          : {getattr(settings, 'EMAIL_HOST', 'Not set')}")
+            self.stdout.write(f"EMAIL_PORT          : {getattr(settings, 'EMAIL_PORT', 'Not set')}")
+            self.stdout.write(f"EMAIL_USE_TLS       : {getattr(settings, 'EMAIL_USE_TLS', 'Not set')}")
+            self.stdout.write(f"EMAIL_USE_SSL       : {getattr(settings, 'EMAIL_USE_SSL', 'Not set')}")
+            self.stdout.write(f"EMAIL_TIMEOUT       : {getattr(settings, 'EMAIL_TIMEOUT', 'Not set')}s")
+            self.stdout.write(f"EMAIL_HOST_USER     : {getattr(settings, 'EMAIL_HOST_USER', '') or '(Empty)'}")
+            has_password = bool(getattr(settings, 'EMAIL_HOST_PASSWORD', ''))
+            self.stdout.write(f"EMAIL_HOST_PASSWORD : {'✓ Configured (hidden)' if has_password else '✗ MISSING'}")
+            self.stdout.write(self.style.WARNING("  ⚠ Using SMTP — this WILL timeout on Railway. Add BREVO_API_KEY variable."))
         self.stdout.write(f"DEFAULT_FROM_EMAIL  : {getattr(settings, 'DEFAULT_FROM_EMAIL', 'Not set')}")
         self.stdout.write(f"ADMIN_EMAIL         : {getattr(settings, 'ADMIN_EMAIL', 'Not set')}")
         self.stdout.write("───────────────────────────────────────────────────────────")
 
-        if not has_password or not getattr(settings, 'EMAIL_HOST_USER', ''):
+        # Validate configuration
+        if is_anymail_brevo and not brevo_api_key:
             self.stdout.write(self.style.ERROR(
-                "ERROR: BREVO_SMTP_LOGIN or BREVO_SMTP_PASSWORD missing in environment!\n"
-                "Please configure BREVO_SMTP_LOGIN and BREVO_SMTP_PASSWORD in Railway variables."
+                "MISSING: BREVO_API_KEY is not set in environment!\n"
+                "Go to https://app.brevo.com → Profile → SMTP & API → API Keys\n"
+                "Generate a v3 key (starts with xkeysib-...) and add it to Railway Variables as BREVO_API_KEY"
             ))
             return
+
+        if not is_anymail_brevo:
+            has_password = bool(getattr(settings, 'EMAIL_HOST_PASSWORD', ''))
+            if not has_password or not getattr(settings, 'EMAIL_HOST_USER', ''):
+                self.stdout.write(self.style.ERROR(
+                    "SMTP credentials missing! Add BREVO_API_KEY to Railway to use the REST API instead."
+                ))
+                return
 
         if order_num:
             self.stdout.write(f"Testing order confirmation email dispatch for: {order_num}...")
