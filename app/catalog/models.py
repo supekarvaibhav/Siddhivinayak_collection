@@ -155,6 +155,14 @@ class Product(models.Model):
         _('new arrival'), default=True,
         help_text=_('Show in new arrivals section.')
     )
+    is_returnable = models.BooleanField(
+        _('returnable'), default=True,
+        help_text=_('Allow 7-day returns for this product. Uncheck for final-sale / custom items.')
+    )
+    is_exchangeable = models.BooleanField(
+        _('exchangeable'), default=True,
+        help_text=_('Allow size/color exchange for this product. Uncheck for custom-stitched items.')
+    )
 
     created_at = models.DateTimeField(_('created'), auto_now_add=True)
     updated_at = models.DateTimeField(_('updated'), auto_now=True)

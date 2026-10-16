@@ -4,13 +4,13 @@ This file is used to prevent two developers from creating database migrations at
 
 ## Current Lock Status
 
-**LOCK STATUS: 🔒 LOCKED — Do NOT run makemigrations.**
+**LOCK STATUS: 🟢 FREE — No one is running migrations right now.**
 
 ```
-LOCKED BY  : Vaibhav (Agent)
-APP        : catalog
-STARTED AT : 2026-10-16 9:51 PM IST
-BRANCH     : feature/vaibhav-shipping-return-policy
+LOCKED BY  : None
+APP        : None
+STARTED AT : None
+BRANCH     : None
 ```
 
 ---
