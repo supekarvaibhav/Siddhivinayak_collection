@@ -154,3 +154,136 @@ def generate_awb(shipment_id):
     except requests.RequestException as e:
         logger.error(f'Shiprocket AWB generation failed: {e}')
         return None
+
+
+import re
+from datetime import timedelta
+from django.utils import timezone
+
+
+def check_pincode_serviceability(pincode):
+    """
+    Validate 6-digit Indian pincode and calculate delivery timeline and serviceability.
+    Maps Indian postal circles to delivery zones with realistic delivery estimates.
+    """
+    pincode_clean = str(pincode or '').strip()
+    if not re.match(r'^[1-9][0-9]{5}$', pincode_clean):
+        return {
+            'success': False,
+            'message': 'Please enter a valid 6-digit Indian pincode.'
+        }
+
+    # Region and delivery days mapping based on Indian postal circles (first 2 digits)
+    prefix_2 = pincode_clean[:2]
+    prefix_3 = pincode_clean[:3]
+
+    zone = 'Rest of India'
+    region_name = 'India'
+    min_days = 4
+    max_days = 6
+    cod_available = True
+
+    if prefix_2 in ['40', '41', '42', '43', '44']:
+        zone = 'Maharashtra & Goa (Local Zone)'
+        region_name = 'Maharashtra'
+        min_days = 2
+        max_days = 3
+    elif prefix_2 in ['11', '12', '13']:
+        zone = 'Delhi NCR (Metro)'
+        region_name = 'Delhi NCR'
+        min_days = 3
+        max_days = 4
+    elif prefix_2 in ['56']:
+        zone = 'Bengaluru (Metro)'
+        region_name = 'Bengaluru'
+        min_days = 3
+        max_days = 4
+    elif prefix_2 in ['50', '51', '52', '53']:
+        zone = 'Telangana & Andhra Pradesh'
+        region_name = 'South India'
+        min_days = 3
+        max_days = 4
+    elif prefix_2 in ['60', '61', '62', '63', '64']:
+        zone = 'Tamil Nadu'
+        region_name = 'Tamil Nadu'
+        min_days = 3
+        max_days = 4
+    elif prefix_2 in ['38', '39']:
+        zone = 'Gujarat'
+        region_name = 'Gujarat'
+        min_days = 3
+        max_days = 4
+    elif prefix_2 in ['30', '31', '32', '33', '34']:
+        zone = 'Rajasthan'
+        region_name = 'Rajasthan'
+        min_days = 3
+        max_days = 5
+    elif prefix_2 in ['45', '46', '47', '48', '49']:
+        zone = 'Madhya Pradesh & Chhattisgarh'
+        region_name = 'Central India'
+        min_days = 3
+        max_days = 5
+    elif prefix_2 in ['20', '21', '22', '23', '24', '25', '26', '27', '28']:
+        zone = 'Uttar Pradesh & Uttarakhand'
+        region_name = 'North India'
+        min_days = 4
+        max_days = 5
+    elif prefix_2 in ['14', '15', '16', '17']:
+        zone = 'Punjab & Haryana'
+        region_name = 'North India'
+        min_days = 3
+        max_days = 5
+    elif prefix_2 in ['80', '81', '82', '83', '84', '85']:
+        zone = 'Bihar & Jharkhand'
+        region_name = 'East India'
+        min_days = 4
+        max_days = 6
+    elif prefix_2 in ['70', '71', '72', '73']:
+        zone = 'West Bengal'
+        region_name = 'East India'
+        min_days = 3
+        max_days = 5
+    elif prefix_2 in ['67', '68', '69']:
+        zone = 'Kerala'
+        region_name = 'Kerala'
+        min_days = 4
+        max_days = 5
+    elif prefix_2 in ['75', '76', '77']:
+        zone = 'Odisha'
+        region_name = 'Odisha'
+        min_days = 4
+        max_days = 6
+    elif prefix_2 in ['78', '79']:
+        zone = 'Assam & North East'
+        region_name = 'North East'
+        min_days = 5
+        max_days = 7
+    elif prefix_2 in ['18', '19']:
+        zone = 'Jammu & Kashmir'
+        region_name = 'J&K / Ladakh'
+        min_days = 5
+        max_days = 7
+    elif prefix_3 in ['744', '682']:
+        zone = 'Islands (Andaman & Lakshadweep)'
+        region_name = 'Islands'
+        min_days = 7
+        max_days = 9
+
+    # Calculate estimated delivery dates
+    now = timezone.now()
+    est_date = now + timedelta(days=max_days)
+    formatted_date = est_date.strftime('%A, %d %b')
+
+    return {
+        'success': True,
+        'pincode': pincode_clean,
+        'zone': zone,
+        'region': region_name,
+        'min_days': min_days,
+        'max_days': max_days,
+        'estimated_date': formatted_date,
+        'cod_available': cod_available,
+        'free_shipping_eligible': True,
+        'message': f'Delivery expected by {formatted_date}. Cash on Delivery (COD) available.'
+    }
+

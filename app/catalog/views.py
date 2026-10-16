@@ -146,13 +146,14 @@ def category_view(request, slug):
 
 
 def product_detail(request, slug):
-    """Full product detail page."""
+    """Full product detail page with reviews and recently viewed."""
     from django.templatetags.static import static
     from catalog.templatetags.cloudinary_extras import cloudinary_url as cld_url
+    from orders.models import OrderItem
 
     product = get_object_or_404(
         Product.objects.select_related('category', 'brand').prefetch_related(
-            'images', 'videos', 'variants', 'specifications__category'
+            'images', 'videos', 'variants', 'specifications__category', 'reviews__user'
         ),
         slug=slug, is_active=True
     )
@@ -161,6 +162,24 @@ def product_detail(request, slug):
     ).exclude(pk=product.pk).select_related(
         'category'
     ).prefetch_related('images', 'variants')[:4]
+
+    # Track recently viewed products in session
+    recently_viewed_ids = request.session.get('recently_viewed_products', [])
+    if product.id in recently_viewed_ids:
+        recently_viewed_ids.remove(product.id)
+    recently_viewed_ids.insert(0, product.id)
+    request.session['recently_viewed_products'] = recently_viewed_ids[:9]
+
+    # Fetch recently viewed products excluding current product
+    other_recent_ids = [pid for pid in recently_viewed_ids if pid != product.id][:4]
+    recently_viewed = []
+    if other_recent_ids:
+        recent_dict = {
+            p.id: p for p in Product.objects.filter(
+                id__in=other_recent_ids, is_active=True
+            ).select_related('category').prefetch_related('images', 'variants')
+        }
+        recently_viewed = [recent_dict[pid] for pid in other_recent_ids if pid in recent_dict]
 
     # Build color-tagged image data for the gallery switcher
     color_images_data = []
@@ -177,17 +196,89 @@ def product_detail(request, slug):
             'color': img.color or '',
         })
 
-    # Check if user has wishlisted this product
+    # Check if user has wishlisted this product and if they purchased it
     is_wishlisted = False
+    has_purchased = False
     if request.user.is_authenticated:
         is_wishlisted = request.user.wishlist.filter(product=product).exists()
+        has_purchased = OrderItem.objects.filter(
+            order__user=request.user,
+            order__status__in=['paid', 'processing', 'shipped', 'delivered'],
+            product=product
+        ).exists()
+
+    reviews = product.approved_reviews.order_by('-created_at')
 
     return render(request, 'catalog/product_detail.html', {
         'product': product,
         'related_products': related,
+        'recently_viewed': recently_viewed,
         'is_wishlisted': is_wishlisted,
+        'has_purchased': has_purchased,
         'color_images_data': color_images_data,
+        'reviews': reviews,
     })
+
+
+from django.views.decorators.http import require_POST
+from django.contrib import messages
+from .models import ProductReview
+
+@require_POST
+def add_review(request, product_id):
+    """Submit a customer review for a product."""
+    from orders.models import OrderItem
+    from django.shortcuts import redirect
+
+    product = get_object_or_404(Product, id=product_id, is_active=True)
+
+    customer_name = request.POST.get('customer_name', '').strip()
+    if not customer_name and request.user.is_authenticated:
+        customer_name = request.user.get_full_name() or request.user.username
+
+    if not customer_name:
+        customer_name = _('Customer')
+
+    try:
+        rating = int(request.POST.get('rating', 5))
+        rating = max(1, min(5, rating))
+    except (ValueError, TypeError):
+        rating = 5
+
+    headline = request.POST.get('headline', '').strip()
+    comment = request.POST.get('comment', '').strip()
+    fit_rating = request.POST.get('fit_rating', 'true_to_size')
+    if fit_rating not in ['runs_small', 'true_to_size', 'runs_large']:
+        fit_rating = 'true_to_size'
+
+    if not comment:
+        messages.error(request, _('Please enter your review comments.'))
+        return redirect(product.get_absolute_url())
+
+    # Check verified purchase
+    is_verified = False
+    if request.user.is_authenticated:
+        is_verified = OrderItem.objects.filter(
+            order__user=request.user,
+            order__status__in=['paid', 'processing', 'shipped', 'delivered'],
+            product=product
+        ).exists()
+
+    ProductReview.objects.create(
+        product=product,
+        user=request.user if request.user.is_authenticated else None,
+        customer_name=customer_name,
+        rating=rating,
+        headline=headline,
+        comment=comment,
+        fit_rating=fit_rating,
+        is_verified_purchase=is_verified,
+        is_approved=True,
+    )
+
+    messages.success(request, _('Thank you! Your review has been published.'))
+    return redirect(f"{product.get_absolute_url()}#reviews")
+
 
 
 def search_view(request):

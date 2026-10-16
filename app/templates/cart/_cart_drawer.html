@@ -1,0 +1,161 @@
+{% load i18n %}
+
+<div class="flex flex-col h-full bg-white text-[#3D2B33]">
+    <!-- Drawer Header -->
+    <div class="p-4 sm:p-5 border-b border-rose flex items-center justify-between bg-white sticky top-0 z-10">
+        <div class="flex items-center gap-2.5">
+            <i class="bi bi-bag-heart-fill text-brand text-xl"></i>
+            <h3 class="font-serif font-bold text-xl text-[#3D2B33]">{% trans "Shopping Bag" %}</h3>
+            <span class="badge bg-brand/10 text-brand border-none font-bold text-xs px-2.5 py-1">{{ cart|length }}</span>
+        </div>
+        <button type="button" @click="cartDrawerOpen = false" class="btn btn-sm btn-circle btn-ghost text-[#3D2B33]/60 hover:text-brand hover:bg-rose" title="{% trans 'Close' %}">
+            <i class="bi bi-x-lg text-lg"></i>
+        </button>
+    </div>
+
+    <!-- Free Delivery Progress Bar -->
+    {% if cart|length > 0 %}
+    <div class="px-5 py-3.5 bg-rose/40 border-b border-rose">
+        {% if cart.total_price >= 999 %}
+        <div class="flex items-center justify-between text-xs font-bold text-emerald-800 mb-1.5">
+            <span class="flex items-center gap-1.5"><i class="bi bi-check-circle-fill text-emerald-600"></i> {% trans "Congratulations! You unlocked FREE Delivery" %}</span>
+            <span>100%</span>
+        </div>
+        <div class="w-full bg-emerald-100 rounded-full h-2 overflow-hidden">
+            <div class="bg-emerald-600 h-2 rounded-full transition-all duration-500" style="width: 100%;"></div>
+        </div>
+        {% else %}
+        <div class="flex items-center justify-between text-xs font-semibold text-[#3D2B33] mb-1.5">
+            <span class="flex items-center gap-1.5">
+                <i class="bi bi-truck text-brand"></i>
+                {% trans "Add more to get" %} <strong class="text-brand">{% trans "FREE Delivery" %}</strong>
+            </span>
+            <span class="text-xs text-brand font-bold">₹{{ cart.total_price }} / ₹999</span>
+        </div>
+        <div class="w-full bg-rose rounded-full h-2 overflow-hidden">
+            <div class="bg-brand h-2 rounded-full transition-all duration-500" 
+                 style="width: {% widthratio cart.total_price 999 100 %}%;"></div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Cart Items Scroll Area -->
+    <div class="flex-grow overflow-y-auto p-4 sm:p-5 space-y-4">
+        {% if cart|length > 0 %}
+            {% for item in cart %}
+            <div class="flex gap-3.5 p-3 rounded-2xl bg-surface border border-rose/80 hover:border-brand/30 transition-colors relative">
+                <!-- Thumbnail -->
+                <a href="{{ item.product.get_absolute_url }}" class="w-20 h-24 flex-shrink-0 rounded-xl overflow-hidden bg-rose border border-rose/60 block">
+                    {% if item.product.primary_image %}
+                    <img src="{{ item.product.primary_image.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+                    {% else %}
+                    <div class="w-full h-full flex items-center justify-center text-muted/40"><i class="bi bi-image text-2xl"></i></div>
+                    {% endif %}
+                </a>
+
+                <!-- Details & Controls -->
+                <div class="flex flex-col flex-grow justify-between pr-6">
+                    <div>
+                        <a href="{{ item.product.get_absolute_url }}" class="font-bold text-sm text-[#3D2B33] hover:text-brand transition-colors line-clamp-1 mb-1">
+                            {{ item.product.name }}
+                        </a>
+                        <div class="flex items-center gap-2 text-xs text-muted mb-2">
+                            {% if item.variant.size %}
+                            <span class="px-2 py-0.5 rounded-md bg-white border border-rose font-medium text-[#3D2B33]">Size: {{ item.variant.size }}</span>
+                            {% endif %}
+                            {% if item.variant.color %}
+                            <span class="px-2 py-0.5 rounded-md bg-white border border-rose font-medium text-[#3D2B33]">Color: {{ item.variant.color }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-auto">
+                        <!-- Quantity Stepper (HTMX update) -->
+                        <div class="join border border-rose rounded-lg bg-white overflow-hidden shadow-xs">
+                            <form hx-post="{% url 'cart:update' %}" hx-target="#cart-drawer-content" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="variant_id" value="{{ item.variant.id }}">
+                                <input type="hidden" name="quantity" value="{{ item.quantity|add:'-1' }}">
+                                <button type="submit" class="join-item px-2 py-0.5 text-xs text-[#3D2B33] hover:bg-rose hover:text-brand font-bold" {% if item.quantity <= 1 %}disabled{% endif %}>−</button>
+                            </form>
+                            <span class="join-item px-2.5 py-0.5 text-xs font-bold text-[#3D2B33] bg-transparent">{{ item.quantity }}</span>
+                            <form hx-post="{% url 'cart:update' %}" hx-target="#cart-drawer-content" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="variant_id" value="{{ item.variant.id }}">
+                                <input type="hidden" name="quantity" value="{{ item.quantity|add:'1' }}">
+                                <button type="submit" class="join-item px-2 py-0.5 text-xs text-[#3D2B33] hover:bg-rose hover:text-brand font-bold" {% if item.quantity >= item.variant.stock %}disabled{% endif %}>+</button>
+                            </form>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="text-right">
+                            <span class="font-bold text-sm text-[#3D2B33]">₹{{ item.total_price }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delete Item (HTMX remove) -->
+                <form hx-post="{% url 'cart:remove' %}" hx-target="#cart-drawer-content" class="absolute top-2.5 right-2.5">
+                    {% csrf_token %}
+                    <input type="hidden" name="variant_id" value="{{ item.variant.id }}">
+                    <button type="submit" class="text-muted/60 hover:text-rose-600 transition-colors p-1" title="{% trans 'Remove' %}">
+                        <i class="bi bi-trash text-sm"></i>
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <!-- Empty Cart State -->
+            <div class="flex flex-col items-center justify-center py-16 px-4 text-center">
+                <div class="w-20 h-20 rounded-full bg-rose flex items-center justify-center text-brand/50 mb-4">
+                    <i class="bi bi-bag-x text-4xl"></i>
+                </div>
+                <h4 class="font-serif font-bold text-xl text-[#3D2B33] mb-2">{% trans "Your bag is empty" %}</h4>
+                <p class="text-xs text-muted max-w-xs mb-6">{% trans "Explore our new festive collection and timeless ethnic wear styles." %}</p>
+                <a href="{% url 'catalog:search' %}" @click="cartDrawerOpen = false" class="btn bg-brand hover:bg-brand-dark text-white rounded-xl text-sm px-6 font-bold border-none shadow-md">
+                    {% trans "Start Shopping" %}
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Drawer Footer -->
+    {% if cart|length > 0 %}
+    <div class="p-5 border-t border-rose bg-white sticky bottom-0 z-10 shadow-lg">
+        <div class="space-y-2 mb-4 text-sm">
+            <div class="flex justify-between text-muted">
+                <span>{% trans "Subtotal" %}</span>
+                <span class="font-bold text-[#3D2B33]">₹{{ cart.total_price }}</span>
+            </div>
+            <div class="flex justify-between text-muted text-xs">
+                <span>{% trans "Delivery Fee" %}</span>
+                {% if cart.total_price >= 999 %}
+                <span class="text-emerald-700 font-bold uppercase">{% trans "FREE" %}</span>
+                {% else %}
+                <span class="text-muted">{% trans "Calculated at checkout" %}</span>
+                {% endif %}
+            </div>
+            <div class="border-t border-rose my-2 pt-2 flex justify-between font-bold text-base">
+                <span>{% trans "Estimated Total" %}</span>
+                <span class="text-brand text-lg">₹{{ cart.total_price }}</span>
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+            <a href="{% url 'orders:checkout' %}" class="btn bg-brand hover:bg-brand-dark text-white rounded-xl border-none font-bold text-base shadow-lg shadow-brand/20 w-full py-3 h-auto">
+                <i class="bi bi-shield-check text-lg mr-1.5"></i> {% trans "Proceed to Checkout" %}
+            </a>
+            <a href="{% url 'cart:detail' %}" @click="cartDrawerOpen = false" class="btn btn-ghost text-brand hover:bg-rose rounded-xl font-bold text-sm w-full">
+                {% trans "View Full Bag" %} <i class="bi bi-arrow-right ml-1"></i>
+            </a>
+        </div>
+
+        <div class="flex items-center justify-center gap-4 text-[11px] text-muted/70 mt-3 pt-3 border-t border-rose/60">
+            <span class="flex items-center gap-1"><i class="bi bi-lock-fill text-brand"></i> 100% Secure</span>
+            <span class="flex items-center gap-1"><i class="bi bi-arrow-counterclockwise text-brand"></i> Easy Exchanges</span>
+            <span class="flex items-center gap-1"><i class="bi bi-patch-check-fill text-brand"></i> Original Assured</span>
+        </div>
+    </div>
+    {% endif %}
+</div>

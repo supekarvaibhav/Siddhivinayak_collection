@@ -9,4 +9,6 @@ urlpatterns = [
     path('update/', views.cart_update, name='update'),
     path('remove/', views.cart_remove, name='remove'),
     path('badge/', views.cart_badge, name='badge'),
+    path('drawer/', views.cart_drawer, name='drawer'),
 ]
+

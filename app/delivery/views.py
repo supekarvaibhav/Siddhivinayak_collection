@@ -18,3 +18,15 @@ def track_order(request, order_id):
         'order': order,
         'tracking_data': tracking_data,
     })
+
+
+from django.http import JsonResponse
+from .utils import check_pincode_serviceability
+
+
+def check_pincode(request):
+    """API endpoint to check pincode delivery serviceability."""
+    pincode = request.GET.get('pincode') or request.POST.get('pincode')
+    result = check_pincode_serviceability(pincode)
+    return JsonResponse(result)
+

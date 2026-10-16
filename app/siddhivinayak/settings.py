@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.humanize',
+    'django.contrib.sitemaps',
 
     # Third-party
     'mptt',
@@ -126,14 +127,24 @@ WSGI_APPLICATION = 'siddhivinayak.wsgi.application'
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Database â€“ PostgreSQL via Neon.tech (SQLite removed)
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+import sys
 import dj_database_url
-DATABASES = {
-    'default': dj_database_url.parse(
-        config('DATABASE_URL', default='postgres://postgres:postgres@localhost:5432/siddhivinayak_db'),
-        conn_max_age=0,  # Set to 0 for Neon Serverless/PgBouncer
-        conn_health_checks=True,
-    )
-}
+
+if 'test' in sys.argv:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': ':memory:',
+        }
+    }
+else:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            config('DATABASE_URL', default='postgres://postgres:postgres@localhost:5432/siddhivinayak_db'),
+            conn_max_age=0,  # Set to 0 for Neon Serverless/PgBouncer
+            conn_health_checks=True,
+        )
+    }
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # Custom user model
@@ -232,21 +243,20 @@ LOGOUT_REDIRECT_URL = '/'
 #
 # Upstash free tier: 10,000 commands/day â€” more than enough for a new store.
 # Sessions, cart, homepage cache, Shiprocket token all stored in Redis.
-if DEBUG:
+if DEBUG or 'test' in sys.argv:
     CACHES = {
         'default': {
             'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
             'LOCATION': 'unique-snowflake',
         },
-        # Dedicated cache alias for django-ratelimit in DEBUG mode.
-        # DummyCache satisfies the system check (unlike LocMemCache which
-        # is not considered a "shared" cache and raises E003).
         'ratelimit': {
             'BACKEND': 'django.core.cache.backends.dummy.DummyCache',
         },
     }
-    # Point ratelimit at the dummy backend so E003 is not raised.
     RATELIMIT_USE_CACHE = 'ratelimit'
+    if 'test' in sys.argv:
+        RATELIMIT_ENABLE = False
+        SILENCED_SYSTEM_CHECKS = ['django_ratelimit.E003', 'django_ratelimit.W001']
 else:
     CACHES = {
         'default': {
@@ -261,7 +271,7 @@ else:
             'KEY_PREFIX': 'sc',
         }
     }
-if DEBUG:
+if DEBUG or 'test' in sys.argv:
     SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 else:
     SESSION_ENGINE = 'django.contrib.sessions.backends.cache'

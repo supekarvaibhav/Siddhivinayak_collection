@@ -19,9 +19,33 @@ admin.site.site_header = settings.ADMIN_SITE_HEADER
 admin.site.site_title = settings.ADMIN_SITE_TITLE
 admin.site.index_title = settings.ADMIN_INDEX_TITLE
 
-# Non-i18n URLs (webhooks, API endpoints that shouldn't have language prefix)
+from django.contrib.sitemaps.views import sitemap
+from catalog.sitemaps import ProductSitemap, CategorySitemap, StaticViewSitemap
+
+sitemaps = {
+    'products': ProductSitemap,
+    'categories': CategorySitemap,
+    'static': StaticViewSitemap,
+}
+
+def robots_txt(request):
+    lines = [
+        "User-agent: *",
+        "Disallow: /admin/",
+        "Disallow: /cart/",
+        "Disallow: /orders/",
+        "Disallow: /payments/",
+        "Disallow: /accounts/",
+        "Allow: /",
+        f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}",
+    ]
+    return HttpResponse("\n".join(lines), content_type="text/plain")
+
+# Non-i18n URLs (webhooks, API endpoints, sitemaps that shouldn't have language prefix)
 urlpatterns = [
     path('health/', health_check),
+    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
+    path('robots.txt', robots_txt, name='robots_txt'),
     path('payments/webhook/', include('payments.webhook_urls')),
     path('auth/', include('allauth.urls')),
     path('i18n/', include('django.conf.urls.i18n')),

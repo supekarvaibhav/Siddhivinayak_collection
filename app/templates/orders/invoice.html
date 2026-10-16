@@ -1,0 +1,180 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% trans "Tax Invoice" %} - {{ order.order_number }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'DM Sans', sans-serif; background-color: #F9FAFB; color: #1F2937; line-height: 1.5; padding: 24px; }
+        .invoice-card { max-width: 860px; margin: 0 auto; background: #ffffff; border: 1px solid #E5E7EB; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); padding: 40px; }
+        .font-heading { font-family: 'Outfit', sans-serif; }
+        .font-serif { font-family: 'Cormorant Garamond', serif; }
+        .brand-pink { color: #C8426A; }
+        .bg-pink-soft { background-color: #FDF2F4; }
+        .border-pink { border-color: #F8D7E3; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th { background-color: #FDF2F4; color: #832742; font-family: 'Outfit', sans-serif; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 10px 12px; text-align: left; }
+        td { padding: 12px; border-bottom: 1px solid #F3F4F6; font-size: 13px; }
+        .actions-bar { max-width: 860px; margin: 0 auto 20px auto; display: flex; justify-content: space-between; align-items: center; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; font-weight: 600; font-size: 14px; border-radius: 10px; text-decoration: none; cursor: pointer; border: none; }
+        .btn-primary { background: #C8426A; color: #ffffff; box-shadow: 0 2px 8px rgba(200,66,106,0.3); }
+        .btn-primary:hover { background: #B03258; }
+        .btn-outline { background: #ffffff; color: #4B5563; border: 1px solid #D1D5DB; }
+        .btn-outline:hover { background: #F3F4F6; }
+        @media print {
+            body { padding: 0; background: #ffffff; }
+            .invoice-card { border: none; box-shadow: none; padding: 0; max-width: 100%; }
+            .actions-bar { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Actions Bar (Hidden on Print) -->
+    <div class="actions-bar">
+        <a href="javascript:window.history.back()" class="btn btn-outline">
+            <i class="bi bi-arrow-left"></i> {% trans "Back" %}
+        </a>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="bi bi-printer-fill"></i> {% trans "Print / Download PDF" %}
+            </button>
+        </div>
+    </div>
+
+    <!-- Invoice Sheet -->
+    <div class="invoice-card">
+        <!-- Header -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 24px; border-bottom: 2px solid #F8D7E3;">
+            <div>
+                <h1 class="font-serif brand-pink" style="font-size: 32px; font-weight: 700; margin-bottom: 4px;">{{ store_name }}</h1>
+                <p style="font-size: 13px; color: #6B7280; margin-bottom: 6px;">{{ store_tagline }}</p>
+                <p style="font-size: 12px; color: #4B5563; max-width: 380px;">{{ store_address }}</p>
+                <p style="font-size: 12px; color: #4B5563; margin-top: 4px;"><strong>GSTIN:</strong> {{ store_gstin }} | <strong>Phone:</strong> {{ store_phone }}</p>
+            </div>
+            <div style="text-align: right;">
+                <div style="background: #FDF2F4; color: #832742; font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.1em; padding: 6px 16px; border-radius: 8px; display: inline-block; margin-bottom: 10px;">
+                    TAX INVOICE
+                </div>
+                <p style="font-size: 13px; font-weight: 700; color: #1F2937;">Invoice #: INV-{{ order.order_number }}</p>
+                <p style="font-size: 12px; color: #6B7280;">Order Date: {{ order.created_at|date:"d M Y, h:i A" }}</p>
+                <p style="font-size: 12px; color: #059669; font-weight: 700; margin-top: 4px;">
+                    Payment: {{ order.get_status_display }}
+                    {% if order.razorpay_payment_id %}(ID: {{ order.razorpay_payment_id|truncatechars:18 }}){% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Customer & Billing Address -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; padding: 16px; background-color: #FAF7F5; border-radius: 12px;">
+            <div>
+                <h4 class="font-heading" style="font-size: 12px; color: #832742; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">Billed & Shipped To:</h4>
+                <p style="font-weight: 700; font-size: 14px; color: #111827;">{{ order.full_name }}</p>
+                <p style="font-size: 13px; color: #4B5563;">{{ order.address_line_1 }}</p>
+                {% if order.address_line_2 %}<p style="font-size: 13px; color: #4B5563;">{{ order.address_line_2 }}</p>{% endif %}
+                <p style="font-size: 13px; color: #4B5563;">{{ order.city }}, {{ order.state }} - <strong>{{ order.pincode }}</strong></p>
+                <p style="font-size: 12px; color: #6B7280; margin-top: 4px;"><i class="bi bi-telephone"></i> {{ order.phone }} | <i class="bi bi-envelope"></i> {{ order.email }}</p>
+            </div>
+            <div style="border-left: 1px solid #E5E7EB; padding-left: 20px;">
+                <h4 class="font-heading" style="font-size: 12px; color: #832742; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">Order Details:</h4>
+                <p style="font-size: 12px; color: #4B5563; margin-bottom: 4px;"><strong>Order ID:</strong> {{ order.order_number }}</p>
+                <p style="font-size: 12px; color: #4B5563; margin-bottom: 4px;"><strong>Place of Supply:</strong> {{ order.state }} (State Code: 27)</p>
+                {% if order.awb_number %}
+                <p style="font-size: 12px; color: #4B5563;"><strong>AWB Tracking:</strong> {{ order.awb_number }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Items Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 5%;">#</th>
+                    <th style="width: 45%;">Item Description</th>
+                    <th style="width: 12%;">HSN Code</th>
+                    <th style="width: 8%; text-align: center;">Qty</th>
+                    <th style="width: 15%; text-align: right;">Unit Price</th>
+                    <th style="width: 15%; text-align: right;">Total (INR)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td style="color: #9CA3AF;">{{ forloop.counter }}</td>
+                    <td>
+                        <strong style="color: #111827; font-size: 14px;">{{ item.product_name }}</strong>
+                        {% if item.variant_info %}
+                        <div style="font-size: 12px; color: #6B7280; margin-top: 2px;">Variant: {{ item.variant_info }}</div>
+                        {% endif %}
+                    </td>
+                    <td style="color: #6B7280; font-family: monospace;">6204</td>
+                    <td style="text-align: center; font-weight: 700;">{{ item.quantity }}</td>
+                    <td style="text-align: right; color: #4B5563;">₹{{ item.unit_price }}</td>
+                    <td style="text-align: right; font-weight: 700; color: #111827;">₹{{ item.total_price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Totals & Taxes Breakdown -->
+        <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+            <div style="width: 320px;">
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; color: #4B5563;">
+                    <span>Item Subtotal:</span>
+                    <span>₹{{ order.total_amount }}</span>
+                </div>
+                {% if order.discount_amount > 0 %}
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; color: #059669; font-weight: 600;">
+                    <span>Discount (Coupon):</span>
+                    <span>-₹{{ order.discount_amount }}</span>
+                </div>
+                {% endif %}
+                <div style="display: flex; justify-content: space-between; padding: 6px 0; font-size: 13px; color: #4B5563;">
+                    <span>Shipping Charges:</span>
+                    <span>{% if order.shipping_amount > 0 %}₹{{ order.shipping_amount }}{% else %}FREE{% endif %}</span>
+                </div>
+                <div style="border-top: 1px dashed #D1D5DB; margin: 6px 0;"></div>
+                <div style="display: flex; justify-content: space-between; padding: 4px 0; font-size: 12px; color: #6B7280;">
+                    <span>Taxable Value (approx):</span>
+                    <span>₹{{ taxable_amount }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 4px 0; font-size: 12px; color: #6B7280;">
+                    <span>CGST (2.5%):</span>
+                    <span>₹{{ cgst }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 4px 0; font-size: 12px; color: #6B7280;">
+                    <span>SGST (2.5%):</span>
+                    <span>₹{{ sgst }}</span>
+                </div>
+                <div style="border-top: 2px solid #F8D7E3; margin-top: 8px; padding-top: 8px; display: flex; justify-content: space-between; font-size: 16px; font-weight: 800; color: #832742;">
+                    <span>Grand Total:</span>
+                    <span>₹{{ order.final_amount }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer & Signatory -->
+        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #E5E7EB; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div style="max-width: 450px;">
+                <p style="font-size: 11px; font-weight: 700; color: #832742; text-transform: uppercase; margin-bottom: 4px;">Terms & Conditions:</p>
+                <ul style="font-size: 11px; color: #6B7280; padding-left: 14px; line-height: 1.5;">
+                    <li>Goods once sold can be exchanged for size within 7 days of delivery.</li>
+                    <li>Dry clean recommended for heavy embellished and silk ethnic garments.</li>
+                    <li>This is a computer-generated tax invoice and requires no physical signature.</li>
+                </ul>
+            </div>
+            <div style="text-align: center;">
+                <div class="font-serif brand-pink" style="font-size: 20px; font-style: italic; margin-bottom: 4px;">Siddhivinayak Collection</div>
+                <div style="font-size: 11px; color: #6B7280; border-top: 1px solid #D1D5DB; padding-top: 4px;">Authorized Signatory</div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

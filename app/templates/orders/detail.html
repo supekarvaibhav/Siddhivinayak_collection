@@ -11,10 +11,76 @@
             <span class="text-brand tracking-[0.2em] uppercase text-xs sm:text-sm font-semibold block mb-1">{% trans "Order Overview" %}</span>
             <h1 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33]">{% trans "Order Details" %}</h1>
         </div>
-        <a href="{% url 'orders:history' %}" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl btn-sm">
-            <i class="bi bi-arrow-left"></i> {% trans "Back to Orders" %}
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{% url 'orders:invoice' order.id %}" target="_blank" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl btn-sm gap-1.5 shadow-sm">
+                <i class="bi bi-file-earmark-pdf"></i> {% trans "Download Invoice" %}
+            </a>
+            {% if order.status in 'pending,paid,confirmed,processing' %}
+            <button onclick="document.getElementById('cancel-order-modal').showModal()" class="btn btn-outline border-rose-300 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl btn-sm gap-1.5 shadow-sm">
+                <i class="bi bi-x-circle"></i> {% trans "Cancel Order" %}
+            </button>
+            {% endif %}
+            {% if order.status == 'delivered' %}
+            <button onclick="document.getElementById('return-order-modal').showModal()" class="btn btn-outline border-amber-400 text-amber-700 hover:bg-amber-600 hover:text-white rounded-xl btn-sm gap-1.5 shadow-sm">
+                <i class="bi bi-arrow-counterclockwise"></i> {% trans "Return / Exchange" %}
+            </button>
+            {% endif %}
+            <a href="{% url 'orders:history' %}" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl btn-sm gap-1">
+                <i class="bi bi-arrow-left"></i> {% trans "Back to Orders" %}
+            </a>
+        </div>
     </div>
+
+    {% if order.status == 'cancelled' %}
+    <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 shadow-sm">
+        <i class="bi bi-exclamation-octagon-fill text-rose-600 text-xl mt-0.5 shrink-0"></i>
+        <div>
+            <div class="font-bold text-sm">{% trans "This order was cancelled" %}</div>
+            <p class="text-xs text-rose-700 mt-0.5">
+                {% if order.cancelled_at %}{% trans "Cancelled on" %} {{ order.cancelled_at|date:"F d, Y, h:i A" }} &bull; {% endif %}
+                <span class="font-medium">{% trans "Reason" %}:</span> {{ order.cancellation_reason|default:_("Customer requested cancellation") }}
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if order.return_requests.all %}
+    <div class="mb-6 bg-white rounded-3xl border border-amber-200 p-6 shadow-sm">
+        <h3 class="font-bold text-base text-[#3D2B33] flex items-center gap-2 mb-3">
+            <i class="bi bi-arrow-repeat text-amber-600"></i> {% trans "Return / Exchange Requests" %}
+        </h3>
+        <div class="space-y-3">
+            {% for ret in order.return_requests.all %}
+            <div class="p-3.5 bg-amber-50/60 rounded-xl border border-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <div class="font-semibold text-sm text-[#3D2B33] flex items-center gap-2">
+                        <span>{{ ret.get_request_type_display }}</span>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full font-bold
+                            {% if ret.status == 'approved' %}bg-emerald-100 text-emerald-800
+                            {% elif ret.status == 'rejected' %}bg-rose-100 text-rose-800
+                            {% elif ret.status == 'completed' %}bg-blue-100 text-blue-800
+                            {% else %}bg-amber-100 text-amber-800{% endif %}">
+                            {{ ret.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="text-xs text-muted mt-1">
+                        <span class="font-medium">{% trans "Reason" %}:</span> {{ ret.get_reason_display }}
+                        {% if ret.details %}&bull; <span class="text-[#3D2B33]">{{ ret.details }}</span>{% endif %}
+                    </div>
+                    {% if ret.admin_notes %}
+                    <div class="text-xs text-amber-900 mt-2 font-medium bg-white/90 p-2.5 rounded-lg border border-amber-200">
+                        <i class="bi bi-chat-left-dots mr-1"></i> {% trans "Support Team Response" %}: {{ ret.admin_notes }}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="text-xs text-muted sm:text-right shrink-0">
+                    {{ ret.created_at|date:"M d, Y" }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 
     <!-- Order Summary & Timeline -->
     <div class="bg-white rounded-3xl border border-rose shadow-sm p-6 md:p-10 mb-8">
@@ -172,4 +238,99 @@
         </div>
     </div>
 </div>
+
+<!-- Cancel Order Modal -->
+<dialog id="cancel-order-modal" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box rounded-3xl border border-rose p-6 max-w-md bg-white">
+        <form method="dialog">
+            <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3">✕</button>
+        </form>
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center text-rose-600">
+                <i class="bi bi-x-octagon text-xl"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-lg text-[#3D2B33]">{% trans "Cancel Order" %}</h3>
+                <p class="text-xs text-muted">{% trans "Order" %} #{{ order.order_number }}</p>
+            </div>
+        </div>
+        <p class="text-sm text-muted mb-4 leading-relaxed">
+            {% trans "Are you sure you want to cancel this order? Any reserved inventory will be automatically restocked, and your payment will be refunded." %}
+        </p>
+        <form method="post" action="{% url 'orders:cancel' order.id %}">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-xs font-semibold text-[#3D2B33] mb-1.5">{% trans "Reason for cancellation" %}</label>
+                <select name="cancellation_reason" class="select select-bordered select-sm w-full rounded-xl text-xs" required>
+                    <option value="" disabled selected>{% trans "Select a reason..." %}</option>
+                    <option value="Changed mind / Don't need it anymore">{% trans "Changed mind / Don't need it anymore" %}</option>
+                    <option value="Ordered wrong size or color">{% trans "Ordered wrong size or color" %}</option>
+                    <option value="Found a better price elsewhere">{% trans "Found a better price elsewhere" %}</option>
+                    <option value="Delivery time is too long">{% trans "Delivery time is too long" %}</option>
+                    <option value="Incorrect shipping address entered">{% trans "Incorrect shipping address entered" %}</option>
+                    <option value="Other">{% trans "Other reason" %}</option>
+                </select>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-rose">
+                <button type="button" onclick="document.getElementById('cancel-order-modal').close()" class="btn btn-sm rounded-xl">{% trans "Keep Order" %}</button>
+                <button type="submit" class="btn btn-sm bg-rose-600 hover:bg-rose-700 text-white border-none rounded-xl">{% trans "Yes, Cancel Order" %}</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- Return / Exchange Modal -->
+<dialog id="return-order-modal" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box rounded-3xl border border-rose p-6 max-w-lg bg-white">
+        <form method="dialog">
+            <button class="btn btn-sm btn-circle btn-ghost absolute right-3 top-3">✕</button>
+        </form>
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-700">
+                <i class="bi bi-arrow-repeat text-xl"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-lg text-[#3D2B33]">{% trans "Request Return or Exchange" %}</h3>
+                <p class="text-xs text-muted">{% trans "Order" %} #{{ order.order_number }}</p>
+            </div>
+        </div>
+        <form method="post" action="{% url 'orders:return_request' order.id %}">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="block text-xs font-semibold text-[#3D2B33] mb-1.5">{% trans "I would like to" %}</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="flex items-center gap-2 p-3 rounded-xl border border-rose bg-rose/20 cursor-pointer hover:border-brand">
+                        <input type="radio" name="request_type" value="exchange" checked class="radio radio-primary radio-sm">
+                        <span class="text-xs font-semibold text-[#3D2B33]">{% trans "Size / Color Exchange" %}</span>
+                    </label>
+                    <label class="flex items-center gap-2 p-3 rounded-xl border border-rose bg-rose/20 cursor-pointer hover:border-brand">
+                        <input type="radio" name="request_type" value="return" class="radio radio-primary radio-sm">
+                        <span class="text-xs font-semibold text-[#3D2B33]">{% trans "Return & Refund" %}</span>
+                    </label>
+                </div>
+            </div>
+            <div class="mb-4">
+                <label class="block text-xs font-semibold text-[#3D2B33] mb-1.5">{% trans "Reason" %}</label>
+                <select name="reason" class="select select-bordered select-sm w-full rounded-xl text-xs" required>
+                    <option value="size_too_small">{% trans "Size is too small" %}</option>
+                    <option value="size_too_large">{% trans "Size is too large" %}</option>
+                    <option value="fabric_quality">{% trans "Fabric / Quality not as expected" %}</option>
+                    <option value="color_mismatch">{% trans "Color differs from photo" %}</option>
+                    <option value="defective">{% trans "Defective / Damaged product" %}</option>
+                    <option value="other">{% trans "Other reason" %}</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="block text-xs font-semibold text-[#3D2B33] mb-1.5">{% trans "Additional Details / Required Size" %}</label>
+                <textarea name="details" rows="3" class="textarea textarea-bordered textarea-sm w-full rounded-xl text-xs" placeholder="{% trans "E.g., Please exchange for Size XL, or specify defect details." %}"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-rose">
+                <button type="button" onclick="document.getElementById('return-order-modal').close()" class="btn btn-sm rounded-xl">{% trans "Close" %}</button>
+                <button type="submit" class="btn btn-sm bg-brand hover:bg-brand-dark text-white border-none rounded-xl">{% trans "Submit Request" %}</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
 {% endblock %}

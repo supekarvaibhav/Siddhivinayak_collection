@@ -2,7 +2,8 @@ from django.contrib import admin
 from django.utils.html import format_html
 from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
-from .models import Order, OrderItem
+from .models import Order, OrderItem, OrderReturnRequest
+
 
 
 class OrderItemInline(admin.TabularInline):
@@ -10,6 +11,15 @@ class OrderItemInline(admin.TabularInline):
     extra = 0
     readonly_fields = ('product_name', 'variant_info', 'quantity', 'unit_price', 'total_price')
     fields = ('product_name', 'variant_info', 'quantity', 'unit_price', 'total_price')
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+
+class OrderReturnRequestInline(admin.TabularInline):
+    model = OrderReturnRequest
+    extra = 0
+    readonly_fields = ('request_type', 'reason', 'details', 'status', 'created_at')
 
     def has_add_permission(self, request, obj=None):
         return False
@@ -34,6 +44,7 @@ class OrderAdmin(admin.ModelAdmin):
         (_('Order Info'), {
             'fields': (
                 'order_number', 'user', 'status',
+                'cancellation_reason', 'cancelled_at',
                 'confirmation_email_sent', 'email_delivery_status', 'email_actions',
                 'created_at', 'updated_at',
             ),
@@ -64,7 +75,8 @@ class OrderAdmin(admin.ModelAdmin):
         }),
     )
 
-    inlines = [OrderItemInline]
+    inlines = [OrderItemInline, OrderReturnRequestInline]
+
 
     def get_urls(self):
         from django.urls import path
@@ -213,4 +225,47 @@ class OrderAdmin(admin.ModelAdmin):
                     f"Order #{order.order_number}: {msg}",
                     messages.ERROR
                 )
+
+
+@admin.register(OrderReturnRequest)
+class OrderReturnRequestAdmin(admin.ModelAdmin):
+    list_display = ('id', 'order_link', 'customer_name', 'request_type_badge', 'reason_display', 'status_badge', 'created_at')
+    list_filter = ('status', 'request_type', 'reason', 'created_at')
+    search_fields = ('order__order_number', 'order__full_name', 'details')
+
+
+    def order_link(self, obj):
+        from django.urls import reverse
+        url = reverse('admin:orders_order_change', args=[obj.order_id])
+        return format_html('<a href="{}" style="font-weight:bold; color:#B03258;">#{}</a>', url, obj.order.order_number)
+    order_link.short_description = _('Order')
+
+    def customer_name(self, obj):
+        return obj.order.full_name
+    customer_name.short_description = _('Customer')
+
+    def request_type_badge(self, obj):
+        color = '#1D4ED8' if obj.request_type == 'exchange' else '#B91C1C'
+        bg = '#DBEAFE' if obj.request_type == 'exchange' else '#FEE2E2'
+        return format_html('<span style="color:{}; background:{}; padding:2px 8px; border-radius:10px; font-weight:bold; font-size:11px;">{}</span>', color, bg, obj.get_request_type_display())
+    request_type_badge.short_description = _('Type')
+
+    def reason_display(self, obj):
+        return obj.get_reason_display()
+    reason_display.short_description = _('Reason')
+
+    def status_badge(self, obj):
+        colors = {
+            'requested': ('#B45309', '#FEF3C7'),
+            'approved': ('#047857', '#D1FAE5'),
+            'rejected': ('#B91C1C', '#FEE2E2'),
+            'completed': ('#374151', '#F3F4F6'),
+        }
+        text_color, bg_color = colors.get(obj.status, ('#374151', '#F3F4F6'))
+        return format_html(
+            '<span style="color:{}; background:{}; padding:3px 10px; border-radius:12px; font-weight:bold; font-size:11px;">{}</span>',
+            text_color, bg_color, obj.get_status_display()
+        )
+    status_badge.short_description = _('Status')
+
 

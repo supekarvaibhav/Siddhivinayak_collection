@@ -6,6 +6,7 @@ Product has scheduled sale pricing (WooCommerce-style).
 ProductVariant holds size/color/stock combinations.
 """
 from decimal import Decimal
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
@@ -13,6 +14,7 @@ from django.utils import timezone
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from mptt.models import MPTTModel, TreeForeignKey
+
 
 
 class Category(MPTTModel):
@@ -325,6 +327,59 @@ class Product(models.Model):
         cleaned = re.sub(r'\n{3,}', '\n\n', cleaned)
         return cleaned or self.description
 
+    @property
+    def approved_reviews(self):
+        """Return queryset of approved customer reviews."""
+        return self.reviews.filter(is_approved=True)
+
+    @property
+    def review_count(self):
+        """Total number of approved reviews."""
+        return self.approved_reviews.count()
+
+    @property
+    def average_rating(self):
+        """Average star rating (e.g. 4.8), or None if no reviews."""
+        from django.db.models import Avg
+        avg = self.approved_reviews.aggregate(avg=Avg('rating'))['avg']
+        return round(float(avg), 1) if avg is not None else 0
+
+    @property
+    def rating_percentage(self):
+        """Returns integer percentage for 5-star rating (0-100)."""
+        if self.average_rating:
+            return int(round((self.average_rating / 5.0) * 100))
+        return 0
+
+    @property
+    def rating_breakdown(self):
+        """Returns star count and percentage breakdown for 5, 4, 3, 2, 1 stars."""
+        total = self.review_count
+        if total == 0:
+            return []
+        breakdown = []
+        for star in [5, 4, 3, 2, 1]:
+            count = self.approved_reviews.filter(rating=star).count()
+            pct = int(round((count / total) * 100))
+            breakdown.append({'star': star, 'count': count, 'percent': pct})
+        return breakdown
+
+    @property
+    def fit_breakdown(self):
+        """Returns summary percentages of fit ratings."""
+        total = self.review_count
+        if total == 0:
+            return {'true_to_size': 100, 'runs_small': 0, 'runs_large': 0}
+        true_cnt = self.approved_reviews.filter(fit_rating='true_to_size').count()
+        small_cnt = self.approved_reviews.filter(fit_rating='runs_small').count()
+        large_cnt = self.approved_reviews.filter(fit_rating='runs_large').count()
+        return {
+            'true_to_size': int(round((true_cnt / total) * 100)),
+            'runs_small': int(round((small_cnt / total) * 100)),
+            'runs_large': int(round((large_cnt / total) * 100)),
+        }
+
+
 
 class ProductVariant(models.Model):
     """
@@ -549,8 +604,63 @@ class ProductSpecification(models.Model):
     def __str__(self):
         return f"{self.name}: {self.value}"
 
+
+class ProductReview(models.Model):
+    """
+    Customer review and star rating for a product.
+    Includes fit feedback, verified buyer flag, and moderation approval.
+    """
+    class FitRating(models.TextChoices):
+        RUNS_SMALL = 'runs_small', _('Runs Small')
+        TRUE_TO_SIZE = 'true_to_size', _('True to Size')
+        RUNS_LARGE = 'runs_large', _('Runs Large')
+
+    product = models.ForeignKey(
+        Product, on_delete=models.CASCADE,
+        related_name='reviews', verbose_name=_('product')
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True,
+        related_name='product_reviews', verbose_name=_('customer')
+    )
+    customer_name = models.CharField(_('customer name'), max_length=120)
+    rating = models.PositiveSmallIntegerField(
+        _('rating (1-5)'),
+        choices=[(i, f"{i} Stars") for i in range(1, 6)],
+        default=5
+    )
+    headline = models.CharField(_('headline'), max_length=200, blank=True)
+    comment = models.TextField(_('review comment'))
+    fit_rating = models.CharField(
+        _('fit feedback'), max_length=20,
+        choices=FitRating.choices, default=FitRating.TRUE_TO_SIZE
+    )
+    is_verified_purchase = models.BooleanField(
+        _('verified purchase'), default=False,
+        help_text=_('True if customer bought this item in an order.')
+    )
+    is_approved = models.BooleanField(
+        _('approved'), default=True,
+        help_text=_('Uncheck to hide review from public view.')
+    )
+    created_at = models.DateTimeField(_('submitted at'), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _('product review')
+        verbose_name_plural = _('product reviews')
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['product', 'is_approved', '-created_at']),
+        ]
+
+    def __str__(self):
+        return f"{self.customer_name} - {self.rating}★ on {self.product.name}"
+
+
 # -----------------------------------------------------------------------------
 # Signals for Auto-Deleting Media from Cloudinary
+
 # -----------------------------------------------------------------------------
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
