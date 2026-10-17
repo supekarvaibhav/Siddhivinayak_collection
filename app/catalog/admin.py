@@ -199,10 +199,10 @@ class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
 
     list_display = (
         'name', 'brand', 'category', 'base_price', 'sale_display',
-        'is_active', 'is_featured', 'stock_status', 'created_at',
+        'is_active', 'is_featured', 'is_returnable', 'is_exchangeable', 'stock_status', 'created_at',
     )
-    list_filter = ('brand', 'category', 'is_active', 'is_featured', 'is_new_arrival')
-    list_editable = ('base_price', 'is_active', 'is_featured')
+    list_filter = ('brand', 'category', 'is_active', 'is_featured', 'is_new_arrival', 'is_returnable', 'is_exchangeable')
+    list_editable = ('base_price', 'is_active', 'is_featured', 'is_returnable', 'is_exchangeable')
     search_fields = ('name', 'brand__name', 'variants__sku')
     prepopulated_fields = {'slug': ('name',)}
     date_hierarchy = 'created_at'
@@ -221,6 +221,10 @@ class ProductAdmin(TranslationAdmin, ImportExportModelAdmin):
         }),
         (_('Visibility'), {
             'fields': ('is_active', 'is_featured', 'is_new_arrival'),
+        }),
+        (_('Return & Exchange Policy'), {
+            'fields': ('is_returnable', 'is_exchangeable'),
+            'description': _('Control whether this product is eligible for returns and/or exchanges.'),
         }),
     )
 

@@ -27,11 +27,11 @@ git pull origin main
 Open `MIGRATION_LOCK.md` and check the lock status at the top.
 
 - If it says 🟢 **FREE** → You can proceed. Go to Step 2.
-- If it says 🔴 **LOCKED** → Someone else is making a migration. **Wait and pull again in 10 minutes.** Do NOT run makemigrations.
+- If it says 🔒 **LOCKED** → Someone else is making a migration. **Wait and pull again in 10 minutes.** Do NOT run makemigrations.
 
 **Step 2 — Claim the lock. Edit this file and change it to:**
 ```
-LOCK STATUS: 🔴 LOCKED — Do NOT run makemigrations.
+LOCK STATUS: 🔒 LOCKED — Do NOT run makemigrations.
 
 LOCKED BY  : [Your Name]
 APP        : [e.g., catalog, orders, accounts]
@@ -78,7 +78,7 @@ git push origin main
 If you are an AI coding agent and you are about to run `makemigrations`:
 
 1. **STOP.** First run `git pull origin main` and read this file.
-2. If the lock is 🔴 LOCKED — do NOT run `makemigrations`. Inform the developer to wait.
+2. If the lock is 🔒 LOCKED — do NOT run `makemigrations`. Inform the developer to wait.
 3. If the lock is 🟢 FREE — claim the lock by editing this file, committing, and pushing to main BEFORE running `makemigrations`.
 4. After your migration is done, release the lock by editing this file back to FREE and pushing.
 5. Never skip this process. A broken migration history takes hours to fix.

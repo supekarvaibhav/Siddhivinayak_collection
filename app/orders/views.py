@@ -337,6 +337,23 @@ def request_return(request, order_id):
     if req_type not in ['return', 'exchange']:
         req_type = 'exchange'
 
+    # Check if all products in the order support the requested action
+    order_items_with_product = order.items.select_related('product').all()
+    if req_type == 'return':
+        non_returnable = [item.product_name for item in order_items_with_product
+                          if item.product and not item.product.is_returnable]
+        if non_returnable:
+            names = ', '.join(non_returnable)
+            messages.error(request, _('The following items are non-returnable: ') + names)
+            return redirect('orders:detail', order_id=order.id)
+    elif req_type == 'exchange':
+        non_exchangeable = [item.product_name for item in order_items_with_product
+                            if item.product and not item.product.is_exchangeable]
+        if non_exchangeable:
+            names = ', '.join(non_exchangeable)
+            messages.error(request, _('The following items are non-exchangeable: ') + names)
+            return redirect('orders:detail', order_id=order.id)
+
     reason = request.POST.get('reason', 'size_too_small')
     details = request.POST.get('details', '').strip()
 

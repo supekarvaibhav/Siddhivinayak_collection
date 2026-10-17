@@ -374,8 +374,17 @@
                 
                 <div class="flex flex-wrap items-center gap-6 mt-6 p-4 bg-rose rounded-2xl border border-rose text-sm font-medium text-[#3D2B33]">
                     <span class="flex items-center gap-2"><i class="bi bi-shield-check text-brand text-lg"></i> {% trans "100% Original Quality" %}</span>
-                    <span class="flex items-center gap-2"><i class="bi bi-truck text-brand text-lg"></i> {% trans "Free Delivery over ₹999" %}</span>
-                    <span class="flex items-center gap-2"><i class="bi bi-arrow-counterclockwise text-brand text-lg"></i> {% trans "Easy 7-Day Exchange" %}</span>
+                    <span class="flex items-center gap-2"><i class="bi bi-truck text-brand text-lg"></i> {% trans "Free Delivery over" %} &#8377;999</span>
+                    {% if product.is_returnable %}
+                        <span class="flex items-center gap-2 text-emerald-700"><i class="bi bi-arrow-counterclockwise text-emerald-600 text-lg"></i> {% trans "7-Day Easy Returns" %}</span>
+                    {% else %}
+                        <span class="flex items-center gap-2 text-rose-700"><i class="bi bi-x-circle text-rose-500 text-lg"></i> {% trans "Non-Returnable" %}</span>
+                    {% endif %}
+                    {% if product.is_exchangeable %}
+                        <span class="flex items-center gap-2 text-emerald-700"><i class="bi bi-repeat text-emerald-600 text-lg"></i> {% trans "Easy Exchange" %}</span>
+                    {% else %}
+                        <span class="flex items-center gap-2 text-rose-700"><i class="bi bi-x-circle text-rose-500 text-lg"></i> {% trans "Non-Exchangeable" %}</span>
+                    {% endif %}
                 </div>
             </form>
 
