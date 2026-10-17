@@ -1,158 +1,514 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order Confirmation - Siddhivinayak Collection</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #FBF8F9; margin: 0; padding: 24px 12px; color: #2B2327; -webkit-font-smoothing: antialiased; }
-        .wrapper { max-width: 620px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #F1D4E0; box-shadow: 0 4px 20px rgba(188, 24, 127, 0.06); }
-        .header { background: linear-gradient(135deg, #BC187F 0%, #87105B 100%); color: #ffffff; padding: 36px 24px; text-align: center; }
-        .header h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
-        .header p { margin: 8px 0 0; font-size: 14px; opacity: 0.9; }
-        .content { padding: 32px 28px; }
-        .greeting { font-size: 20px; font-weight: 700; color: #3D2B33; margin: 0 0 12px; }
-        .lead-text { font-size: 15px; line-height: 1.6; color: #55444C; margin: 0 0 24px; }
-        .order-badge-card { background: #FFF5F9; border: 1.5px solid #F6CFDF; padding: 18px 20px; border-radius: 12px; margin-bottom: 28px; }
-        .order-badge-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
-        .order-badge-row:last-child { margin-bottom: 0; }
-        .meta-label { color: #7A626E; font-weight: 500; }
-        .meta-value { color: #3D2B33; font-weight: 700; }
-        .badge-paid { display: inline-block; background: #198754; color: #ffffff; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-        .badge-pending { display: inline-block; background: #FFC107; color: #2B2327; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-        .section-title { font-size: 16px; font-weight: 700; color: #3D2B33; margin: 28px 0 14px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #F6CFDF; padding-bottom: 6px; }
-        table.summary-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
-        table.summary-table th { background: #FAF2F5; color: #55444C; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 14px; text-align: left; }
-        table.summary-table td { padding: 14px; border-bottom: 1px solid #F4E4EB; font-size: 14px; vertical-align: top; }
-        .item-name { font-weight: 700; color: #3D2B33; display: block; margin-bottom: 3px; }
-        .item-variant { font-size: 12px; color: #8A6E7D; }
-        .row-total td { font-weight: 700; font-size: 17px; border-top: 2px solid #BC187F; border-bottom: none; color: #BC187F; }
-        .address-box { background: #FAF7F8; border: 1px solid #EFE4E9; border-radius: 10px; padding: 16px 18px; font-size: 14px; line-height: 1.6; color: #43323B; }
-        .btn-track { display: inline-block; background: #BC187F; color: #ffffff !important; text-decoration: none; padding: 12px 28px; border-radius: 25px; font-weight: 700; font-size: 14px; margin-top: 16px; text-align: center; }
-        .footer { background: #FAF2F5; border-top: 1px solid #EEDCE3; padding: 24px 20px; text-align: center; font-size: 13px; color: #7C6772; line-height: 1.6; }
-        .footer a { color: #BC187F; text-decoration: none; font-weight: 600; }
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <title>Order Confirmed #{{ order.order_number }} - Siddhivinayak Collection</title>
+    <style type="text/css">
+        /* Client-specific Resets */
+        body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+        table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+        img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; display: block; }
+        table { border-collapse: collapse !important; }
+        body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #F7F3F6; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #2D1B28; -webkit-font-smoothing: antialiased; }
+
+        /* iOS Blue Links Reset */
+        a[x-apple-data-detectors] {
+            color: inherit !important;
+            text-decoration: none !important;
+            font-size: inherit !important;
+            font-family: inherit !important;
+            font-weight: inherit !important;
+            line-height: inherit !important;
+        }
+
+        /* Hover Transitions */
+        .btn-primary:hover { background-color: #8E1B57 !important; }
+        .btn-secondary:hover { background-color: #F9EAF1 !important; }
+        .product-link:hover { color: #C8426A !important; }
+
+        /* Mobile Responsive */
+        @media only screen and (max-width: 620px) {
+            .mobile-container { width: 100% !important; max-width: 100% !important; }
+            .mobile-padding { padding-left: 16px !important; padding-right: 16px !important; }
+            .mobile-stack { display: block !important; width: 100% !important; box-sizing: border-box !important; }
+            .mobile-spacer { height: 16px !important; }
+            .mobile-center { text-align: center !important; }
+            .mobile-right { text-align: right !important; }
+            .mobile-hide { display: none !important; }
+        }
     </style>
 </head>
-<body>
-    <div class="wrapper">
-        <div class="header">
-            <h1>Siddhivinayak Collection</h1>
-            <p>Traditional Sarees, Kurtis & Ethnic Fashion</p>
-        </div>
-
-        <div class="content">
-            <h2 class="greeting">Namaste, {{ order.full_name }}! 🙏</h2>
-            <p class="lead-text">
-                Thank you for your order with <strong>Siddhivinayak Collection</strong>.
-                {% if order.status == 'paid' %}
-                We have successfully received your payment and our fulfillment team is preparing your package for dispatch.
-                {% else %}
-                We have received your order details and are currently processing it.
-                {% endif %}
-            </p>
-
-            <div class="order-badge-card">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr>
-                        <td class="meta-label" style="padding: 4px 0;">Order Number:</td>
-                        <td class="meta-value" style="padding: 4px 0; text-align: right;">#{{ order.order_number }}</td>
-                    </tr>
-                    <tr>
-                        <td class="meta-label" style="padding: 4px 0;">Order Date:</td>
-                        <td class="meta-value" style="padding: 4px 0; text-align: right;">{{ order.created_at|date:"M d, Y, h:i A" }}</td>
-                    </tr>
-                    <tr>
-                        <td class="meta-label" style="padding: 4px 0;">Order Status:</td>
-                        <td style="padding: 4px 0; text-align: right;">
-                            {% if order.status == 'paid' %}
-                            <span class="badge-paid">✓ PAID</span>
-                            {% else %}
-                            <span class="badge-pending">{{ order.get_status_display|upper }}</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% if order.razorpay_payment_id %}
-                    <tr>
-                        <td class="meta-label" style="padding: 4px 0;">Payment Reference:</td>
-                        <td class="meta-value" style="padding: 4px 0; text-align: right; font-family: monospace; font-size: 13px;">{{ order.razorpay_payment_id }}</td>
-                    </tr>
-                    {% endif %}
-                </table>
-            </div>
-
-            <div class="section-title">Order Items</div>
-            <table class="summary-table">
-                <thead>
-                    <tr>
-                        <th>Item Details</th>
-                        <th style="text-align: center;">Qty</th>
-                        <th style="text-align: right;">Price</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in order.items.all %}
-                    <tr>
-                        <td>
-                            <span class="item-name">{{ item.product_name }}</span>
-                            {% if item.variant_info %}
-                            <span class="item-variant">{{ item.variant_info }}</span>
-                            {% endif %}
-                        </td>
-                        <td style="text-align: center; color: #55444C;">{{ item.quantity }}</td>
-                        <td style="text-align: right; font-weight: 600; color: #3D2B33;">₹{{ item.total_price }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="3" style="text-align: center; color: #999;">Order items recorded</td>
-                    </tr>
-                    {% endfor %}
-                    <tr>
-                        <td colspan="2" style="text-align: right; color: #7A626E; font-weight: 500;">Subtotal</td>
-                        <td style="text-align: right; font-weight: 600;">₹{{ order.total_amount }}</td>
-                    </tr>
-                    {% if order.discount_amount > 0 %}
-                    <tr>
-                        <td colspan="2" style="text-align: right; color: #198754; font-weight: 500;">Coupon Discount</td>
-                        <td style="text-align: right; color: #198754; font-weight: 700;">- ₹{{ order.discount_amount }}</td>
-                    </tr>
-                    {% endif %}
-                    <tr>
-                        <td colspan="2" style="text-align: right; color: #7A626E; font-weight: 500;">Shipping</td>
-                        <td style="text-align: right; font-weight: 600;">{% if order.shipping_amount == 0 %}FREE{% else %}₹{{ order.shipping_amount }}{% endif %}</td>
-                    </tr>
-                    <tr class="row-total">
-                        <td colspan="2" style="text-align: right;">Total Amount</td>
-                        <td style="text-align: right;">₹{{ order.final_amount }}</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <div class="section-title">Delivery Address</div>
-            <div class="address-box">
-                <strong>{{ order.full_name }}</strong><br>
-                {{ order.address_line_1 }}<br>
-                {% if order.address_line_2 %}{{ order.address_line_2 }}<br>{% endif %}
-                {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br>
-                <strong>Contact Phone:</strong> {{ order.phone }}
-            </div>
-
-            <div style="text-align: center; margin-top: 28px;">
-                <a href="https://siddhivinayakcollection.in/en/orders/confirmation/{{ order.id }}/" class="btn-track">
-                    View Live Order Details →
-                </a>
-            </div>
-        </div>
-
-        <div class="footer">
-            <p style="margin: 0 0 8px;">
-                Have any questions or need styling advice? Reply directly to this email or reach us at
-                <a href="mailto:{{ support_email|default:'svcollection23@gmail.com' }}">{{ support_email|default:'svcollection23@gmail.com' }}</a>
-            </p>
-            <p style="margin: 0; font-size: 12px; color: #9A8490;">
-                Shop No 3, Opp. Hotel Samarth, Tapkir Nagar, Kalewadi, Pune 411017<br>
-                &copy; {% now "Y" %} Siddhivinayak Collection. All rights reserved.
-            </p>
-        </div>
+<body style="margin: 0; padding: 0; background-color: #F7F3F6;">
+    <!-- Preheader text (appears in email preview, hidden in body) -->
+    <div style="display: none; font-size: 1px; color: #F7F3F6; line-height: 1px; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden; mso-hide: all;">
+        Namaste {{ order.full_name }}, your order #{{ order.order_number }} for ₹{{ order.final_amount }} is confirmed! We are preparing your ethnic fashion pieces with care. View receipt &amp; tracking details inside.
+        &#847; &zwnj; &nbsp; &#847; &zwnj; &nbsp; &#847; &zwnj; &nbsp; &#847; &zwnj; &nbsp; &#847; &zwnj; &nbsp;
     </div>
+
+    <!-- Outer Wrapper -->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F7F3F6; table-layout: fixed;">
+        <tr>
+            <td align="center" style="padding: 24px 12px 36px 12px;">
+
+                <!-- Email Card Container (600px Max) -->
+                <table border="0" cellpadding="0" cellspacing="0" width="600" class="mobile-container" style="max-width: 600px; width: 100%; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #EDD8E6; box-shadow: 0 6px 24px rgba(200,66,106,0.07);">
+
+                    <!-- ═══════════ TOP HEADER & BRANDING ═══════════ -->
+                    <tr>
+                        <td align="center" style="background: linear-gradient(135deg, #7A1249 0%, #A82467 55%, #C8426A 100%); padding: 36px 24px 28px 24px; border-bottom: 3px solid #D4AF37;">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <tr>
+                                    <td align="center">
+                                        <!-- Gold Accent Decorative Motif -->
+                                        <div style="font-size: 18px; color: #E5C07B; letter-spacing: 4px; margin-bottom: 6px;">✦ ✦ ✦</div>
+                                        
+                                        <!-- Store Title -->
+                                        <h1 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 28px; line-height: 34px; font-weight: 700; color: #ffffff; letter-spacing: 1.5px; text-transform: uppercase;">
+                                            {{ store_name|default:"Siddhivinayak Collection" }}
+                                        </h1>
+                                        
+                                        <!-- Subtitle -->
+                                        <p style="margin: 8px 0 0 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #FBEAF1; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 500;">
+                                            {{ store_tagline|default:"Exclusive Sarees, Paithani, Kurtis & Designer Ethnic Wear" }}
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- ═══════════ HERO CONFIRMATION BANNER ═══════════ -->
+                    <tr>
+                        <td style="padding: 32px 32px 24px 32px;" class="mobile-padding">
+                            <!-- Status Pill Badge -->
+                            <table border="0" cellpadding="0" cellspacing="0" align="center" style="margin-bottom: 18px;">
+                                <tr>
+                                    <td style="background-color: #E6F4EA; border: 1px solid #A8DAB5; padding: 6px 16px; border-radius: 20px;">
+                                        <span style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 700; color: #137333; letter-spacing: 0.3px;">
+                                            {% if order.status == 'paid' %}✓ PAYMENT CONFIRMED &amp; ORDER VERIFIED{% else %}✓ ORDER RECEIVED &amp; PROCESSING{% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Greeting -->
+                            <h2 style="margin: 0 0 12px 0; font-family: 'Playfair Display', Georgia, serif; font-size: 24px; line-height: 30px; font-weight: 700; color: #2D1B28; text-align: center;">
+                                Namaste, {{ order.full_name }}! 🙏
+                            </h2>
+
+                            <!-- Intro Message -->
+                            <p style="margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 15px; line-height: 23px; color: #55444C; text-align: center;">
+                                Thank you for shopping with <strong>Siddhivinayak Collection</strong>. We are delighted to confirm your order. Our boutique team is carefully preparing your hand-picked ethnic pieces for dispatch.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- ═══════════ ORDER SUMMARY SNAPSHOT BOX ═══════════ -->
+                    <tr>
+                        <td style="padding: 0 32px 28px 32px;" class="mobile-padding">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #FAF4F7; border: 1.5px solid #F1D4E0; border-radius: 12px; overflow: hidden;">
+                                <tr>
+                                    <td style="padding: 16px 20px;">
+                                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                            <tr>
+                                                <!-- Order Number -->
+                                                <td width="50%" valign="top" class="mobile-stack" style="padding: 6px 0;">
+                                                    <span style="font-size: 11px; text-transform: uppercase; color: #8A6E7D; font-weight: 600; letter-spacing: 0.8px; display: block; margin-bottom: 2px;">
+                                                        Order Number
+                                                    </span>
+                                                    <span style="font-size: 16px; font-weight: 700; color: #C8426A; font-family: monospace;">
+                                                        #{{ order.order_number }}
+                                                    </span>
+                                                </td>
+
+                                                <!-- Order Date -->
+                                                <td width="50%" valign="top" class="mobile-stack mobile-right" style="padding: 6px 0;">
+                                                    <span style="font-size: 11px; text-transform: uppercase; color: #8A6E7D; font-weight: 600; letter-spacing: 0.8px; display: block; margin-bottom: 2px;">
+                                                        Order Date &amp; Time
+                                                    </span>
+                                                    <span style="font-size: 14px; font-weight: 600; color: #2D1B28;">
+                                                        {{ formatted_date }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <!-- Payment Status -->
+                                                <td width="50%" valign="top" class="mobile-stack" style="padding: 10px 0 4px 0; border-top: 1px solid #EEDCE3;">
+                                                    <span style="font-size: 11px; text-transform: uppercase; color: #8A6E7D; font-weight: 600; letter-spacing: 0.8px; display: block; margin-bottom: 3px;">
+                                                        Payment Method
+                                                    </span>
+                                                    <span style="font-size: 13px; font-weight: 700; color: #137333;">
+                                                        {% if order.status == 'paid' %}✓ Paid via Razorpay{% else %}{{ order.get_status_display }}{% endif %}
+                                                    </span>
+                                                </td>
+
+                                                <!-- Payment Reference ID -->
+                                                <td width="50%" valign="top" class="mobile-stack mobile-right" style="padding: 10px 0 4px 0; border-top: 1px solid #EEDCE3;">
+                                                    <span style="font-size: 11px; text-transform: uppercase; color: #8A6E7D; font-weight: 600; letter-spacing: 0.8px; display: block; margin-bottom: 3px;">
+                                                        Payment Reference
+                                                    </span>
+                                                    <span style="font-size: 12px; font-weight: 600; color: #55444C; font-family: monospace;">
+                                                        {{ order.razorpay_payment_id|default:"Online Verification" }}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- ═══════════ ORDERED ITEMS TABLE ═══════════ -->
+                    <tr>
+                        <td style="padding: 0 32px 10px 32px;" class="mobile-padding">
+                            <!-- Section Title -->
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <tr>
+                                    <td style="padding-bottom: 12px; border-bottom: 2px solid #F1D4E0;">
+                                        <h3 style="margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 18px; line-height: 22px; font-weight: 700; color: #2D1B28;">
+                                            Order Items ({{ items_data|length }})
+                                        </h3>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Items List Table -->
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse;">
+                                <thead>
+                                    <tr>
+                                        <th align="left" style="padding: 12px 8px 10px 0; font-size: 11px; text-transform: uppercase; color: #8A6E7D; font-weight: 700; letter-spacing: 0.8px; border-bottom: 1px solid #EEDCE3;">
+                                            Product Details
+                                        </th>
+                                        <th align="center" width="70" style="padding: 12px 8px 10px 8px; font-size: 11px; text-transform: uppercase; color: #8A6E7D; font-weight: 700; letter-spacing: 0.8px; border-bottom: 1px solid #EEDCE3;">
+                                            Qty
+                                        </th>
+                                        <th align="right" width="90" style="padding: 12px 0 10px 8px; font-size: 11px; text-transform: uppercase; color: #8A6E7D; font-weight: 700; letter-spacing: 0.8px; border-bottom: 1px solid #EEDCE3;">
+                                            Price
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in items_data %}
+                                    <tr>
+                                        <!-- Product Image + Name + Variant -->
+                                        <td align="left" style="padding: 16px 8px 16px 0; border-bottom: 1px solid #F4E4EB; vertical-align: top;">
+                                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                                <tr>
+                                                    <!-- Thumbnail Image -->
+                                                    {% if row.image_url %}
+                                                    <td width="64" valign="top" style="padding-right: 14px;">
+                                                        <a href="{{ row.product_url|default:'#' }}" target="_blank" style="text-decoration: none;">
+                                                            <img src="{{ row.image_url }}" alt="{{ row.product_name }}" width="64" height="64" style="width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #EEDCE3; display: block;" />
+                                                        </a>
+                                                    </td>
+                                                    {% else %}
+                                                    <td width="64" valign="top" style="padding-right: 14px;">
+                                                        <div style="width: 62px; height: 62px; background-color: #FAF4F7; border: 1px solid #EEDCE3; border-radius: 8px; text-align: center; line-height: 62px; font-size: 22px; color: #C8426A;">
+                                                            🛍
+                                                        </div>
+                                                    </td>
+                                                    {% endif %}
+
+                                                    <!-- Details -->
+                                                    <td valign="top">
+                                                        <a href="{{ row.product_url|default:'#' }}" target="_blank" class="product-link" style="text-decoration: none; font-size: 14px; font-weight: 700; color: #2D1B28; line-height: 19px; display: block; margin-bottom: 4px;">
+                                                            {{ row.product_name }}
+                                                        </a>
+                                                        
+                                                        {% if row.variant_info %}
+                                                        <span style="display: inline-block; background-color: #FAF2F5; border: 1px solid #F1D4E0; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; color: #7A5868; margin-bottom: 3px;">
+                                                            {{ row.variant_info }}
+                                                        </span>
+                                                        {% endif %}
+
+                                                        {% if row.sku %}
+                                                        <span style="display: block; font-size: 11px; color: #9A8490; font-family: monospace;">
+                                                            SKU: {{ row.sku }}
+                                                        </span>
+                                                        {% endif %}
+
+                                                        <span style="display: block; font-size: 12px; color: #7A626E; margin-top: 2px;">
+                                                            Unit Price: ₹{{ row.unit_price }}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+
+                                        <!-- Quantity -->
+                                        <td align="center" width="70" valign="top" style="padding: 16px 8px; border-bottom: 1px solid #F4E4EB; font-size: 14px; font-weight: 600; color: #55444C;">
+                                            <span style="background-color: #FAF4F7; border: 1px solid #EEDCE3; border-radius: 12px; padding: 2px 10px; display: inline-block;">
+                                                × {{ row.quantity }}
+                                            </span>
+                                        </td>
+
+                                        <!-- Line Total -->
+                                        <td align="right" width="90" valign="top" style="padding: 16px 0 16px 8px; border-bottom: 1px solid #F4E4EB; font-size: 15px; font-weight: 700; color: #C8426A; white-space: nowrap;">
+                                            ₹{{ row.total_price }}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="3" align="center" style="padding: 20px; color: #8A6E7D; font-size: 13px;">
+                                            Order items recorded in receipt.
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- ═══════════ PRICE BREAKDOWN TABLE ═══════════ -->
+                    <tr>
+                        <td style="padding: 8px 32px 24px 32px;" class="mobile-padding">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <tr>
+                                    <!-- Left Empty (for alignment) -->
+                                    <td width="30%" class="mobile-hide"></td>
+
+                                    <!-- Right Price Summary -->
+                                    <td width="70%" class="mobile-stack" align="right">
+                                        <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 340px;">
+                                            <!-- Subtotal -->
+                                            <tr>
+                                                <td align="left" style="padding: 6px 0; font-size: 13px; color: #7A626E; font-weight: 500;">
+                                                    Items Subtotal:
+                                                </td>
+                                                <td align="right" style="padding: 6px 0; font-size: 14px; color: #2D1B28; font-weight: 600;">
+                                                    ₹{{ order.total_amount }}
+                                                </td>
+                                            </tr>
+
+                                            <!-- Coupon Discount (if applied) -->
+                                            {% if has_discount %}
+                                            <tr>
+                                                <td align="left" style="padding: 6px 0; font-size: 13px; color: #137333; font-weight: 600;">
+                                                    Coupon Discount {% if coupon_code %}(<span style="font-family: monospace;">{{ coupon_code }}</span>){% endif %}:
+                                                </td>
+                                                <td align="right" style="padding: 6px 0; font-size: 14px; color: #137333; font-weight: 700;">
+                                                    - ₹{{ order.discount_amount }}
+                                                </td>
+                                            </tr>
+                                            {% endif %}
+
+                                            <!-- Shipping Charges -->
+                                            <tr>
+                                                <td align="left" style="padding: 6px 0; font-size: 13px; color: #7A626E; font-weight: 500;">
+                                                    Courier &amp; Delivery:
+                                                </td>
+                                                <td align="right" style="padding: 6px 0; font-size: 14px; font-weight: 700;">
+                                                    {% if order.shipping_amount == 0 %}
+                                                    <span style="color: #137333;">FREE</span>
+                                                    {% else %}
+                                                    <span style="color: #2D1B28;">₹{{ order.shipping_amount }}</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+
+                                            <!-- Divider Line -->
+                                            <tr>
+                                                <td colspan="2" style="padding: 8px 0;">
+                                                    <div style="border-top: 2px solid #C8426A; height: 1px;"></div>
+                                                </td>
+                                            </tr>
+
+                                            <!-- Total Amount Paid -->
+                                            <tr>
+                                                <td align="left" style="padding: 6px 0; font-size: 15px; color: #2D1B28; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+                                                    Total Paid:
+                                                </td>
+                                                <td align="right" style="padding: 6px 0; font-size: 22px; color: #C8426A; font-weight: 800;">
+                                                    ₹{{ order.final_amount }}
+                                                </td>
+                                            </tr>
+
+                                            <!-- Tax Note -->
+                                            <tr>
+                                                <td colspan="2" align="right" style="padding: 2px 0 0 0; font-size: 11px; color: #9A8490; font-style: italic;">
+                                                    * All prices are inclusive of applicable GST taxes
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Festive Savings Callout (if discount > 0) -->
+                            {% if has_discount %}
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-top: 16px;">
+                                <tr>
+                                    <td align="center" style="background-color: #E6F4EA; border: 1px dashed #34A853; border-radius: 8px; padding: 10px 16px;">
+                                        <span style="font-size: 13px; color: #137333; font-weight: 700;">
+                                            🎉 You saved ₹{{ order.discount_amount }} on this purchase!
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    <!-- ═══════════ DELIVERY & SHIPMENT CARD ═══════════ -->
+                    <tr>
+                        <td style="padding: 0 32px 28px 32px;" class="mobile-padding">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #FAF4F7; border: 1.5px solid #F1D4E0; border-radius: 12px; overflow: hidden;">
+                                <tr>
+                                    <!-- Delivery Address -->
+                                    <td width="50%" valign="top" class="mobile-stack" style="padding: 20px 20px; border-right: 1px solid #EEDCE3;">
+                                        <span style="font-size: 11px; text-transform: uppercase; color: #C8426A; font-weight: 700; letter-spacing: 0.8px; display: block; margin-bottom: 8px;">
+                                            📍 Delivery Address
+                                        </span>
+                                        <p style="margin: 0 0 4px 0; font-size: 14px; font-weight: 700; color: #2D1B28;">
+                                            {{ order.full_name }}
+                                        </p>
+                                        <p style="margin: 0 0 4px 0; font-size: 13px; line-height: 19px; color: #55444C;">
+                                            {{ order.address_line_1 }}<br />
+                                            {% if order.address_line_2 %}{{ order.address_line_2 }}<br />{% endif %}
+                                            {{ order.city }}, {{ order.state }} - <strong>{{ order.pincode }}</strong>
+                                        </p>
+                                        <p style="margin: 6px 0 0 0; font-size: 12px; color: #7A626E;">
+                                            <strong>Phone:</strong> {{ order.phone }}<br />
+                                            <strong>Email:</strong> {{ order.customer_email }}
+                                        </p>
+                                    </td>
+
+                                    <!-- Courier & Dispatch Status -->
+                                    <td width="50%" valign="top" class="mobile-stack" style="padding: 20px 20px;">
+                                        <span style="font-size: 11px; text-transform: uppercase; color: #C8426A; font-weight: 700; letter-spacing: 0.8px; display: block; margin-bottom: 8px;">
+                                            🚚 Shipment &amp; Courier Status
+                                        </span>
+                                        <p style="margin: 0 0 6px 0; font-size: 13px; font-weight: 700; color: #2D1B28;">
+                                            {% if order.awb_number %}
+                                            Courier Assigned: Shiprocket
+                                            {% else %}
+                                            Status: Processing &amp; Quality Check
+                                            {% endif %}
+                                        </p>
+                                        
+                                        {% if order.awb_number %}
+                                        <p style="margin: 0 0 8px 0; font-size: 12px; color: #55444C;">
+                                            <strong>AWB / Tracking Number:</strong><br />
+                                            <span style="font-family: monospace; font-weight: 700; color: #2D1B28; font-size: 13px;">{{ order.awb_number }}</span>
+                                        </p>
+                                        {% if tracking_url %}
+                                        <a href="{{ tracking_url }}" target="_blank" style="display: inline-block; background-color: #C8426A; color: #ffffff; text-decoration: none; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 700;">
+                                            Track Parcel Live →
+                                        </a>
+                                        {% endif %}
+                                        {% else %}
+                                        <p style="margin: 0; font-size: 12px; line-height: 18px; color: #7A626E;">
+                                            Your parcel is being carefully packed with tamper-proof packaging. You will receive courier tracking details via SMS/email as soon as it ships.
+                                        </p>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- ═══════════ CALL TO ACTION BUTTONS ═══════════ -->
+                    <tr>
+                        <td align="center" style="padding: 0 32px 32px 32px;" class="mobile-padding">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <tr>
+                                    <td align="center">
+                                        <!-- Track Order Button -->
+                                        <a href="{{ order_url }}" target="_blank" class="btn-primary" style="display: inline-block; background-color: #C8426A; color: #ffffff !important; text-decoration: none; padding: 13px 28px; border-radius: 25px; font-weight: 700; font-size: 14px; letter-spacing: 0.3px; margin: 4px 6px; box-shadow: 0 3px 12px rgba(200,66,106,0.25);">
+                                            📦 View Live Order Status
+                                        </a>
+
+                                        <!-- Download Invoice Button -->
+                                        <a href="{{ invoice_url }}" target="_blank" class="btn-secondary" style="display: inline-block; background-color: #ffffff; color: #C8426A !important; text-decoration: none; padding: 12px 24px; border-radius: 25px; font-weight: 700; font-size: 13px; letter-spacing: 0.3px; margin: 4px 6px; border: 1.5px solid #C8426A;">
+                                            📄 Download Tax Invoice (PDF)
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- ═══════════ TRUST & QUALITY PROMISES ═══════════ -->
+                    <tr>
+                        <td style="padding: 0 32px 28px 32px;" class="mobile-padding">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border-top: 1px solid #F1D4E0; padding-top: 20px;">
+                                <tr>
+                                    <!-- Feature 1 -->
+                                    <td width="33%" align="center" valign="top" class="mobile-stack" style="padding: 8px 6px;">
+                                        <div style="font-size: 22px; margin-bottom: 4px;">💎</div>
+                                        <span style="font-size: 12px; font-weight: 700; color: #2D1B28; display: block;">100% Authentic</span>
+                                        <span style="font-size: 11px; color: #8A6E7D; line-height: 15px; display: block; margin-top: 2px;">Hand-selected weaves &amp; verified fabrics</span>
+                                    </td>
+
+                                    <!-- Feature 2 -->
+                                    <td width="33%" align="center" valign="top" class="mobile-stack" style="padding: 8px 6px;">
+                                        <div style="font-size: 22px; margin-bottom: 4px;">🔄</div>
+                                        <span style="font-size: 12px; font-weight: 700; color: #2D1B28; display: block;">7-Day Easy Exchange</span>
+                                        <span style="font-size: 11px; color: #8A6E7D; line-height: 15px; display: block; margin-top: 2px;">Hassle-free size &amp; style replacement</span>
+                                    </td>
+
+                                    <!-- Feature 3 -->
+                                    <td width="33%" align="center" valign="top" class="mobile-stack" style="padding: 8px 6px;">
+                                        <div style="font-size: 22px; margin-bottom: 4px;">🚚</div>
+                                        <span style="font-size: 12px; font-weight: 700; color: #2D1B28; display: block;">Insured Delivery</span>
+                                        <span style="font-size: 11px; color: #8A6E7D; line-height: 15px; display: block; margin-top: 2px;">Carefully packed &amp; tracked shipment</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- ═══════════ CUSTOMER SUPPORT BOX ═══════════ -->
+                    <tr>
+                        <td style="padding: 0 32px 32px 32px;" class="mobile-padding">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #FDF9FB; border: 1px solid #F1D4E0; border-radius: 12px; padding: 20px;">
+                                <tr>
+                                    <td align="center">
+                                        <p style="margin: 0 0 10px 0; font-size: 13px; font-weight: 700; color: #2D1B28;">
+                                            Need Styling Advice or Have Questions About Your Order?
+                                        </p>
+                                        <p style="margin: 0 0 16px 0; font-size: 12px; color: #7A626E; line-height: 18px;">
+                                            Our customer care team is available on WhatsApp &amp; Email to assist you.
+                                        </p>
+
+                                        <!-- WhatsApp Button -->
+                                        <a href="{{ store_whatsapp_link }}" target="_blank" style="display: inline-block; background-color: #25D366; color: #ffffff !important; text-decoration: none; padding: 9px 20px; border-radius: 20px; font-size: 13px; font-weight: 700; letter-spacing: 0.2px;">
+                                            💬 Chat on WhatsApp ({{ store_phone }})
+                                        </a>
+
+                                        <p style="margin: 12px 0 0 0; font-size: 12px; color: #7A626E;">
+                                            Email: <a href="mailto:{{ support_email }}" style="color: #C8426A; text-decoration: none; font-weight: 600;">{{ support_email }}</a> | Phone: <a href="tel:{{ store_phone }}" style="color: #2D1B28; text-decoration: none; font-weight: 600;">{{ store_phone }}</a>
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- ═══════════ BOUTIQUE FOOTER ═══════════ -->
+                    <tr>
+                        <td align="center" style="background-color: #FAF2F5; border-top: 1px solid #EEDCE3; padding: 24px 20px;">
+                            <p style="margin: 0 0 6px 0; font-family: 'Playfair Display', Georgia, serif; font-size: 14px; font-weight: 700; color: #2D1B28;">
+                                Siddhivinayak Collection
+                            </p>
+                            <p style="margin: 0 0 12px 0; font-size: 12px; color: #7C6772; line-height: 17px;">
+                                {{ store_address }}
+                            </p>
+                            <p style="margin: 0; font-size: 11px; color: #9A8490;">
+                                &copy; {% now "Y" %} Siddhivinayak Collection. All rights reserved.<br />
+                                <a href="{{ site_url }}" style="color: #C8426A; text-decoration: none; font-weight: 600;">Visit Store Website</a>
+                            </p>
+                        </td>
+                    </tr>
+
+                </table>
+                <!-- /Email Card Container -->
+
+            </td>
+        </tr>
+    </table>
 </body>
 </html>

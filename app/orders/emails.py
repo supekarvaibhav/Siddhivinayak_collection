@@ -148,11 +148,77 @@ def send_order_confirmation_email(order_or_id, force_resend=False):
     else:
         subject = f"Order #{order.order_number} Update ({order.get_status_display()}) | Siddhivinayak Collection"
 
+    # Pre-build rich items data with absolute image URLs and variant snapshots
+    items_data = []
+    items_lines = []
+    order_items = order.items.select_related('product', 'variant').all()
+    for item in order_items:
+        image_url = ''
+        product_url = ''
+        sku = ''
+        if item.product:
+            try:
+                product_url = f"https://siddhivinayakcollection.in{item.product.get_absolute_url()}"
+            except Exception:
+                product_url = 'https://siddhivinayakcollection.in'
+            prim_img = item.product.primary_image
+            if prim_img and prim_img.image:
+                try:
+                    raw_url = prim_img.image.url
+                    if raw_url.startswith(('http://', 'https://')):
+                        image_url = raw_url
+                    else:
+                        image_url = f"https://siddhivinayakcollection.in{raw_url}"
+                except Exception:
+                    image_url = ''
+        if item.variant and getattr(item.variant, 'sku', None):
+            sku = item.variant.sku
+
+        items_data.append({
+            'item': item,
+            'product_name': item.product_name,
+            'variant_info': item.variant_info,
+            'quantity': item.quantity,
+            'unit_price': item.unit_price,
+            'total_price': item.total_price,
+            'image_url': image_url,
+            'product_url': product_url,
+            'sku': sku,
+        })
+
+        variant_desc = f" ({item.variant_info})" if item.variant_info else ""
+        items_lines.append(
+            f"  • {item.product_name}{variant_desc}\n"
+            f"    Qty: {item.quantity} × ₹{item.unit_price} = ₹{item.total_price}"
+        )
+
+    items_block = "\n".join(items_lines) if items_lines else "  • (No item details recorded)"
+
+    formatted_date = order.created_at.strftime('%d %B %Y, %I:%M %p')
+    order_url = f"https://siddhivinayakcollection.in/en/orders/order/{order.id}/"
+    invoice_url = f"https://siddhivinayakcollection.in/en/orders/order/{order.id}/invoice/"
+    tracking_url = order.tracking_url or (f"https://shiprocket.co/tracking/{order.awb_number}" if order.awb_number else '')
+    coupon_code = order.coupon.code if order.coupon else ''
+    has_discount = bool(order.discount_amount and order.discount_amount > 0)
+
     # Context for template
     context = {
         'order': order,
+        'items_data': items_data,
         'support_email': support_email,
         'store_name': 'Siddhivinayak Collection',
+        'store_tagline': 'Exclusive Sarees, Paithani, Kurtis & Designer Ethnic Wear',
+        'store_address': 'Siddhivinayak Collection, Kuldharan Road, Karjat, Maharashtra - 414402, India',
+        'store_phone': '+91 9403552121',
+        'store_whatsapp': '919403552121',
+        'store_whatsapp_link': 'https://wa.me/919403552121',
+        'site_url': 'https://siddhivinayakcollection.in',
+        'order_url': order_url,
+        'invoice_url': invoice_url,
+        'tracking_url': tracking_url,
+        'formatted_date': formatted_date,
+        'coupon_code': coupon_code,
+        'has_discount': has_discount,
     }
 
     try:
@@ -161,32 +227,74 @@ def send_order_confirmation_email(order_or_id, force_resend=False):
         logger.exception(f"Error rendering order confirmation template for #{order.order_number}: {template_err}")
         html_content = ""
 
-    # Plain text alternative
-    items_lines = []
-    for item in order.items.all():
-        variant_desc = f" ({item.variant_info})" if item.variant_info else ""
-        items_lines.append(f"  • {item.product_name}{variant_desc} x {item.quantity} - ₹{item.total_price}")
-    items_block = "\n".join(items_lines) if items_lines else "  • (No item details)"
+    # Professional Plain Text Fallback
+    shipping_str = "FREE" if order.shipping_amount == 0 else f"₹{order.shipping_amount}"
+    discount_block = f"Coupon Discount : -₹{order.discount_amount} (Code: {coupon_code})\n" if has_discount else ""
 
     text_body = (
-        f"Hi {order.full_name},\n\n"
-        f"Thank you for shopping with Siddhivinayak Collection!\n\n"
-        f"Order Number: #{order.order_number}\n"
-        f"Order Status: {order.get_status_display()}\n"
-        f"Order Date: {order.created_at.strftime('%d %b %Y, %I:%M %p')}\n\n"
-        f"Order Items:\n{items_block}\n\n"
-        f"Subtotal: ₹{order.total_amount}\n"
-        f"Discount: ₹{order.discount_amount}\n"
-        f"Shipping: ₹{order.shipping_amount}\n"
-        f"Total Amount: ₹{order.final_amount}\n\n"
-        f"Shipping Address:\n"
-        f"  {order.full_name}\n"
-        f"  {order.full_address}\n"
-        f"  Phone: {order.phone}\n\n"
-        f"We will notify you with live courier tracking details as soon as your parcel ships.\n\n"
-        f"If you have any questions, feel free to reply to this email or reach us at {support_email}.\n\n"
+        f"═══════════════════════════════════════════════════════════════\n"
+        f"  SIDDHIVINAYAK COLLECTION — ORDER CONFIRMATION\n"
+        f"  Exclusive Sarees, Paithani & Designer Ethnic Wear\n"
+        f"═══════════════════════════════════════════════════════════════\n\n"
+        f"Namaste {order.full_name} 🙏,\n\n"
+        f"Thank you for shopping with Siddhivinayak Collection!\n"
+        f"Your order has been confirmed and our boutique fulfillment team is\n"
+        f"now carefully packing your hand-selected pieces for dispatch.\n\n"
+        f"───────────────────────────────────────────────────────────────\n"
+        f"ORDER SUMMARY\n"
+        f"───────────────────────────────────────────────────────────────\n"
+        f"Order Number   : #{order.order_number}\n"
+        f"Order Date     : {formatted_date}\n"
+        f"Payment Status : {order.get_status_display().upper()} (Razorpay)\n"
+        f"Payment ID     : {order.razorpay_payment_id or 'Verified Online'}\n\n"
+        f"ITEMS ORDERED:\n"
+        f"{items_block}\n\n"
+        f"───────────────────────────────────────────────────────────────\n"
+        f"PRICE & PAYMENT BREAKDOWN\n"
+        f"───────────────────────────────────────────────────────────────\n"
+        f"Subtotal       : ₹{order.total_amount}\n"
+        f"{discount_block}"
+        f"Delivery / Shipping : {shipping_str}\n"
+        f"TOTAL AMOUNT PAID   : ₹{order.final_amount}\n"
+        f"                      (Inclusive of all applicable GST taxes)\n\n"
+        f"───────────────────────────────────────────────────────────────\n"
+        f"SHIPPING & DELIVERY ADDRESS\n"
+        f"───────────────────────────────────────────────────────────────\n"
+        f"{order.full_name}\n"
+        f"{order.address_line_1}\n"
+    )
+    if order.address_line_2:
+        text_body += f"{order.address_line_2}\n"
+    text_body += (
+        f"{order.city}, {order.state} - {order.pincode}\n"
+        f"Phone : {order.phone}\n"
+        f"Email : {recipient}\n\n"
+        f"───────────────────────────────────────────────────────────────\n"
+        f"COURIER & TRACKING\n"
+        f"───────────────────────────────────────────────────────────────\n"
+    )
+    if order.awb_number:
+        text_body += f"AWB Tracking Number : {order.awb_number}\n"
+        if order.tracking_url:
+            text_body += f"Live Tracking Link  : {order.tracking_url}\n\n"
+    else:
+        text_body += "Your parcel is being packaged with care. As soon as the courier\npicks it up, you will receive live tracking updates.\n\n"
+
+    text_body += (
+        f"View Live Order Status:\n"
+        f"{order_url}\n\n"
+        f"Download Tax Invoice:\n"
+        f"{invoice_url}\n\n"
+        f"───────────────────────────────────────────────────────────────\n"
+        f"NEED STYLING ADVICE OR ASSISTANCE?\n"
+        f"───────────────────────────────────────────────────────────────\n"
+        f"WhatsApp : +91 9403552121 (https://wa.me/919403552121)\n"
+        f"Phone    : +91 9403552121\n"
+        f"Email    : {support_email}\n"
+        f"Boutique : Siddhivinayak Collection, Kuldharan Road, Karjat, Maharashtra - 414402\n\n"
         f"Warm regards,\n"
-        f"Siddhivinayak Collection"
+        f"Siddhivinayak Collection\n"
+        f"https://siddhivinayakcollection.in\n"
     )
 
     try:
