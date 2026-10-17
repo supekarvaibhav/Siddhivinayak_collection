@@ -1,7 +1,13 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.core.validators import RegexValidator
 from django.utils.translation import gettext_lazy as _
 from .models import User, Address
+
+phone_validator = RegexValidator(
+    regex=r'^\d{10}$',
+    message=_('Enter a valid 10-digit phone number (digits only).'),
+)
 
 
 class SignupForm(UserCreationForm):
@@ -81,6 +87,19 @@ class ProfileForm(forms.ModelForm):
 class AddressForm(forms.ModelForm):
     """Add / edit shipping address."""
 
+    phone = forms.CharField(
+        label=_('Phone'),
+        max_length=10,
+        validators=[phone_validator],
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': _('10-digit phone number'),
+            'maxlength': '10',
+            'pattern': r'\d{10}',
+            'title': _('Enter a valid 10-digit phone number'),
+        }),
+    )
+
     class Meta:
         model = Address
         fields = (
@@ -89,7 +108,6 @@ class AddressForm(forms.ModelForm):
         )
         widgets = {
             'full_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Full name')}),
-            'phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Phone number')}),
             'address_line_1': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('House no., Street')}),
             'address_line_2': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Landmark, Area (optional)')}),
             'city': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('City')}),
@@ -102,7 +120,7 @@ class GuestCheckoutForm(forms.Form):
     """For guest checkout — captures shipping info without requiring account creation."""
     full_name = forms.CharField(max_length=120)
     email = forms.EmailField()
-    phone = forms.CharField(max_length=15)
+    phone = forms.CharField(max_length=10, validators=[phone_validator])
     address_line_1 = forms.CharField(max_length=255)
     address_line_2 = forms.CharField(max_length=255, required=False)
     city = forms.CharField(max_length=100)
