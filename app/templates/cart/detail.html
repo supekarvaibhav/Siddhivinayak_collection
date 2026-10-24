@@ -78,14 +78,22 @@
                 </div>
                 <div class="flex justify-between items-center mb-6 text-muted">
                     <span>{% trans "Shipping" %}</span>
-                    <span class="text-emerald-700 font-medium text-sm">{% trans "Calculated at checkout" %}</span>
+                    {% if cart.total_price >= 1000 %}
+                    <span class="text-emerald-700 font-bold text-sm">{% trans "FREE" %}</span>
+                    {% else %}
+                    <span class="font-bold text-[#3D2B33] text-sm">₹49</span>
+                    {% endif %}
                 </div>
                 
                 <div class="divider my-2 border-rose"></div>
                 
                 <div class="flex justify-between items-center mb-8">
                     <span class="text-xl font-bold text-[#3D2B33]">{% trans "Total" %}</span>
+                    {% if cart.total_price >= 1000 %}
                     <span class="text-2xl font-bold text-brand">₹{{ cart.total_price }}</span>
+                    {% else %}
+                    <span class="text-2xl font-bold text-brand">₹{{ cart.total_price|add:"49" }}</span>
+                    {% endif %}
                 </div>
                 
                 <a href="{% url 'orders:checkout' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl w-full btn-lg shadow-lg shadow-brand/20 hover:scale-[1.02] transition-transform">
