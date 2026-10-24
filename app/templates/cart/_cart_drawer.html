@@ -16,7 +16,7 @@
     <!-- Free Delivery Progress Bar -->
     {% if cart|length > 0 %}
     <div class="px-5 py-3.5 bg-rose/40 border-b border-rose">
-        {% if cart.total_price >= 999 %}
+        {% if cart.total_price >= 1000 %}
         <div class="flex items-center justify-between text-xs font-bold text-emerald-800 mb-1.5">
             <span class="flex items-center gap-1.5"><i class="bi bi-check-circle-fill text-emerald-600"></i> {% trans "Congratulations! You unlocked FREE Delivery" %}</span>
             <span>100%</span>
@@ -30,11 +30,11 @@
                 <i class="bi bi-truck text-brand"></i>
                 {% trans "Add more to get" %} <strong class="text-brand">{% trans "FREE Delivery" %}</strong>
             </span>
-            <span class="text-xs text-brand font-bold">₹{{ cart.total_price }} / ₹999</span>
+            <span class="text-xs text-brand font-bold">₹{{ cart.total_price }} / ₹1000</span>
         </div>
         <div class="w-full bg-rose rounded-full h-2 overflow-hidden">
             <div class="bg-brand h-2 rounded-full transition-all duration-500" 
-                 style="width: {% widthratio cart.total_price 999 100 %}%;"></div>
+                 style="width: {% widthratio cart.total_price 1000 100 %}%;"></div>
         </div>
         {% endif %}
     </div>
@@ -130,15 +130,19 @@
             </div>
             <div class="flex justify-between text-muted text-xs">
                 <span>{% trans "Delivery Fee" %}</span>
-                {% if cart.total_price >= 999 %}
+                {% if cart.total_price >= 1000 %}
                 <span class="text-emerald-700 font-bold uppercase">{% trans "FREE" %}</span>
                 {% else %}
-                <span class="text-muted">{% trans "Calculated at checkout" %}</span>
+                <span class="text-[#3D2B33] font-bold">₹49</span>
                 {% endif %}
             </div>
             <div class="border-t border-rose my-2 pt-2 flex justify-between font-bold text-base">
                 <span>{% trans "Estimated Total" %}</span>
+                {% if cart.total_price >= 1000 %}
                 <span class="text-brand text-lg">₹{{ cart.total_price }}</span>
+                {% else %}
+                <span class="text-brand text-lg">₹{{ cart.total_price|add:"49" }}</span>
+                {% endif %}
             </div>
         </div>
 
