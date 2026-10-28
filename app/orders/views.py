@@ -32,8 +32,12 @@ def checkout(request):
         except Coupon.DoesNotExist:
             del request.session['coupon_code']
 
-    shipping = 0
-    final_total = cart.total_price - coupon_discount + shipping
+    # Delivery charges: Rs.49 for orders below Rs.1000, free otherwise
+    FREE_DELIVERY_THRESHOLD = 1000
+    DELIVERY_CHARGE = 49
+    subtotal_after_discount = cart.total_price - coupon_discount
+    shipping = 0 if subtotal_after_discount >= FREE_DELIVERY_THRESHOLD else DELIVERY_CHARGE
+    final_total = subtotal_after_discount + shipping
 
     if request.method == 'POST':
         checkout_type = request.POST.get('checkout_type', 'account')
