@@ -1,22 +1,32 @@
 # Siddhivinayak Collection 🥻
 
-An enterprise-grade, bilingual (English/Marathi) e-commerce platform built for Siddhivinayak Collection (clothing for Kids, Mens, Womens, Sarees, and Handloom).
+An enterprise-grade, bilingual (English/Marathi) e-commerce platform built for **Siddhivinayak Collection** — specializing in premium Indian fashion across Kids, Mens, Womens, Sarees, and Handloom.
+
+Built for high conversion, lightning-fast page loads, bulletproof inventory concurrency, dynamic logistics, and low operational cost.
+
+---
 
 ## 🏗 Project Architecture & Tech Stack
 
-This project is built for speed, SEO, and low operational cost, running on modern PaaS infrastructure.
+### Core Frameworks & Runtime
+* **Backend:** Django 5.1 (Python 3.12)
+* **Application Server:** Gunicorn with `gevent` async workers (`gunicorn.conf.py`)
+* **Frontend:** Django Templates (SSR) + [HTMX](https://htmx.org/) (dynamic DOM fragments without full-page reloads) + [Alpine.js](https://alpinejs.dev/) (lightweight frontend UI state)
+* **Styling & Design System:** Tailwind CSS + DaisyUI (pre-compiled and minified at Docker build time via Node.js 20, zero runtime overhead)
+* **Icons:** Bootstrap Icons (`bi`)
+* **Database:** Cloud PostgreSQL (Hosted on [Neon.tech](https://neon.tech/))
+* **Media & CDN:** [Cloudinary](https://cloudinary.com/) (automatic WebP format conversion, image transformations, and global CDN delivery)
+* **Cache & Sessions:** [Upstash Redis](https://upstash.com/) (Serverless Redis over TLS) with automatic `LocMemCache` development fallback
+* **Static Asset Delivery:** [WhiteNoise](http://whitenoise.evans.io/) with strict hash manifests and gzip/brotli compression
 
-### Core Stack
-* **Backend Framework:** Django 5.1 (Python 3.12)
-* **Frontend:** Django Templates + HTMX (for dynamic interactions) + Tailwind CSS & DaisyUI
-* **Database:** PostgreSQL (Hosted on Neon.tech)
-* **Media Storage:** Cloudinary (Automatic image optimization & CDN)
-* **Cache & Sessions:** Upstash Redis (Serverless Redis) / LocalMemCache fallback
-
-### Third-Party Integrations
-* **Payments:** Razorpay (UPI, Cards, NetBanking)
-* **Shipping/Logistics:** Shiprocket API (Auto-order pushing & tracking)
-* **Emails:** Brevo SMTP (Transactional emails like order confirmation)
+### Commerce & Third-Party Integrations
+* **Payments:** [Razorpay](https://razorpay.com/) Payment Gateway (UPI, Cards, NetBanking, Wallets) with cryptographically verified webhook handlers and resilient 3-tier callback order lookup.
+* **Logistics & Delivery:** [Shiprocket API](https://www.shiprocket.in/) with dynamic parcel weight and dimension calculation (`weight_kg`, `length_cm`, `breadth_cm`, `height_cm`) and background thread order dispatch.
+* **Transactional Email:** [Brevo](https://www.brevo.com/) REST API via `django-anymail[brevo]` over HTTPS (Port 443 — immune to cloud PaaS SMTP port blocks) featuring responsive luxury HTML templates, order item thumbnail previews, tax/discount breakdowns, PDF invoice download links, and direct WhatsApp customer support.
+* **Authentication:** Custom User model, Email/Password login, Guest Checkout, and Google OAuth via `django-allauth`.
+* **Offers & Promotions:** Real-time Festive Flash Sales engine with dynamic countdown timers, cart coupons (percentage & flat discount with minimum spend limits), and scheduled promotional banners.
+* **SEO & Analytics:** Rich Open Graph tags, Schema.org JSON-LD structured data for Google Shopping, dynamic `/sitemap.xml`, and `/robots.txt`.
+* **Security:** `django-ratelimit` protection on authentication and coupon endpoints, atomic inventory deduction with `select_for_update()`, strict CSRF validation, and 10-digit Indian phone validation.
 
 ---
 
@@ -26,77 +36,119 @@ This project is built for speed, SEO, and low operational cost, running on moder
 Siddhivinayak_collection/
 ├── app/                        # Main Django source code directory
 │   ├── manage.py
-│   ├── siddhivinayak/          # Django project config (settings, wsgi, asgi, urls)
-│   ├── accounts/               # Custom user model & authentication
-│   ├── catalog/                # Products, categories, variants, inventory
-│   ├── cart/                   # Session-based shopping cart
-│   ├── orders/                 # Order processing & models
-│   ├── payments/               # Razorpay integration & webhook handlers
-│   ├── delivery/               # Shiprocket API integration
-│   ├── offers/                 # Discount coupons & homepage banners
-│   ├── pages/                  # Static pages
-│   ├── templates/              # HTML templates (Tailwind + HTMX)
-│   └── client_guide.md         # Manual for the store owner (admin usage)
-├── README.md                   # This file
-├── SCALING.md                  # Comprehensive roadmap for future scaling & tech upgrades
-├── CONTRIBUTING.md             # Git branching strategy & contribution rules
-├── railway.toml                # Railway deployment configuration (Nixpacks)
-├── Procfile                    # Deployment process configuration
-├── docker-compose.yml          # Local Docker development environment
-└── requirements.txt            # Python dependencies
+│   ├── siddhivinayak/          # Project config (settings, wsgi, asgi, urls)
+│   ├── accounts/               # Custom user model, addresses, wishlist, auth views
+│   ├── catalog/                # Categories (MPTT), products, variants, dimensions, images
+│   ├── cart/                   # Hybrid cart (DB-backed for users, session for guests)
+│   ├── orders/                 # Order processing, line items, status tracking, emails
+│   ├── payments/               # Razorpay integration, callbacks, webhook handlers
+│   ├── delivery/               # Shiprocket API integration & parcel dimension calculations
+│   ├── offers/                 # Flash sales with countdown timers, coupons, banners
+│   ├── pages/                  # Static policy pages (Shipping, Returns, About, Contact)
+│   ├── templates/              # HTML templates (Tailwind + HTMX + Alpine.js)
+│   ├── static/                 # CSS (pre-built output), JS, and store images
+│   └── client_guide.md         # Store owner operations & admin manual
+├── Dockerfile                  # Multi-stage production build (Node 20 CSS + Python 3.12)
+├── entrypoint.sh               # Container startup script (migrations, collectstatic, gunicorn)
+├── gunicorn.conf.py            # Gunicorn process manager & worker configuration
+├── railway.toml                # Railway cloud deployment configuration
+├── docker-compose.yml          # Local containerized development environment
+├── package.json                # Tailwind CSS & DaisyUI build pipeline
+├── requirements.txt            # Python dependencies
+├── .env.example                # Template for environment configuration
+├── ARCHITECTURE.md             # Deep-dive technical system design
+├── SCALING.md                  # Scaling playbook, performance roadmap & tech upgrades
+├── CONTRIBUTING.md             # Collaboration workflow & branching standards
+└── MIGRATION_LOCK.md           # Database migration concurrency lock file
 ```
 
 ---
 
 ## 🚀 Local Development Setup
 
-You can run this project locally using either **Docker** or standard **Python Virtual Environment**.
-
 ### Prerequisites
-* You must copy `.env.example` to `.env` and fill in the required keys (Neon Database URL, Cloudinary, Razorpay, Shiprocket).
-* Ensure `USE_LOCAL_CACHE=True` in `.env` if you don't want to set up Redis locally.
+1. Copy `.env.example` to `app/.env` (or root `.env`) and fill in your credentials (Neon Database URL, Cloudinary, Razorpay, Brevo API key).
+2. Set `USE_LOCAL_CACHE=True` in `.env` if you do not want to run a local Redis instance.
 
-### Option A: Using Docker (Recommended)
-1. Ensure Docker Desktop is running.
-2. Build and start the container:
+### Option A: Using Anaconda (Recommended for Windows)
+1. Open Anaconda Prompt / PowerShell:
    ```bash
-   docker compose up --build
+   conda create -n siddhivinayak_env python=3.12 -y
+   conda activate siddhivinayak_env
    ```
-3. The site will be available at `http://localhost:8000`.
-
-### Option B: Using Python Virtual Environment
-1. Navigate to the `app` directory:
+2. Install Python dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Navigate to the `app` directory:
    ```bash
    cd app
    ```
-2. Create and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r ../requirements.txt
-   ```
-4. Run migrations and start server:
+4. Run migrations and launch the development server:
    ```bash
    python manage.py migrate
    python manage.py runserver
    ```
+5. Open [http://127.0.0.1:8000/en/](http://127.0.0.1:8000/en/) in your browser.
+
+### Option B: Using Python Virtual Environment (`venv`)
+```bash
+python -m venv venv
+# On Windows:
+venv\Scripts\activate
+# On Linux/macOS:
+source venv/bin/activate
+
+pip install -r requirements.txt
+cd app
+python manage.py migrate
+python manage.py runserver
+```
+
+### Option C: Using Docker
+```bash
+docker compose up --build
+```
+The site will be available at [http://localhost:8000/en/](http://localhost:8000/en/).
 
 ---
 
-## 📖 Documentation Reference
+## 🛍 Key Features & Workflows
 
-* **[Scaling & Future Roadmap (SCALING.md)](SCALING.md)**: Details 21 specific technical upgrades (CDN, Analytics, SMS integrations, Search) prioritized by cost and impact.
-* **[Client Admin Guide (app/client_guide.md)](app/client_guide.md)**: A non-technical guide for store owners on how to manage products, coupons, and orders via the Django Admin panel.
-* **[Contributing Guide (CONTRIBUTING.md)](CONTRIBUTING.md)**: Standard operating procedures for branching, merging, and PRs.
+### 1. Hybrid Shopping Cart
+* **Authenticated Customers:** Stored in the database (`CartItem` model) so shopping carts survive across multiple devices and browser sessions.
+* **Guest Customers:** Stored in the Django session.
+* **Automatic Merge:** When a guest logs in or registers, a custom signal handler (`merge_session_cart_on_login`) automatically merges session items into their database cart.
+* **Live Database Pricing:** Cart totals are always calculated dynamically against `variant.effective_price` from PostgreSQL, eliminating price-tampering or stale session vulnerabilities.
+
+### 2. High-Conversion Guest Checkout
+* Customers can check out seamlessly without forcing account registration first via `GuestCheckoutForm`.
+* Row-locking with `transaction.atomic()` and `select_for_update()` ensures variant stock can never be oversold even under high concurrent traffic.
+
+### 3. Non-Blocking Order Fulfillment
+* Once payment is confirmed by Razorpay, the order is updated to `PAID` instantly.
+* Order confirmation emails and Shiprocket shipment dispatch are processed via background daemon threads, redirecting the customer immediately to the confirmation screen without delay.
+
+### 4. Festive Flash Sales & Dynamic Discounts
+* Schedule festive promotional sales with customizable discount percentages or flat discounts.
+* Real-time JavaScript countdown timer on product and catalog pages driving purchase urgency.
 
 ---
 
 ## 🔒 Deployment (Railway)
 
-This repository is configured for automatic deployment on [Railway.app](https://railway.app). 
-1. **Config:** Railway uses `railway.toml` and defaults to Nixpacks.
-2. **Process:** It automatically detects `requirements.txt` and uses the `Procfile` for startup commands.
-3. **Environment:** All variables in `.env.example` must be configured in the Railway project dashboard.
+The repository is configured for zero-downtime containerized deployments on [Railway.app](https://railway.app):
+1. **Build:** Railway executes `Dockerfile`, installing Node.js 20 to compile Tailwind CSS and DaisyUI, then builds the Python 3.12 runtime.
+2. **Startup:** `entrypoint.sh` automatically runs database migrations (`python manage.py migrate --noinput`), gathers static assets (`python manage.py collectstatic --noinput`), and boots Gunicorn via `gunicorn.conf.py`.
+3. **Healthcheck:** Configured with a dedicated `/health/` monitoring endpoint in `railway.toml`.
+4. **Environment Variables:** All production secrets from `.env.example` are securely injected via the Railway Dashboard.
+
+---
+
+## 📖 Documentation Index
+
+* **[Architecture & Technical Design (ARCHITECTURE.md)](ARCHITECTURE.md)**: Deep dive into the data models, caching layers, payment callback flows, and background tasks.
+* **[Scaling & Performance Roadmap (SCALING.md)](SCALING.md)**: Infrastructure evolution (Upstash, Celery, DigitalOcean/AWS, SMS/WhatsApp integrations, PostHog, Search).
+* **[Client Admin Guide (app/client_guide.md)](app/client_guide.md)**: Easy non-technical operating guide for the store owner (inventory, flash sales, 1-click email resend, Shiprocket tracking).
+* **[Collaboration Guide (CONTRIBUTING.md)](CONTRIBUTING.md)**: Branching strategy, PR guidelines, and team file ownership.
+* **[Migration Lock (MIGRATION_LOCK.md)](MIGRATION_LOCK.md)**: Team coordination protocol to avoid database migration conflicts.

@@ -1,71 +1,141 @@
-# Siddhivinayak Collection — Store Management Guide
+# Siddhivinayak Collection — Store Owner & Admin Operations Manual 📖
 
-Welcome to the admin guide for Siddhivinayak Collection. This guide will show you how to manage your online store without needing any coding skills.
+Welcome to the official administration manual for **Siddhivinayak Collection**. This guide is designed for store owners and administrators to manage daily operations, products, orders, flash sales, and customer communications without needing technical or coding skills.
+
+---
 
 ## 1. Accessing the Admin Dashboard
 
-1. Go to your website and add `/admin` to the end of the URL (e.g., `www.siddhivinayakcollection.com/admin`).
-2. Log in with your admin credentials.
+1. Open your browser and navigate to your store URL followed by `/admin`:
+   * Example: `https://www.siddhivinayakcollection.in/admin` (or `http://localhost:8000/admin` locally).
+2. Enter your administrator username and password.
+3. You will be greeted by the modern, responsive **Jazzmin Dashboard**, which gives you quick links to recent orders, inventory counts, and sales metrics.
 
 ---
 
 ## 2. Managing Products & Inventory
 
-### Adding a New Product
-1. Go to **Catalog > Products** and click **"Add product"**.
-2. Fill in the English and Marathi names and descriptions.
-3. Set the **Category** and **Base Price**.
-4. **Images:** Scroll down to the *Product Images* section to upload photos. Check "Primary Image" for the main thumbnail.
-5. **Variants (Sizes/Colors):** Scroll down to the *Product Variants* section. For each size/color combination (e.g., "L - Red"), add a new row. Set the **Stock** quantity and a unique **SKU**.
-6. Click **Save**.
+### 2.1 Adding a New Product
+1. In the left navigation menu, go to **Catalog > Products** and click **"Add product"** (top right).
+2. **Product Names & Descriptions:**
+   * Enter the **Name [en]** (English) and **Name [mr]** (Marathi).
+   * Enter the **Description [en]** and **Description [mr]**. Both languages are indexed by search engines.
+3. **Category:** Choose the product category from the hierarchical dropdown (e.g., *Womens > Sarees > Paithani*).
+4. **Base Pricing:** Enter the regular retail price in **Base Price (₹)**.
+5. **Return & Exchange Policy:**
+   * Check **Is Returnable** if customers can return this item.
+   * Check **Is Exchangeable** if size/color exchanges are allowed.
+   * *(Items like custom handloom or festive clearance items can be unchecked to disallow returns).*
+6. **Images:** Scroll down to the **Product Images** section:
+   * Upload high-resolution photos.
+   * Mark one photo as **Primary Image** (this will be the main thumbnail on catalog cards).
+7. **Variants (Sizes, Colors & Shipping Dimensions):** Scroll to the **Product Variants** table.
+   * Click **Add another Product Variant**.
+   * Fill in the **Size** (e.g., `M`, `L`, `XL`, `Free Size`) and **Color**.
+   * Enter a unique **SKU** (e.g., `SAR-PAI-RED-01`).
+   * Enter the current available **Stock** count.
+   * **Shipping Dimensions (Crucial for Shiprocket):**
+     * **Weight (kg):** e.g., `0.5` for a shirt, `1.2` for a heavy saree.
+     * **Length (cm), Breadth (cm), Height (cm):** e.g., `30 × 25 × 5`.
+     * *Note: The system uses these dimensions to calculate exact courier shipping rates and avoid courier weight dispute penalties.*
+8. Click **Save** at the bottom of the page.
 
-### Setting Up a Sale (Discounts)
-1. Edit a product.
-2. In the **Pricing** section, enter a **Sale Price** (this must be lower than the base price).
-3. Select a **Sale Start** and **Sale End** date. The discount will automatically apply and disappear on these exact dates. If you leave them blank, the sale starts immediately and runs forever.
+### 2.2 Setting Up Product Discounts
+1. Open any product in **Catalog > Products**.
+2. In the **Pricing** section:
+   * Enter the reduced price in **Sale Price (₹)**.
+   * *(Optional)* Set **Sale Start** and **Sale End** dates. The discount will automatically activate and expire at those timestamps.
+   * If left blank with a Sale Price entered, the discount runs indefinitely.
 
-### Bulk Import/Export via Excel (CSV)
-1. Go to **Catalog > Products**.
-2. Click **"Import"** in the top right corner.
-3. Upload your CSV spreadsheet to add hundreds of products at once.
-4. You can also click **"Export"** to download your entire inventory, update prices or stock in Excel, and re-import it.
+### 2.3 Bulk Import & Export via Excel / CSV
+1. In **Catalog > Products**, click **"Export"** in the top right corner to download your entire catalog as an Excel/CSV spreadsheet.
+2. Edit prices, descriptions, or inventory numbers directly in Excel.
+3. Click **"Import"** to re-upload the spreadsheet and update hundreds of items in seconds.
 
 ---
 
-## 3. Managing Orders & Shipping
+## 3. Managing Orders & Logistics
 
-### Viewing Orders
+### 3.1 Reviewing Incoming Orders
 1. Go to **Orders > Orders**.
-2. Here you can see a list of all purchases, customer details, and payment status.
-3. Click on an order number to see the exact items purchased.
+2. The orders list displays:
+   * **Order Number** (e.g., `#SC-20261017-A1B2C3`)
+   * **Customer Details** (Name, Phone number, Email, and whether ordered as Guest or Registered user)
+   * **Total Amount**
+   * **Payment Status** (`Paid`, `Pending`, `Failed`, `Refunded`)
+   * **Order Status** (`Pending`, `Paid`, `Processing`, `Shipped`, `Delivered`, `Cancelled`)
+   * **Email Notification Status** (Confirmed, Resent, or Error log)
+3. Click any order number to inspect ordered items, delivery addresses, applied coupons, and payment IDs.
 
-### Shipping with Shiprocket
-1. When an order is marked as **Paid**, our system automatically pushes it to your Shiprocket account.
-2. Open the order in the Django admin to see the **AWB Number** and **Shiprocket Shipment ID**.
-3. Customers can track their orders directly on your website using this integration.
+### 3.2 1-Click "Resend Confirmation Email"
+If a customer claims they entered the wrong email or did not receive their invoice:
+1. **Option A (From Orders List):** Click the blue **"Resend Email"** button directly in the order row.
+2. **Option B (Inside Order Details):** Open the order and click the **"Resend Order Confirmation Email"** button in the top action bar.
+3. The system will immediately dispatch the luxury HTML email (containing item thumbnails, pricing breakdown, tracking links, and PDF invoice) and record the timestamp in the order's notification log.
+
+### 3.3 Shiprocket Automated Fulfillment
+1. When an online payment is confirmed by Razorpay, the order is **automatically pushed to your Shiprocket account**.
+2. Open the order in the Admin panel to view:
+   * **Shiprocket Order ID**
+   * **Shiprocket Shipment ID**
+   * **AWB Tracking Number**
+3. Once Shiprocket assigns a courier (e.g., Blue Dart, Delhivery, DTDC), the tracking link becomes active on the customer's order history page.
 
 ---
 
-## 4. Offers & Banners
+## 4. Festive Flash Sales & Marketing
 
-### Changing the Homepage Banners
-1. Go to **Offers > Banners** and click **"Add banner"**.
-2. Upload a wide image (Recommended: 1920×600 px).
-3. Optionally, set a link (so customers can click the banner to go to a specific product or category).
-4. Set a **Start/End Date** if you want the banner to automatically appear for a festival (e.g., Diwali Sale) and disappear when it's over.
-5. Use **Display Order** (0, 1, 2) to control which banner shows first.
+### 4.1 Creating a Festive Flash Sale (with Real-Time Countdown Timer)
+1. In the left menu, go to **Offers > Flash Sales** and click **"Add flash sale"**.
+2. **Title:** Enter the sale headline (e.g., *Diwali Mahabachat Sale*, *Ganesh Utsav Special*).
+3. **Discount Percentage:** Enter the global sale discount (e.g., `25` for 25% off).
+4. **Sale Start & Sale End:** Pick the date and time when the sale begins and ends.
+5. **Banner:** Select or upload a promotional festival banner image.
+6. **Active:** Check **Is Active**.
+7. Click **Save**.
+8. **What Happens on the Website:**
+   * A dynamic countdown banner immediately appears on the homepage and catalog headers displaying days, hours, minutes, and seconds remaining.
+   * Product badges highlight the flash discount percentage.
+   * Once the countdown timer reaches zero, the sale banner and special pricing automatically deactivate.
 
-### Creating Discount Coupons
+### 4.2 Creating Promotional Discount Coupons
 1. Go to **Offers > Coupons** and click **"Add coupon"**.
-2. Enter a **Code** (e.g., `WELCOME10`).
-3. Choose either **Percentage** (e.g., 10%) or **Fixed Amount** (e.g., ₹200 off).
-4. You can restrict the coupon by setting a **Minimum Order Value** or a **Usage Limit** (e.g., only the first 50 customers can use it).
-5. Click **Save**.
+2. **Code:** Enter the uppercase coupon code (e.g., `FESTIVE20`, `WELCOME500`).
+3. **Discount Type:** Choose **Percentage** (e.g., 15%) or **Fixed Amount** (e.g., ₹500 off).
+4. **Discount Value:** Enter the numeric value.
+5. **Minimum Order Value:** *(Optional)* Require customers to spend at least ₹1,499 to redeem.
+6. **Usage Limits:**
+   * **Max Usage Limit:** Limit total global redemptions (e.g., first 100 customers).
+   * **Max Per User:** Prevent repeat abuse (e.g., `1` use per customer).
+7. **Validity Window:** Set the valid from and valid until dates.
+8. Click **Save**.
+
+### 4.3 Managing Homepage Banners
+1. Go to **Offers > Banners** and click **"Add banner"**.
+2. Upload a wide landscape image (Recommended size: **1920 × 600 pixels**, optimized under 500 KB).
+3. **Target URL:** Provide the link where customers should be sent upon clicking the banner (e.g., `/en/shop/?category=sarees`).
+4. **Display Order:** Enter `0` for the first slide, `1` for the second, `2` for the third.
+5. Set start/end dates if this banner should automatically expire after a festival.
 
 ---
 
-## 5. Bilingual Support (English & Marathi)
+## 5. Bilingual Content Management (English & Marathi)
 
-Your website supports two languages out of the box. 
-When adding Categories or Products in the Admin panel, you will see two fields for names and descriptions (e.g., `Name [en]` and `Name [mr]`). 
-Fill out both so that customers switching to Marathi will see the localized text.
+The store provides full English and Marathi localization.
+* When editing **Categories** or **Products**, fill in both `[en]` and `[mr]` fields.
+* If a Marathi field is left blank, the system automatically falls back to English so customers never see empty text.
+* Customers can switch between English and Marathi at any time using the language selector in the website header or mobile drawer.
+
+---
+
+## 6. Daily Administrative Checklist
+
+| Time | Task | Where to go |
+|---|---|---|
+| **Morning** | Check new orders marked `Paid` and confirm Shiprocket AWB status. | **Orders > Orders** |
+| **Noon** | Review low-stock variants and restock quantities. | **Catalog > Products** |
+| **Festivals** | Schedule Flash Sales and activate holiday discount coupons. | **Offers > Flash Sales** & **Coupons** |
+| **Weekly** | Export inventory spreadsheet backup. | **Catalog > Products > Export** |
+
+---
+*For technical assistance, server configurations, or payment gateway account updates, please contact the development team.*

@@ -148,7 +148,13 @@ Database migrations are the most dangerous source of conflicts.
 4. **Never edit an existing migration file.** If something is wrong, make a new migration to fix it.
 
 ```bash
-# After merging from main, always run:
+# After merging from main, always run migrations:
+# Using Anaconda:
+conda activate siddhivinayak_env
+cd app
+python manage.py migrate
+
+# Or using Docker:
 docker compose exec web python manage.py migrate
 ```
 

@@ -1,78 +1,179 @@
-# Siddhivinayak Collection - Architecture & Tech Stack 🏗️
+# Siddhivinayak Collection — Technical Architecture & System Design 🏗️
 
-This document outlines the technical design, patterns, and architecture of the Siddhivinayak Collection e-commerce platform.
-
-## 1. Tech Stack Overview
-
-### Backend
-* **Core Framework:** Django 5.1 (Python 3.12)
-* **Database:** PostgreSQL (Neon.tech serverless)
-* **ORM:** Django ORM with `select_related` and `prefetch_related` optimizations for heavy catalog queries.
-* **Cache:** Upstash Redis / Django `LocMemCache` for session storage and caching heavy homepage queries.
-
-### Frontend
-* **HTML Generation:** Django Server-Side Rendering (SSR) via Templates.
-* **Styling:** Tailwind CSS + DaisyUI (loaded via CDN for simplicity, removing build-step complexity).
-* **Dynamic Interactions:** HTMX (AJAX interactions like Add-to-Cart and Search without page reloads).
-* **Icons:** Phosphor Icons or Heroicons (SVG inline).
-* **Multi-language:** Handled via `django-modeltranslation` rendering `en` or `mr` prefixes.
-
-### Integrations
-* **Media Management:** Cloudinary via `django-cloudinary-storage` (Auto-converts images to WebP).
-* **Payment Gateway:** Razorpay API (Checkout & Webhooks).
-* **Shipping:** Shiprocket API (Token-based Auth cached in Redis).
-* **Email:** Brevo SMTP backend for transactional emails.
+This document outlines the technical architecture, design patterns, data flows, and infrastructure specifications of the **Siddhivinayak Collection** e-commerce platform.
 
 ---
 
-## 2. Django App Structure
+## 1. High-Level Tech Stack Overview
 
-The monolithic architecture is divided into decoupled Django Apps:
+### 1.1 Backend Core
+* **Framework:** Django 5.1 (Python 3.12)
+* **Application Server:** Gunicorn with `gevent` asynchronous worker class (`gunicorn.conf.py`)
+* **Database:** Serverless Cloud PostgreSQL ([Neon.tech](https://neon.tech)) accessed via `psycopg2-binary` and `dj-database-url`.
+* **Caching & Sessions:** [Upstash Redis](https://upstash.com) (Redis over TLS) configured via `django-redis` with automatic `LocMemCache` development fallback.
+* **Static Assets:** [WhiteNoise](http://whitenoise.evans.io/) with strict hash manifests and gzip/brotli compression.
 
-| App | Responsibility | Key Models |
+### 1.2 Frontend Architecture
+* **Server-Side Rendering (SSR):** Django Templates with modular partials for fast initial load and zero JS hydration penalties.
+* **Dynamic Interactivity:** [HTMX](https://htmx.org/) for server-driven AJAX updates (Add-to-Cart, Wishlist toggle, cart quantity manipulation) returning localized HTML snippets without full-page reloads.
+* **Client UI State:** [Alpine.js](https://alpinejs.dev/) for client-side state manipulation (checkout mode switcher, alert dismissals, interactive image galleries, dropdown toggles).
+* **CSS & Design System:** Tailwind CSS + DaisyUI pre-compiled at build time via Node.js 20 into a single minified bundle (`static/css/tailwind.output.css`, ~20 KB gzip). No client-side compilation overhead.
+* **Iconography:** Bootstrap Icons (`bi bi-*`).
+* **Internationalization:** `django-modeltranslation` providing localized database columns (`name_en`, `name_mr`, `description_en`, `description_mr`) with `/en/` and `/mr/` prefix routing.
+
+### 1.3 Commerce & Cloud Services
+* **Payment Gateway:** Razorpay API (Prepaid UPI, Credit/Debit Cards, NetBanking, Wallets) with cryptographically verified webhook handlers and 3-tier callback order lookup.
+* **Logistics & Fulfillment:** Shiprocket REST API with dynamic parcel dimensions and weight calculation from `ProductVariant`.
+* **Transactional Email:** Brevo REST API via `django-anymail[brevo]` (over HTTPS port 443 — immune to cloud PaaS SMTP port blocks) with fallback to SMTP.
+* **Media & CDN:** Cloudinary via `django-cloudinary-storage` with automatic WebP conversion and responsive asset delivery.
+* **Error Monitoring:** Sentry SDK with Django integration and environment-level tagging.
+
+---
+
+## 2. Decoupled Django App Structure
+
+The platform is designed around modular, decoupled domain applications:
+
+```text
+app/
+├── accounts/    # User identity, address management, auth & wishlists
+├── catalog/     # Products, hierarchical categories, variants, inventory & images
+├── cart/        # Hybrid shopping cart (DB-backed for users, session for guests)
+├── orders/      # Orders, order items, guest checkout & email templates
+├── payments/    # Razorpay integration, callbacks, webhook verification
+├── delivery/    # Shiprocket integration & shipment dispatch
+├── offers/      # Coupons, promotional banners & festive flash sales
+└── pages/       # Static content, policy pages & legal disclosures
+```
+
+### Detailed Responsibility & Data Models
+
+| App | Primary Responsibilities | Key Models & Fields |
 |---|---|---|
-| `accounts` | Custom user models and authentication logic. | `CustomUser`, `Address` |
-| `catalog` | Products, variants, inventory, categories. | `Product`, `Category`, `ProductVariant`, `ProductImage` |
-| `cart` | Shopping cart logic (Session-based, no DB models). | None (Uses Redis/Sessions) |
-| `offers` | Discount logic and homepage banners. | `Coupon`, `Banner` |
-| `orders` | Customer order history and status tracking. | `Order`, `OrderItem` |
-| `payments` | Razorpay integration and transactions. | `PaymentTransaction` |
-| `delivery` | Shiprocket logic and fulfillment tracking. | `Fulfillment` |
-| `pages` | Static content (About Us, Contact, Policies). | `Page` |
+| `accounts` | Authentication, profile management, addresses, and wishlist. | `CustomUser`, `Address` (with 10-digit Indian phone regex and atomic `is_default` assignment), `Wishlist` |
+| `catalog` | Product catalog, MPTT hierarchy, variant specifications, and packaging dimensions. | `Category` (MPTT hierarchy), `Product` (with `is_returnable`, `is_exchangeable`, sale start/end), `ProductVariant` (`weight_kg`, `length_cm`, `breadth_cm`, `height_cm`, stock, SKU, price override), `ProductImage` |
+| `cart` | Cart business logic with database persistence for users and sessions for guests. | `CartItem` (persisted user cart), `Cart` helper class with dynamic price resolution |
+| `offers` | Discount coupons, scheduled banners, and real-time festive flash sales. | `Coupon` (percentage/flat discount, min spend, usage limits), `Banner` (scheduling & display order), `FlashSale` (discount %, countdown window, active banner) |
+| `orders` | Order creation, guest checkout forms, order line items, status tracking, and notification logs. | `Order` (6-char random hex order number, guest details, pricing breakdown, Shiprocket IDs, notification status), `OrderItem` |
+| `payments` | Razorpay order generation, signature verification, and transaction audit trails. | `PaymentTransaction` (Razorpay order ID, payment ID, signature, payload audit) |
+| `delivery` | Shiprocket authentication, payload generation, parcel dimensions, and tracking. | `Fulfillment` (AWB tracking, status, courier partner) |
+| `pages` | Static informational and compliance pages. | `Page` (dynamic policy pages, About Us, Shipping & Return policy) |
 
 ---
 
-## 3. Data Flow & Patterns
+## 3. Core Architectural Flows & Patterns
 
-### 3.1 The Cart Flow (Session-based)
-To maintain high performance and prevent DB bloat, the shopping cart is **not** stored in PostgreSQL.
-1. When a user clicks "Add to Cart", HTMX sends a POST request to the `cart` app.
-2. The cart app uses Django's Session framework (backed by Redis or LocMemCache) to store `variant_id` and `quantity`.
-3. Cart template fragments are re-rendered and swapped directly into the DOM by HTMX.
+### 3.1 The Hybrid Shopping Cart Flow
 
-### 3.2 The Checkout & Payment Flow
-1. User clicks "Checkout". The `orders` app creates an `Order` with status `PENDING`.
-2. The `payments` app generates a Razorpay Order ID.
-3. User completes payment on the frontend Razorpay modal.
-4. Razorpay sends a `POST` to our callback URL with payment signatures.
-5. **Critical Path (`payments/services.py`)**: 
-   - Uses `transaction.atomic()` and `select_for_update()` to lock rows.
-   - Deducts product variant stock.
-   - Updates order status to `PAID`.
-   - Fires email confirmation.
-   - Pushes order to Shiprocket.
+To optimize performance while preserving customer carts across devices, the platform employs a **Hybrid Cart Architecture**:
 
-### 3.3 Multilingual Content
-* We use `django-modeltranslation` which automatically creates localized database columns (e.g., `name_en`, `name_mr` for `Product.name`).
-* URL routing includes language prefixes (`/en/` and `/mr/`).
-* Templates use standard Django `{% trans %}` tags for UI strings.
+```mermaid
+flowchart TD
+    User([Customer]) -->|Add to Cart / View Cart| CheckAuth{Is Authenticated?}
+    CheckAuth -->|Yes| DBCart[Query CartItem from PostgreSQL]
+    CheckAuth -->|No| SessionCart[Query Cart from Django Session]
+    DBCart --> LivePrice[Query Live variant.effective_price from DB]
+    SessionCart --> LivePrice
+    LivePrice --> Render[Render Cart Fragment / Return HTMX]
+    
+    LoginEvent([Guest Logs In / Signs Up]) --> Signal[merge_session_cart_on_login Signal]
+    Signal --> Merge[Merge Session items into CartItem Model]
+    Merge --> ClearSession[Clear CART_SESSION_ID from Session]
+```
+
+1. **Authenticated Users:** Items are persisted in the `CartItem` model. If a customer adds an item on their mobile phone and opens their laptop later, the cart remains intact.
+2. **Guest Users:** Items are kept in the session dictionary (`request.session[settings.CART_SESSION_ID]`).
+3. **Session-to-DB Merge:** Upon login or registration, the `user_logged_in` signal triggers `merge_session_cart_on_login` in `app/cart/signals.py`, migrating guest session items into the user's permanent database cart.
+4. **Live Database Price Security:** Cart iteration (`_session_iter`, `_db_iter`) and grand total calculation (`_session_total`, `_db_total`) **always re-query the database for `variant.effective_price`**. This prevents security vulnerabilities where an attacker could freeze a promotional price in a stale session cookie.
+5. **Quantity Clamping:** All quantities are bounded to `max(1, min(quantity, 99))` and verified against available variant stock.
 
 ---
 
-## 4. Deployment Architecture
+### 3.2 Concurrency-Safe Checkout & Payment Lifecycle
 
-The application is deployed on **Railway.app**:
-* **Builder:** Nixpacks (auto-detects Python and installs `requirements.txt`).
-* **Start Command:** Uses `Procfile` (`gunicorn siddhivinayak.wsgi`).
-* **Static Files:** Django's `collectstatic` runs on build, served by WhiteNoise middleware.
-* **Environment Variables:** All secrets are securely injected at runtime by Railway, not stored in codebase.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant Checkout as Checkout View (orders/views.py)
+    participant DB as PostgreSQL (Neon)
+    participant Razorpay as Razorpay API
+    participant Callback as Payment Callback (payments/views.py)
+    participant Worker as Background Daemon Thread
+    participant Shiprocket as Shiprocket API
+    participant Brevo as Brevo REST API
+
+    Customer->>Checkout: Submit Shipping & Payment Details
+    Note over Checkout,DB: Concurrency-Safe Inventory Verification
+    Checkout->>DB: transaction.atomic() + select_for_update() on ProductVariant
+    Checkout->>Razorpay: Generate Razorpay Order ID (orders.create)
+    Checkout->>DB: Create Order (Status: PENDING)
+    Checkout-->>Customer: Render Payment Modal with razorpay_order_id
+
+    Customer->>Razorpay: Complete Payment (UPI / Card / NetBanking)
+    Razorpay-->>Customer: Return payment_id, order_id, signature
+    Customer->>Callback: POST payment callback data
+    Note over Callback: 3-Tier Fallback Order Lookup & Signature Verification
+    Callback->>DB: Verify signature & lock Order row
+    Callback->>DB: Deduct variant stock & update Order to PAID
+    Callback-->>Customer: Immediate HTTP Redirect to Order Confirmation Screen
+
+    Note over Worker,Brevo: Asynchronous Non-Blocking Processing
+    Callback->>Worker: Spawn daemon Thread for post-purchase tasks
+    Worker->>Shiprocket: POST Order Payload (Calculated Weight & Dimensions)
+    Worker->>Brevo: POST Order Confirmation Email (HTML, Thumbnails, Invoice Link)
+    Worker->>DB: Update order.shiprocket_order_id & notification_status
+```
+
+1. **Guest & User Checkout:** Both authenticated users and guests can check out using the unified `checkout` view. Guests complete the `GuestCheckoutForm` without forced password setup.
+2. **Row Locking (`select_for_update`):** Inside `transaction.atomic()`, all `ProductVariant` rows in the cart are locked using `select_for_update()`. If stock has been exhausted by another customer during the checkout process, the transaction cleanly rolls back and alerts the customer.
+3. **Resilient 3-Tier Order Lookup:** In `payment_callback`, the order is identified via:
+   - Primary: `order_id` in POST body.
+   - Secondary: `razorpay_order_id` lookup on `Order` model.
+   - Tertiary: Matching `PaymentTransaction` record.
+4. **Non-Blocking Post-Purchase Tasks:** External network requests to Shiprocket and Brevo are executed inside daemonized background threads (`threading.Thread(daemon=True)`). The customer's browser is immediately redirected to the confirmation page without waiting for third-party API latency.
+
+---
+
+### 3.3 Dynamic Shiprocket Package Sizing
+
+Instead of hardcoded box dimensions, package volume and shipping weight are calculated dynamically per order:
+* Each `ProductVariant` records `weight_kg`, `length_cm`, `breadth_cm`, and `height_cm`.
+* When an order is pushed to Shiprocket in `delivery/utils.py`:
+  - Total package weight is the sum of `variant.weight_kg * item.quantity`.
+  - Package dimensions take the maximum length/breadth and cumulative stacked height, ensuring accurate courier shipping rates and avoiding carrier weight discrepancies.
+
+---
+
+### 3.4 Rate Limiting & Edge Security
+
+* **Rate Limiting:** Implemented via `django-ratelimit` backed by Redis:
+  - User Login: `10 requests/minute` per IP
+  - Signup: `5 requests/hour` per IP
+  - Coupon Code Application: `20 requests/hour` per IP
+  - Graceful degradation: Rate limit violations return HTTP 429 with a custom branded `429.html` template.
+* **Input Validation:** Customer phone numbers are strictly validated against Indian mobile patterns (`^[6-9]\d{9}$`).
+
+---
+
+## 4. Deployment & Infrastructure Architecture
+
+```mermaid
+graph LR
+    User[Internet Traffic] -->|HTTPS 443| RailwayProxy[Railway Edge Proxy / SSL]
+    RailwayProxy --> Gunicorn[Gunicorn + Gevent /app/gunicorn.conf.py]
+    Gunicorn --> WhiteNoise[WhiteNoise Static Middleware]
+    Gunicorn --> DjangoApp[Django 5.1 Application Core]
+    DjangoApp -->|Pooled Connection| NeonDB[(Neon PostgreSQL Cloud)]
+    DjangoApp -->|rediss:// TLS| Upstash[(Upstash Redis Cache)]
+    DjangoApp -->|HTTPS API| Cloudinary[(Cloudinary Media CDN)]
+    DjangoApp -->|HTTPS REST| BrevoAPI[Brevo REST API]
+    DjangoApp -->|HTTPS REST| ShiprocketAPI[Shiprocket Logistics]
+```
+
+* **Container Build:** Built via multi-stage `Dockerfile`. Node.js 20 is installed during the build stage to compile Tailwind CSS and DaisyUI into `static/css/tailwind.output.css`. Node.js is excluded from runtime.
+* **Initialization (`entrypoint.sh`):**
+  1. `python manage.py migrate --noinput` runs pending schema migrations.
+  2. `python manage.py collectstatic --noinput` builds hash-manifest static files.
+  3. `exec gunicorn siddhivinayak.wsgi:application -c /app/gunicorn.conf.py` hands execution to Gunicorn.
+* **Healthcheck:** Railway continuously probes `/health/` every 60 seconds with automatic restart on failure.

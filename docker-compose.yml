@@ -1,16 +1,17 @@
 services:
   web:
     build: .
-    command: >
-      bash -c "python manage.py migrate --noinput &&
-      python manage.py collectstatic --noinput &&
-      exec gunicorn siddhivinayak.wsgi:application -c /app/gunicorn.conf.py"
+    # Dockerfile CMD already points to /app/entrypoint.sh which runs:
+    #   1. python manage.py migrate
+    #   2. python manage.py collectstatic
+    #   3. gunicorn
     ports:
       - "8000:8000"
     env_file:
       - .env
     restart: unless-stopped
     volumes:
+      # Persist collected static files across container restarts
       - static_volume:/app/app/staticfiles
 
 volumes:
