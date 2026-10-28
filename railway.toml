@@ -1,3 +1,7 @@
+# NOTE: Legacy configuration for Railway.app
+# Active production is now hosted on DigitalOcean (Bangalore BLR1) with Docker Compose + Cloudflare.
+# Reference: docker-compose.yml, nginx.conf, and README.md
+
 [build]
 builder = "DOCKERFILE"
 dockerfilePath = "Dockerfile"

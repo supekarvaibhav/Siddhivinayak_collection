@@ -10,7 +10,7 @@ Built for high conversion, lightning-fast page loads, bulletproof inventory conc
 
 ### Core Frameworks & Runtime
 * **Backend:** Django 5.1 (Python 3.12)
-* **Application Server:** Gunicorn with `gevent` async workers (`gunicorn.conf.py`)
+* **Application Server:** Gunicorn with 2 synchronous workers (`gunicorn.conf.py`), optimized for memory-efficient execution behind Nginx reverse proxy
 * **Frontend:** Django Templates (SSR) + [HTMX](https://htmx.org/) (dynamic DOM fragments without full-page reloads) + [Alpine.js](https://alpinejs.dev/) (lightweight frontend UI state)
 * **Styling & Design System:** Tailwind CSS + DaisyUI (pre-compiled and minified at Docker build time via Node.js 20, zero runtime overhead)
 * **Icons:** Bootstrap Icons (`bi`)
@@ -18,6 +18,7 @@ Built for high conversion, lightning-fast page loads, bulletproof inventory conc
 * **Media & CDN:** [Cloudinary](https://cloudinary.com/) (automatic WebP format conversion, image transformations, and global CDN delivery)
 * **Cache & Sessions:** [Upstash Redis](https://upstash.com/) (Serverless Redis over TLS) with automatic `LocMemCache` development fallback
 * **Static Asset Delivery:** [WhiteNoise](http://whitenoise.evans.io/) with strict hash manifests and gzip/brotli compression
+* **Reverse Proxy & Edge:** Nginx reverse proxy on Ubuntu 24.04 Droplet (Bangalore `BLR1`) + Cloudflare CDN (Full Strict SSL, Bot Fight Mode, Auto-Minify)
 
 ### Commerce & Third-Party Integrations
 * **Payments:** [Razorpay](https://razorpay.com/) Payment Gateway (UPI, Cards, NetBanking, Wallets) with cryptographically verified webhook handlers and resilient 3-tier callback order lookup.
@@ -135,13 +136,29 @@ The site will be available at [http://localhost:8000/en/](http://localhost:8000/
 
 ---
 
-## 🔒 Deployment (Railway)
+## 🔒 Production Deployment (DigitalOcean + Cloudflare)
 
-The repository is configured for zero-downtime containerized deployments on [Railway.app](https://railway.app):
-1. **Build:** Railway executes `Dockerfile`, installing Node.js 20 to compile Tailwind CSS and DaisyUI, then builds the Python 3.12 runtime.
-2. **Startup:** `entrypoint.sh` automatically runs database migrations (`python manage.py migrate --noinput`), gathers static assets (`python manage.py collectstatic --noinput`), and boots Gunicorn via `gunicorn.conf.py`.
-3. **Healthcheck:** Configured with a dedicated `/health/` monitoring endpoint in `railway.toml`.
-4. **Environment Variables:** All production secrets from `.env.example` are securely injected via the Railway Dashboard.
+The platform is deployed on a **DigitalOcean Basic Droplet in Bangalore (`BLR1`)** running Ubuntu 24.04 with Docker Compose, Nginx, and Cloudflare CDN:
+
+* **Server Specs:** 1 vCPU, 1 GB RAM + 2 GB Swap file, 25 GB NVMe SSD ($6/month).
+* **Reverse Proxy:** Host-level Nginx passing requests to Docker Gunicorn on `127.0.0.1:8000`.
+* **CDN & Edge Security:** Cloudflare Edge with Full (Strict) SSL, Bot Fight Mode, and edge caching for static assets.
+* **Database:** Serverless PostgreSQL on Neon.tech (with `conn_max_age=0` optimized for PgBouncer connection pooling).
+* **Startup:** `entrypoint.sh` executes migrations (`python manage.py migrate --noinput`), gathers static assets (`python manage.py collectstatic --noinput`), and launches Gunicorn with 2 workers.
+
+### Deploying Code Updates (Production):
+```bash
+# 1. Push code from local machine
+git push origin main
+
+# 2. SSH into DigitalOcean server
+ssh root@139.59.77.19
+
+# 3. Pull and restart container (takes ~15-20s)
+cd /app
+git pull origin main
+docker compose up -d --build
+```
 
 ---
 

@@ -36,7 +36,11 @@ if not DEBUG:
     USE_X_FORWARDED_HOST = True
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     
-    CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='https://siddhivinayakcollection-production.up.railway.app', cast=Csv())
+    CSRF_TRUSTED_ORIGINS = config(
+        'CSRF_TRUSTED_ORIGINS', 
+        default='https://siddhivinayakcollection.in,https://www.siddhivinayakcollection.in', 
+        cast=Csv()
+    )
 
 # Fix for Razorpay/Third-party popups in Django 4.0+
 SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'

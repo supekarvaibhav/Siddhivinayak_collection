@@ -8,7 +8,7 @@ This document outlines the technical architecture, design patterns, data flows, 
 
 ### 1.1 Backend Core
 * **Framework:** Django 5.1 (Python 3.12)
-* **Application Server:** Gunicorn with `gevent` asynchronous worker class (`gunicorn.conf.py`)
+* **Application Server:** Gunicorn with synchronous workers (2 workers, `gunicorn.conf.py`) behind Nginx reverse proxy.
 * **Database:** Serverless Cloud PostgreSQL ([Neon.tech](https://neon.tech)) accessed via `psycopg2-binary` and `dj-database-url`.
 * **Caching & Sessions:** [Upstash Redis](https://upstash.com) (Redis over TLS) configured via `django-redis` with automatic `LocMemCache` development fallback.
 * **Static Assets:** [WhiteNoise](http://whitenoise.evans.io/) with strict hash manifests and gzip/brotli compression.
@@ -160,10 +160,11 @@ Instead of hardcoded box dimensions, package volume and shipping weight are calc
 
 ```mermaid
 graph LR
-    User[Internet Traffic] -->|HTTPS 443| RailwayProxy[Railway Edge Proxy / SSL]
-    RailwayProxy --> Gunicorn[Gunicorn + Gevent /app/gunicorn.conf.py]
-    Gunicorn --> WhiteNoise[WhiteNoise Static Middleware]
-    Gunicorn --> DjangoApp[Django 5.1 Application Core]
+    User[Internet Traffic] -->|HTTPS 443| Cloudflare[Cloudflare Edge CDN / SSL Proxy]
+    Cloudflare -->|HTTP 80| Nginx[Nginx Reverse Proxy on Host]
+    Nginx -->|Port 8000| DockerGunicorn[Gunicorn 2 Sync Workers in Docker]
+    DockerGunicorn --> WhiteNoise[WhiteNoise Static Middleware]
+    DockerGunicorn --> DjangoApp[Django 5.1 Application Core]
     DjangoApp -->|Pooled Connection| NeonDB[(Neon PostgreSQL Cloud)]
     DjangoApp -->|rediss:// TLS| Upstash[(Upstash Redis Cache)]
     DjangoApp -->|HTTPS API| Cloudinary[(Cloudinary Media CDN)]
@@ -171,9 +172,10 @@ graph LR
     DjangoApp -->|HTTPS REST| ShiprocketAPI[Shiprocket Logistics]
 ```
 
+* **Server Hosting:** DigitalOcean Bangalore (`BLR1`) Basic Droplet (1 vCPU, 1 GB RAM + 2 GB Swap file, 25 GB NVMe SSD).
 * **Container Build:** Built via multi-stage `Dockerfile`. Node.js 20 is installed during the build stage to compile Tailwind CSS and DaisyUI into `static/css/tailwind.output.css`. Node.js is excluded from runtime.
 * **Initialization (`entrypoint.sh`):**
   1. `python manage.py migrate --noinput` runs pending schema migrations.
   2. `python manage.py collectstatic --noinput` builds hash-manifest static files.
   3. `exec gunicorn siddhivinayak.wsgi:application -c /app/gunicorn.conf.py` hands execution to Gunicorn.
-* **Healthcheck:** Railway continuously probes `/health/` every 60 seconds with automatic restart on failure.
+* **Healthcheck:** Dedicated `/health/` endpoint returning `HTTP 200 OK` for continuous uptime monitoring.

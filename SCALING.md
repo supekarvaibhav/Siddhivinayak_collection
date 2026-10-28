@@ -6,19 +6,20 @@ This document serves as the master engineering roadmap for scaling the **Siddhiv
 
 ## 1. Current State (Production Deployment)
 
-The platform currently operates with zero dedicated background worker overhead, running efficiently on modern managed serverless and PaaS tiers:
+The platform operates on a dedicated VPS with Cloudflare edge caching, minimizing latency across India while maintaining low overhead:
 
 | Component | Technology | Tier / Cost |
 |---|---|---|
-| **App Server** | Django 5.1 + Gunicorn (`gevent` async workers) | ~\$2–5/mo on Railway |
-| **Database** | Serverless PostgreSQL ([Neon.tech](https://neon.tech)) | Free Tier (0.5 GB, autoscaling compute) |
+| **App Server** | Django 5.1 + Gunicorn (2 sync workers) + Docker Compose | \$6/mo on DigitalOcean (Bangalore `BLR1`, 1GB RAM + 2GB Swap) |
+| **Reverse Proxy & Edge** | Nginx on host + Cloudflare CDN (Full Strict SSL, Bot Fight Mode) | Free |
+| **Database** | Serverless PostgreSQL ([Neon.tech](https://neon.tech)) | Free Tier (0.5 GB, PgBouncer pooling) |
 | **Cache & Sessions** | [Upstash Redis](https://upstash.com) (Serverless TLS) | Free Tier (10k commands/day) or `USE_LOCAL_CACHE=True` |
 | **Media & CDN** | [Cloudinary](https://cloudinary.com) (Auto-WebP, CDN) | Free Tier (25 GB storage & bandwidth) |
 | **Transactional Email** | [Brevo](https://www.brevo.com) REST API via `django-anymail` (HTTPS Port 443) | Free Tier (300 emails/day) |
 | **Logistics** | Shiprocket API with dynamic parcel sizing | Pay-as-you-go per shipment |
 | **Error Tracking** | [Sentry](https://sentry.io) | Free Tier (5,000 errors/month) |
 
-**Total baseline infrastructure cost: ~\$2–5/month.**
+**Total baseline infrastructure cost: ~\$6/month (~₹540/month).**
 
 ---
 
@@ -59,17 +60,15 @@ The following high-impact security, performance, and conversion features have al
 
 ```mermaid
 flowchart LR
-    Stage1["Stage 1: Launch<br>(0-500/day)<br>Railway + Upstash"] --> Stage2["Stage 2: Growth<br>(500-2K/day)<br>Cloudflare CDN"]
-    Stage2 --> Stage3["Stage 3: Scale<br>(2K-5K/day)<br>Celery Worker"]
-    Stage3 --> Stage4["Stage 4: Established<br>(5K-15K/day)<br>DO Droplet Bangalore"]
+    Stage1["Stage 1 & 2: Active ✅<br>(0-2K/day)<br>DO Bangalore + Cloudflare CDN"] --> Stage3["Stage 3: Scale<br>(2K-5K/day)<br>Celery Worker"]
+    Stage3 --> Stage4["Stage 4: Established<br>(5K-15K/day)<br>Resize Droplet (2GB/4GB) + On-Host Postgres"]
     Stage4 --> Stage5["Stage 5: Enterprise<br>(15K+/day)<br>AWS Mumbai Multi-AZ"]
 ```
 
-### Stage 1 → Stage 2: Add Cloudflare CDN & Redis (500–2,000 visitors/day)
-* **Trigger:** Increased catalog traffic, page load latency from non-Mumbai locations.
-* **Actions:**
-  1. **Cloudflare Free CDN:** Route DNS through Cloudflare (set SSL to "Full"). Cloudflare caches static assets across Indian edge locations (Mumbai, Delhi, Chennai, Bengaluru) and blocks volumetric DDoS attacks for \$0/month.
-  2. **Upstash Redis:** Switch `USE_LOCAL_CACHE=False` in `.env` and configure `REDIS_URL` for shared session storage and rate limiting.
+### Stage 1 & 2: DigitalOcean Bangalore + Cloudflare CDN (COMPLETED ✅)
+* **Status:** Fully active in production.
+* **Architecture:** DigitalOcean Bangalore Droplet ($6/mo, 1GB RAM + 2GB swap) with Nginx reverse proxy and Cloudflare CDN proxy (Full Strict SSL, edge caching). Latency across India is ~15–30ms.
+* **Next optimization:** When ready, add Cloudflare Page Cache rules for static assets (`/static/*`) and auto-minification.
 
 ---
 
