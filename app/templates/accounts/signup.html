@@ -63,7 +63,7 @@
                         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                             <i class="bi bi-phone text-muted text-lg"></i>
                         </div>
-                        <input type="tel" name="{{ form.phone.name }}" id="{{ form.phone.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" {% if form.phone.value %}value="{{ form.phone.value }}"{% endif %} required maxlength="10" pattern="\d{10}" inputmode="numeric" title="Enter a valid 10-digit phone number">
+                        <input type="tel" name="{{ form.phone.name }}" id="{{ form.phone.id_for_label }}" class="input input-bordered border-rose w-full pl-10 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 focus:outline-none transition-all bg-white text-gray-900" {% if form.phone.value %}value="{{ form.phone.value }}"{% endif %} required maxlength="10" pattern="\d{10}" inputmode="numeric" oninput="this.value = this.value.replace(/\D/g, '')" title="Enter a valid 10-digit phone number">
                     </div>
                     {% if form.phone.help_text %}
                     <label class="label pb-0 pt-1"><span class="label-text-alt text-muted text-xs">{{ form.phone.help_text }}</span></label>
@@ -168,6 +168,21 @@
 </div>
 
 <script>
+    // Enforce numbers-only on phone field (prevent letters and special characters)
+    const phoneInput = document.getElementById('{{ form.phone.id_for_label }}');
+    if (phoneInput) {
+        phoneInput.addEventListener('keypress', function(e) {
+            // Block any non-digit character from being typed
+            if (e.which < 48 || e.which > 57) {
+                e.preventDefault();
+            }
+        });
+        phoneInput.addEventListener('input', function() {
+            // Strip any non-digit character (e.g. from paste or mobile autotype)
+            this.value = this.value.replace(/\D/g, '').slice(0, 10);
+        });
+    }
+
     document.querySelectorAll('.toggle-password').forEach(button => {
         button.addEventListener('click', function() {
             const targetId = this.getAttribute('data-target');

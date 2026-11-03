@@ -34,6 +34,7 @@ class SignupForm(UserCreationForm):
             'maxlength': '10',
             'pattern': r'\d{10}',
             'inputmode': 'numeric',
+            'oninput': "this.value = this.value.replace(/\\D/g, '')",
             'title': _('Enter a valid 10-digit phone number'),
         }),
     )
