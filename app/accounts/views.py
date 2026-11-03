@@ -20,7 +20,7 @@ def signup_view(request):
         form = SignupForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
+            login(request, user, backend='accounts.backends.EmailBackend')
             messages.success(request, _('Welcome! Your account has been created.'))
             return redirect('catalog:home')
     else:

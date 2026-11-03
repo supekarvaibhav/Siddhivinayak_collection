@@ -26,8 +26,16 @@ class SignupForm(UserCreationForm):
         widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': _('Email address')})
     )
     phone = forms.CharField(
-        label=_('Phone Number'), max_length=15, required=True,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Mobile number')})
+        label=_('Phone Number'), max_length=10, required=True,
+        validators=[phone_validator],
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': _('10-digit mobile number'),
+            'maxlength': '10',
+            'pattern': r'\d{10}',
+            'inputmode': 'numeric',
+            'title': _('Enter a valid 10-digit phone number'),
+        }),
     )
 
     class Meta:
