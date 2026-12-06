@@ -3,5 +3,6 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path('', views.payment_webhook, name='razorpay_webhook_root'),
     path('razorpay/', views.payment_webhook, name='razorpay_webhook'),
 ]
