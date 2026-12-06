@@ -48,3 +48,18 @@ def verify_payment_signature(razorpay_order_id, payment_id, signature):
         return True
     except razorpay.errors.SignatureVerificationError:
         return False
+
+
+def verify_webhook_signature(body_text, signature, webhook_secret):
+    """
+    Verify Razorpay webhook HMAC-SHA256 signature against the raw request body.
+    Returns True if valid, False otherwise.
+    """
+    if not body_text or not signature or not webhook_secret:
+        return False
+    client = get_razorpay_client()
+    try:
+        client.utility.verify_webhook_signature(body_text, signature, webhook_secret)
+        return True
+    except razorpay.errors.SignatureVerificationError:
+        return False

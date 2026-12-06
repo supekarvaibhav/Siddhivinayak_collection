@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Razorpay Webhook Setup" %}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10 md:py-14">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+        <div>
+            <span class="text-brand tracking-[0.2em] uppercase text-xs font-semibold block mb-1">{% trans "Staff Payment Diagnostics" %}</span>
+            <h1 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33]">{% trans "Razorpay Webhook Setup" %}</h1>
+            <p class="text-muted text-sm mt-1">
+                {% trans "Verify your Razorpay environment credentials, copy the webhook endpoint URL, and test HMAC-SHA256 signature validation." %}
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a href="{% url 'admin:orders_order_changelist' %}" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl btn-sm">
+                <i class="bi bi-receipt"></i> {% trans "Manage Orders" %}
+            </a>
+            <a href="{% url 'admin:index' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl btn-sm">
+                <i class="bi bi-speedometer2"></i> {% trans "Admin Dashboard" %}
+            </a>
+        </div>
+    </div>
+
+    {% if test_result %}
+    <div class="alert {% if test_result.ok %}alert-success bg-emerald-50 border-emerald-200 text-emerald-900{% else %}alert-error bg-rose-50 border-rose-200 text-rose-900{% endif %} border rounded-2xl mb-6 shadow-sm">
+        <i class="bi {% if test_result.ok %}bi-check-circle-fill text-emerald-600{% else %}bi-exclamation-triangle-fill text-rose-600{% endif %} text-xl"></i>
+        <span class="font-medium text-sm">{{ test_result.message }}</span>
+    </div>
+    {% endif %}
+
+    {% if is_local_host or not is_https %}
+    <div class="alert bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl mb-6 shadow-sm">
+        <i class="bi bi-info-circle-fill text-amber-600 text-xl"></i>
+        <div class="text-sm">
+            <strong class="block">{% trans "Local / Non-HTTPS Host Detected" %}</strong>
+            {% trans "Razorpay only delivers live/test webhooks to a public HTTPS URL. For local testing, expose this server with an HTTPS tunnel (e.g., ngrok or cloudflared) and register that HTTPS URL in Razorpay Dashboard." %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Top Grid: Configuration Status + Endpoint URL -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Credentials Readiness -->
+        <div class="bg-white rounded-3xl border border-rose shadow-sm overflow-hidden">
+            <div class="bg-rose/40 px-6 py-4 border-b border-rose flex items-center justify-between">
+                <h2 class="font-serif font-bold text-xl text-[#3D2B33] flex items-center gap-2">
+                    <i class="bi bi-key-fill text-brand"></i> {% trans "Credentials Status" %}
+                </h2>
+                <span class="badge {% if razorpay_mode == 'Live' %}badge-success text-white{% elif razorpay_mode == 'Test' %}badge-warning{% else %}badge-ghost{% endif %} font-semibold">
+                    {{ razorpay_mode }} {% trans "Mode" %}
+                </span>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-center justify-between py-2 border-b border-rose/60">
+                    <div>
+                        <div class="font-mono text-xs font-semibold text-[#3D2B33]">RAZORPAY_KEY_ID</div>
+                        {% if key_id_masked %}
+                        <div class="font-mono text-xs text-muted mt-0.5">{{ key_id_masked }}</div>
+                        {% endif %}
+                    </div>
+                    {% if key_id_configured %}
+                    <span class="badge badge-success text-white gap-1"><i class="bi bi-check-lg"></i> {% trans "Configured" %}</span>
+                    {% else %}
+                    <span class="badge badge-error text-white gap-1"><i class="bi bi-x-lg"></i> {% trans "Missing" %}</span>
+                    {% endif %}
+                </div>
+
+                <div class="flex items-center justify-between py-2 border-b border-rose/60">
+                    <div>
+                        <div class="font-mono text-xs font-semibold text-[#3D2B33]">RAZORPAY_KEY_SECRET</div>
+                        <div class="text-xs text-muted mt-0.5">{% trans "Hidden for security" %}</div>
+                    </div>
+                    {% if key_secret_configured %}
+                    <span class="badge badge-success text-white gap-1"><i class="bi bi-check-lg"></i> {% trans "Configured" %}</span>
+                    {% else %}
+                    <span class="badge badge-error text-white gap-1"><i class="bi bi-x-lg"></i> {% trans "Missing" %}</span>
+                    {% endif %}
+                </div>
+
+                <div class="flex items-center justify-between py-2">
+                    <div>
+                        <div class="font-mono text-xs font-semibold text-[#3D2B33]">RAZORPAY_WEBHOOK_SECRET</div>
+                        <div class="text-xs text-muted mt-0.5">{% trans "Used to verify X-Razorpay-Signature" %}</div>
+                    </div>
+                    {% if webhook_secret_configured %}
+                    <span class="badge badge-success text-white gap-1"><i class="bi bi-check-lg"></i> {% trans "Configured" %}</span>
+                    {% else %}
+                    <span class="badge badge-error text-white gap-1"><i class="bi bi-x-lg"></i> {% trans "Missing" %}</span>
+                    {% endif %}
+                </div>
+
+                <form method="post" class="pt-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="test_signature">
+                    <button type="submit" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl w-full shadow-sm">
+                        <i class="bi bi-shield-check"></i> {% trans "Run Signature Verification Self-Test" %}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Webhook Endpoint URLs -->
+        <div class="bg-white rounded-3xl border border-rose shadow-sm overflow-hidden">
+            <div class="bg-rose/40 px-6 py-4 border-b border-rose">
+                <h2 class="font-serif font-bold text-xl text-[#3D2B33] flex items-center gap-2">
+                    <i class="bi bi-link-45deg text-brand"></i> {% trans "Webhook Endpoint URL" %}
+                </h2>
+            </div>
+            <div class="p-6 space-y-5">
+                <div>
+                    <label class="text-xs font-semibold uppercase tracking-wider text-muted block mb-1.5">
+                        {% trans "Primary Endpoint (Recommended)" %}
+                    </label>
+                    <div class="flex gap-2">
+                        <input id="primary-webhook-url" type="text" readonly value="{{ primary_webhook_url }}" class="input input-bordered w-full font-mono text-xs bg-rose/20 border-rose text-[#3D2B33]">
+                        <button type="button" onclick="copyWebhookUrl('primary-webhook-url', this)" class="btn btn-outline border-brand/40 text-brand hover:bg-brand hover:text-white rounded-xl shrink-0">
+                            <i class="bi bi-clipboard"></i> {% trans "Copy" %}
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-semibold uppercase tracking-wider text-muted block mb-1.5">
+                        {% trans "Alias Endpoint (Also Supported)" %}
+                    </label>
+                    <div class="flex gap-2">
+                        <input id="alt-webhook-url" type="text" readonly value="{{ alt_webhook_url }}" class="input input-bordered w-full font-mono text-xs bg-rose/20 border-rose text-[#3D2B33]">
+                        <button type="button" onclick="copyWebhookUrl('alt-webhook-url', this)" class="btn btn-outline border-brand/40 text-brand hover:bg-brand hover:text-white rounded-xl shrink-0">
+                            <i class="bi bi-clipboard"></i> {% trans "Copy" %}
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-rose/30 rounded-2xl p-4 border border-rose text-xs text-[#3D2B33] space-y-1.5">
+                    <div class="font-semibold flex items-center gap-1.5">
+                        <i class="bi bi-terminal text-brand"></i> {% trans "Environment Variable (.env)" %}
+                    </div>
+                    <p class="text-muted">
+                        {% trans "Set the exact secret configured in Razorpay Dashboard in your server's" %}
+                        <code class="font-mono bg-white px-1.5 py-0.5 rounded border border-rose">RAZORPAY_WEBHOOK_SECRET=...</code>
+                        {% trans "and restart Django/Gunicorn." %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Setup Checklist & Supported Events -->
+    <div class="bg-white rounded-3xl border border-rose shadow-sm overflow-hidden mb-8">
+        <div class="bg-rose/40 px-6 py-4 border-b border-rose">
+            <h2 class="font-serif font-bold text-xl text-[#3D2B33] flex items-center gap-2">
+                <i class="bi bi-list-check text-brand"></i> {% trans "Razorpay Dashboard Setup Steps & Events" %}
+            </h2>
+        </div>
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <ol class="space-y-3 text-sm text-[#3D2B33] list-decimal list-inside">
+                <li>
+                    {% trans "Open" %} <strong>Razorpay Dashboard → Account &amp; Settings → Webhooks</strong> {% trans "and click" %} <strong>+ Add New Webhook</strong>.
+                </li>
+                <li>
+                    {% trans "Paste the Primary Endpoint URL shown above" %} (<code class="font-mono text-xs bg-rose/30 px-1.5 py-0.5 rounded">/payments/webhook/razorpay/</code>).
+                </li>
+                <li>
+                    {% trans "Set a strong Webhook Secret and copy the exact same value into" %} <code class="font-mono text-xs bg-rose/30 px-1.5 py-0.5 rounded">RAZORPAY_WEBHOOK_SECRET</code> {% trans "in your .env file." %}
+                </li>
+                <li>
+                    {% trans "Select the recommended Active Events listed on the right and save the webhook." %}
+                </li>
+                <li>
+                    {% trans "Click" %} <strong>{% trans "Run Signature Verification Self-Test" %}</strong> {% trans "above, then place a Razorpay test payment to confirm status updates." %}
+                </li>
+            </ol>
+
+            <div class="space-y-3">
+                {% for ev in supported_events %}
+                <div class="p-3.5 rounded-2xl border border-rose bg-rose/20">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <code class="font-mono text-xs font-bold text-[#3D2B33]">{{ ev.name }}</code>
+                        <span class="badge badge-sm bg-white border-rose text-brand font-semibold">{{ ev.badge }}</span>
+                    </div>
+                    <p class="text-xs text-muted leading-relaxed">{{ ev.description }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Razorpay Orders -->
+    <div class="bg-white rounded-3xl border border-rose shadow-sm overflow-hidden">
+        <div class="bg-rose/40 px-6 py-4 border-b border-rose flex items-center justify-between">
+            <h2 class="font-serif font-bold text-xl text-[#3D2B33] flex items-center gap-2">
+                <i class="bi bi-clock-history text-brand"></i> {% trans "Recent Razorpay Orders" %}
+            </h2>
+            <span class="text-xs text-muted">{% trans "Latest 10 orders with a Razorpay Order ID" %}</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="table table-sm w-full">
+                <thead>
+                    <tr class="text-xs uppercase text-muted border-b border-rose bg-rose/10">
+                        <th>{% trans "Order" %}</th>
+                        <th>{% trans "Status" %}</th>
+                        <th>{% trans "Amount" %}</th>
+                        <th>{% trans "Razorpay Order ID" %}</th>
+                        <th>{% trans "Payment ID" %}</th>
+                        <th>{% trans "Shiprocket" %}</th>
+                        <th>{% trans "Created" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr class="hover:bg-rose/10 border-b border-rose/40 text-xs">
+                        <td class="font-semibold">
+                            <a href="{% url 'admin:orders_order_change' order.id %}" class="text-brand hover:underline">
+                                #{{ order.order_number }}
+                            </a>
+                        </td>
+                        <td>
+                            <span class="badge badge-sm {% if order.status == 'paid' %}badge-success text-white{% elif order.status == 'refunded' %}badge-info text-white{% elif order.status == 'cancelled' %}badge-error text-white{% else %}badge-ghost{% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="font-semibold">₹{{ order.final_amount }}</td>
+                        <td class="font-mono text-muted">{{ order.razorpay_order_id }}</td>
+                        <td class="font-mono text-muted">{{ order.razorpay_payment_id|default:"—" }}</td>
+                        <td class="font-mono text-muted">{{ order.shiprocket_order_id|default:"—" }}</td>
+                        <td class="text-muted">{{ order.created_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-8 text-muted text-sm">
+                            {% trans "No Razorpay orders recorded yet." %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyWebhookUrl(inputId, btn) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+    navigator.clipboard.writeText(input.value).then(function() {
+        var original = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check2"></i> {% trans "Copied" %}';
+        setTimeout(function() {
+            btn.innerHTML = original;
+        }, 1800);
+    });
+}
+</script>
+{% endblock %}
