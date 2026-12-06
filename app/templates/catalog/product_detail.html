@@ -188,10 +188,10 @@
                 
                 <!-- Wishlist Toggle (HTMX) -->
                 <button hx-post="{% url 'accounts:wishlist_toggle' product.id %}"
-                        hx-swap="outerHTML"
+                        hx-swap="innerHTML"
                         hx-target="this"
-                        class="btn btn-ghost btn-circle text-2xl transition-colors bg-rose/60 hover:bg-rose {% if is_wishlisted %}text-brand{% else %}text-[#3D2B33]/40 hover:text-brand{% endif %}">
-                    <i class="bi {% if is_wishlisted %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                        class="btn btn-ghost btn-circle text-2xl transition-colors bg-rose/60 hover:bg-rose hover:text-brand">
+                    <i class="bi {% if is_wishlisted %}bi-heart-fill text-brand{% else %}bi-heart text-[#3D2B33]/40 hover:text-brand{% endif %}"></i>
                 </button>
             </div>
             

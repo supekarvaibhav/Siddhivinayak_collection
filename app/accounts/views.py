@@ -138,13 +138,44 @@ def wishlist_view(request):
     return render(request, 'accounts/wishlist.html', {'products': [item.product for item in items]})
 
 
-@login_required
+def _safe_next_path(request, fallback_url):
+    """Extract a safe local path+query from HX-Current-URL or HTTP_REFERER."""
+    from urllib.parse import urlparse
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    candidate = request.headers.get('HX-Current-URL') or request.META.get('HTTP_REFERER') or ''
+    if candidate and url_has_allowed_host_and_scheme(
+        url=candidate, allowed_hosts={request.get_host()}
+    ):
+        parsed = urlparse(candidate)
+        path = parsed.path or '/'
+        if parsed.query:
+            path = f'{path}?{parsed.query}'
+        return path
+    return fallback_url
+
+
 @require_POST
 def wishlist_toggle(request, product_id):
-    """Add or remove a product from the wishlist. Returns HTMX-compatible HTML button."""
+    """Add or remove a product from the wishlist. Returns HTMX-compatible icon HTML."""
+    from urllib.parse import urlencode
+    from django.http import HttpResponse, JsonResponse
+    from django.urls import reverse
     from catalog.models import Product
-    from django.template.loader import render_to_string
-    from django.http import HttpResponse
+
+    if not request.user.is_authenticated:
+        next_path = _safe_next_path(request, reverse('catalog:home'))
+        login_url = f"{reverse('accounts:login')}?{urlencode({'next': next_path})}"
+        if request.headers.get('HX-Request'):
+            response = HttpResponse(status=200)
+            response['HX-Redirect'] = login_url
+            return response
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return JsonResponse(
+                {'error': str(_('Please log in to manage your wishlist.')), 'login_url': login_url},
+                status=401,
+            )
+        return redirect(login_url)
 
     product = get_object_or_404(Product, pk=product_id, is_active=True)
 
@@ -157,21 +188,18 @@ def wishlist_toggle(request, product_id):
     else:
         added = True
 
-    # For HTMX requests, return the swapped wishlist button HTML
+    # For HTMX requests, swap only the heart icon inside the existing button
     if request.headers.get('HX-Request'):
-        icon = 'bi-heart-fill' if added else 'bi-heart'
-        text_color = 'text-brand' if added else ''
-        html = f'''<button class="absolute top-3 right-3 btn btn-circle btn-sm bg-base-100/80 hover:bg-brand hover:text-white hover:border-brand shadow-sm backdrop-blur border-none z-10 transition-colors"
-                hx-post="{request.build_absolute_uri()}"
-                hx-swap="outerHTML"
-                hx-target="this">
-            <i class="bi {icon} {text_color}"></i>
-        </button>'''
-        return HttpResponse(html)
+        if request.POST.get('style') == 'card':
+            icon_class = 'bi-heart-fill text-brand text-sm' if added else 'bi-heart text-[#3D2B33]/60 text-sm'
+            return HttpResponse(
+                f'<i class="bi {icon_class}" :class="{{ \'text-white\': wishlistHover }}"></i>'
+            )
+        icon_class = 'bi-heart-fill text-brand' if added else 'bi-heart text-[#3D2B33]/40 hover:text-brand'
+        return HttpResponse(f'<i class="bi {icon_class}"></i>')
 
     # For legacy JSON (XHR) requests
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        from django.http import JsonResponse
         return JsonResponse({'added': added, 'product_id': product_id})
 
     messages.info(request, _('Removed from wishlist.') if not added else _('Added to wishlist!'))

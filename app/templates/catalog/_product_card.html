@@ -26,7 +26,8 @@
                 @mouseenter="wishlistHover = true" 
                 @mouseleave="wishlistHover = false"
                 hx-post="{% url 'accounts:wishlist_toggle' product.id %}"
-                hx-swap="outerHTML"
+                hx-vals='{"style": "card"}'
+                hx-swap="innerHTML"
                 hx-target="this">
             {% if product.id in wishlist_product_ids %}
                 <i class="bi bi-heart-fill text-brand text-sm" :class="{ 'text-white': wishlistHover }"></i>
