@@ -3,6 +3,11 @@ venv/
 *.pyc
 __pycache__/
 .env
+.neon
+*.sql
+*.sql.gz
+*.dump
+*.backup
 db.sqlite3
 *.mo
 media/

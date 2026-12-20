@@ -8,8 +8,16 @@ __pycache__/
 .Python
 
 # Environment
-.env
-*.env
+**/.env
+**/*.env
+**/.neon
+
+# Database exports and local development data
+**/*.sql
+**/*.sql.gz
+**/*.dump
+**/*.backup
+**/*.sqlite3
 
 # Local media (use Cloudinary in production)
 app/media/
