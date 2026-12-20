@@ -47,6 +47,7 @@
 {% endblock %}
 
 {% block content %}
+{% trans "Copy this product link" as copy_prompt %}
 <!-- Breadcrumbs -->
 <div class="bg-rose py-4 border-b border-rose">
     <div class="max-w-7xl mx-auto px-4">
@@ -69,6 +70,29 @@
          quantity: 1,
          mainImage: '{% if product.primary_image %}{% cloudinary_url product.primary_image.image.url "full" %}{% endif %}',
          galleryImages: [],
+         linkCopied: false,
+         copyTimer: null,
+
+         async shareProduct(title) {
+             const url = window.location.origin + window.location.pathname;
+             if (navigator.share) {
+                 try {
+                     await navigator.share({ title, url });
+                     return;
+                 } catch (error) {
+                     if (error.name === 'AbortError') return;
+                 }
+             }
+
+             try {
+                 await navigator.clipboard.writeText(url);
+                 this.linkCopied = true;
+                 clearTimeout(this.copyTimer);
+                 this.copyTimer = setTimeout(() => this.linkCopied = false, 2500);
+             } catch {
+                 window.prompt('{{ copy_prompt|escapejs }}', url);
+             }
+         },
          
          init() {
              const inStock = this.variants.filter(v => v.stock > 0);
@@ -181,18 +205,29 @@
 
         <!-- Product Details -->
         <div class="w-full lg:w-1/2 flex flex-col">
-            <div class="flex justify-between items-start mb-2">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
                 <a href="{{ product.category.get_absolute_url }}" class="text-xs font-bold text-brand uppercase tracking-[0.2em] hover:underline">
                     {% if product.brand %}{{ product.brand.name }}{% else %}{{ product.category.name }}{% endif %}
                 </a>
                 
-                <!-- Wishlist Toggle (HTMX) -->
-                <button hx-post="{% url 'accounts:wishlist_toggle' product.id %}"
-                        hx-swap="innerHTML"
-                        hx-target="this"
-                        class="btn btn-ghost btn-circle text-2xl transition-colors bg-rose/60 hover:bg-rose hover:text-brand">
-                    <i class="bi {% if is_wishlisted %}bi-heart-fill text-brand{% else %}bi-heart text-[#3D2B33]/40 hover:text-brand{% endif %}"></i>
-                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" data-title="{{ product.name }}"
+                            @click="shareProduct($el.dataset.title)"
+                            class="btn btn-ghost rounded-full gap-2 bg-rose/60 hover:bg-rose text-brand">
+                        <i class="bi text-lg" :class="linkCopied ? 'bi-check2' : 'bi-share'" aria-hidden="true"></i>
+                        <span aria-live="polite">
+                            <span x-show="!linkCopied">{% trans "Share" %}</span>
+                            <span x-show="linkCopied" style="display: none">{% trans "Link copied" %}</span>
+                        </span>
+                    </button>
+                    <!-- Wishlist Toggle (HTMX) -->
+                    <button hx-post="{% url 'accounts:wishlist_toggle' product.id %}"
+                            hx-swap="innerHTML"
+                            hx-target="this"
+                            class="btn btn-ghost btn-circle text-2xl transition-colors bg-rose/60 hover:bg-rose hover:text-brand">
+                        <i class="bi {% if is_wishlisted %}bi-heart-fill text-brand{% else %}bi-heart text-[#3D2B33]/40 hover:text-brand{% endif %}"></i>
+                    </button>
+                </div>
             </div>
             
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33] mb-4 leading-tight">{{ product.name }}</h1>
