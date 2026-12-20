@@ -25,14 +25,35 @@ class OrderReturnRequestInline(admin.TabularInline):
         return False
 
 
+class CancellationRefundFilter(admin.SimpleListFilter):
+    title = _('Cancellation refunds')
+    parameter_name = 'refund_review'
+
+    def lookups(self, request, model_admin):
+        return (
+            ('pending', _('Refund pending')),
+            ('missing', _('Cancelled without a payment ID')),
+            ('refunded', _('Refunded')),
+        )
+
+    def queryset(self, request, queryset):
+        if self.value() == 'pending':
+            return queryset.filter(status=Order.Status.CANCELLED).exclude(razorpay_payment_id='')
+        if self.value() == 'missing':
+            return queryset.filter(status=Order.Status.CANCELLED, razorpay_payment_id='')
+        if self.value() == 'refunded':
+            return queryset.filter(status=Order.Status.REFUNDED, cancelled_at__isnull=False)
+        return queryset
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     list_display = (
         'order_number', 'full_name', 'customer_email_display', 'phone', 'city',
         'final_amount_display', 'status_badge', 'email_status_badge', 'email_action_button', 'created_at',
     )
-    list_filter = ('status', 'confirmation_email_sent', 'created_at', 'state')
-    search_fields = ('order_number', 'full_name', 'email', 'phone')
+    list_filter = (CancellationRefundFilter, 'status', 'confirmation_email_sent', 'created_at', 'state')
+    search_fields = ('order_number', 'full_name', 'email', 'phone', 'razorpay_payment_id', 'razorpay_order_id')
     date_hierarchy = 'created_at'
     readonly_fields = (
         'order_number', 'confirmation_email_sent', 'email_delivery_status', 'email_actions',
@@ -184,7 +205,7 @@ class OrderAdmin(admin.ModelAdmin):
         return format_html(
             '<span style="background:{}; color:#fff; padding:2px 8px; '
             'border-radius:4px; font-size:11px;">{}</span>',
-            color, obj.get_status_display()
+            color, _('Cancelled · Refund pending') if obj.refund_pending else obj.get_status_display()
         )
     status_badge.short_description = _('Status')
 

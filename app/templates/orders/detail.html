@@ -15,7 +15,7 @@
             <a href="{% url 'orders:invoice' order.id %}" target="_blank" class="btn btn-outline border-brand/30 text-brand hover:bg-brand hover:text-white rounded-xl btn-sm gap-1.5 shadow-sm">
                 <i class="bi bi-file-earmark-pdf"></i> {% trans "Download Invoice" %}
             </a>
-            {% if order.status in 'pending,paid,confirmed,processing' %}
+            {% if order.status in 'pending,paid,confirmed' %}
             <button onclick="document.getElementById('cancel-order-modal').showModal()" class="btn btn-outline border-rose-300 text-rose-600 hover:bg-rose-600 hover:text-white rounded-xl btn-sm gap-1.5 shadow-sm">
                 <i class="bi bi-x-circle"></i> {% trans "Cancel Order" %}
             </button>
@@ -31,11 +31,16 @@
         </div>
     </div>
 
-    {% if order.status == 'cancelled' %}
+    {% if order.status == 'cancelled' or order.cancelled_at %}
     <div class="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 shadow-sm">
         <i class="bi bi-exclamation-octagon-fill text-rose-600 text-xl mt-0.5 shrink-0"></i>
         <div>
             <div class="font-bold text-sm">{% trans "This order was cancelled" %}</div>
+            {% if order.refund_pending %}
+            <p class="text-sm">{% trans "Our team will review the payment and refund the amount due to your original payment method." %}</p>
+            {% elif order.status == 'refunded' %}
+            <p class="text-sm">{% trans "Your refund has been processed." %}</p>
+            {% endif %}
             <p class="text-xs text-rose-700 mt-0.5">
                 {% if order.cancelled_at %}{% trans "Cancelled on" %} {{ order.cancelled_at|date:"F d, Y, h:i A" }} &bull; {% endif %}
                 <span class="font-medium">{% trans "Reason" %}:</span> {{ order.cancellation_reason|default:_("Customer requested cancellation") }}
@@ -99,6 +104,7 @@
             </div>
         </div>
 
+        {% if order.status != 'cancelled' and order.status != 'refunded' %}
         <!-- Timeline Steps -->
         <div class="relative max-w-4xl mx-auto py-4">
             <div class="hidden sm:block absolute top-1/2 left-0 w-full h-1 bg-rose -translate-y-1/2 z-0"></div>
@@ -144,6 +150,7 @@
                 <i class="bi bi-geo-alt-fill text-lg"></i> {% trans "Track Courier" %}
             </a>
         </div>
+        {% endif %}
         {% endif %}
     </div>
 
@@ -210,7 +217,9 @@
                 <div class="mt-4 pt-4 border-t border-rose">
                     <div class="text-xs uppercase font-semibold text-muted mb-1">{% trans "Payment Status" %}</div>
                     <div class="font-medium flex items-center gap-2">
-                        {% if order.status == 'paid' or order.status == 'processing' or order.status == 'shipped' or order.status == 'delivered' %}
+                        {% if order.refund_pending or order.status == 'refunded' %}
+                        <i class="bi bi-arrow-counterclockwise"></i> <span class="font-semibold">{{ order.get_payment_status_display }}</span>
+                        {% elif order.status == 'paid' or order.status == 'confirmed' or order.status == 'processing' or order.status == 'shipped' or order.status == 'delivered' %}
                         <i class="bi bi-check-circle-fill text-emerald-600"></i> <span class="text-emerald-800 font-semibold">{% trans "Paid" %}</span>
                         {% elif order.status == 'failed' or order.status == 'cancelled' %}
                         <i class="bi bi-x-circle-fill text-rose-600"></i> <span class="text-rose-800 font-semibold">{% trans "Failed / Cancelled" %}</span>
@@ -255,7 +264,10 @@
             </div>
         </div>
         <p class="text-sm text-muted mb-4 leading-relaxed">
-            {% trans "Are you sure you want to cancel this order? Any reserved inventory will be automatically restocked, and your payment will be refunded." %}
+            {% trans "Cancel this order and release the reserved items?" %}
+            {% if order.razorpay_payment_id or order.status == 'paid' or order.status == 'confirmed' %}
+            {% trans "Our team will review the payment and refund the amount due to your original payment method." %}
+            {% endif %}
         </p>
         <form method="post" action="{% url 'orders:cancel' order.id %}">
             {% csrf_token %}

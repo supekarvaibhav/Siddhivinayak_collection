@@ -155,8 +155,13 @@ class Order(models.Model):
             return self.user.email.strip()
         return ''
 
+    @property
+    def refund_pending(self):
+        return self.status == self.Status.CANCELLED and bool(self.razorpay_payment_id)
+
     def get_payment_status_display(self):
-        """Alias for template compatibility with get_status_display."""
+        if self.refund_pending:
+            return _('Refund pending')
         return self.get_status_display()
 
 

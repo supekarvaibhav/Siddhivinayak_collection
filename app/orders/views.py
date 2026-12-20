@@ -285,12 +285,13 @@ def order_packing_slip(request, order_id):
 
 @login_required
 @require_POST
+@transaction.atomic
 def cancel_order(request, order_id):
     """
     Allow customer to cancel their order if status is pending, paid, or confirmed.
     Safely restores inventory atomically.
     """
-    order = get_object_or_404(Order, id=order_id, user=request.user)
+    order = get_object_or_404(Order.objects.select_for_update(), id=order_id, user=request.user)
 
     cancellable_statuses = [Order.Status.PENDING, Order.Status.PAID, Order.Status.CONFIRMED]
     if order.status not in cancellable_statuses:
@@ -305,18 +306,18 @@ def cancel_order(request, order_id):
         reason = _('Cancelled by customer')
 
     from django.utils import timezone
-    with transaction.atomic():
-        # Restore stock for each item in order
-        for item in order.items.select_related('variant'):
-            if item.variant:
-                ProductVariant.objects.filter(id=item.variant.id).update(stock=F('stock') + item.quantity)
+    for item in order.items.exclude(variant_id=None).order_by('variant_id'):
+        ProductVariant.objects.filter(pk=item.variant_id).update(stock=F('stock') + item.quantity)
 
-        order.status = Order.Status.CANCELLED
-        order.cancellation_reason = reason
-        order.cancelled_at = timezone.now()
-        order.save(update_fields=['status', 'cancellation_reason', 'cancelled_at'])
+    order.status = Order.Status.CANCELLED
+    order.cancellation_reason = reason
+    order.cancelled_at = timezone.now()
+    order.save(update_fields=['status', 'cancellation_reason', 'cancelled_at'])
 
-    messages.success(request, _('Your order has been successfully cancelled and your reserved items have been restocked.'))
+    if order.refund_pending:
+        messages.success(request, _('Order cancelled. Our team will review your payment for a refund.'))
+    else:
+        messages.success(request, _('Your order has been cancelled.'))
     return redirect('orders:detail', order_id=order.id)
 
 

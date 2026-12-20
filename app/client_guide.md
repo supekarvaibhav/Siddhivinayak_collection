@@ -81,6 +81,13 @@ If a customer claims they entered the wrong email or did not receive their invoi
    * **AWB Tracking Number**
 3. Once Shiprocket assigns a courier (e.g., Blue Dart, Delhivery, DTDC), the tracking link becomes active on the customer's order history page.
 
+### 3.4 Refunds for cancelled orders
+
+1. In **Orders > Orders**, select **Cancellation refunds > Refund pending**. This list includes cancellations with a Razorpay payment ID. Check for an existing shipment and stop it in Shiprocket if necessary.
+2. Match the payment ID, order ID and amount in Razorpay. Check for refunds already in progress or completed. Staff issue the outstanding refund in Razorpay to the original payment method.
+3. Leave the order cancelled while the refund is pending. A verified full refund event changes its status to **Refunded**. For several partial refunds or a missed event, set **Refunded** manually once Razorpay confirms the entire amount has been refunded.
+4. Check **Cancelled without a payment ID** for older orders or missing payment references. Use the order number to reconcile the payment with Razorpay before issuing any refund.
+
 ---
 
 ## 4. Festive Flash Sales & Marketing

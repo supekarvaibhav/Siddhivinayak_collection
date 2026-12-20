@@ -58,6 +58,7 @@
                             
                             <div>
                                 <h3 class="font-serif font-bold text-lg mb-1 capitalize text-[#3D2B33]">{{ order.get_status_display }}</h3>
+                                {% if order.refund_pending %}<p class="text-sm text-amber-800">{{ order.get_payment_status_display }}</p>{% endif %}
                                 <p class="text-sm text-muted">{{ order.items.count }} {% trans "item(s) in this order" %}</p>
                             </div>
                         </div>
