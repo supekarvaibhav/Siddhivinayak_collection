@@ -24,7 +24,7 @@ Built for high conversion, lightning-fast page loads, bulletproof inventory conc
 * **Payments:** [Razorpay](https://razorpay.com/) Payment Gateway (UPI, Cards, NetBanking, Wallets) with cryptographically verified webhook handlers and resilient 3-tier callback order lookup.
 * **Logistics & Delivery:** [Shiprocket API](https://www.shiprocket.in/) with dynamic parcel weight and dimension calculation (`weight_kg`, `length_cm`, `breadth_cm`, `height_cm`) and background thread order dispatch.
 * **Transactional Email:** [Brevo](https://www.brevo.com/) REST API via `django-anymail[brevo]` over HTTPS (Port 443 — immune to cloud PaaS SMTP port blocks) featuring responsive luxury HTML templates, order item thumbnail previews, tax/discount breakdowns, PDF invoice download links, and direct WhatsApp customer support.
-* **Authentication:** Custom User model, Email/Password login, Guest Checkout, and Google OAuth via `django-allauth`.
+* Customers can sign in with email and password or Google via `django-allauth`. Guests can browse and add items to their cart.
 * **Offers & Promotions:** Real-time Festive Flash Sales engine with dynamic countdown timers, cart coupons (percentage & flat discount with minimum spend limits), and scheduled promotional banners.
 * **SEO & Analytics:** Rich Open Graph tags, Schema.org JSON-LD structured data for Google Shopping, dynamic `/sitemap.xml`, and `/robots.txt`.
 * **Security:** `django-ratelimit` protection on authentication and coupon endpoints, atomic inventory deduction with `select_for_update()`, strict CSRF validation, and 10-digit Indian phone validation.
@@ -122,8 +122,8 @@ The site will be available at [http://localhost:8000/en/](http://localhost:8000/
 * **Automatic Merge:** When a guest logs in or registers, a custom signal handler (`merge_session_cart_on_login`) automatically merges session items into their database cart.
 * **Live Database Pricing:** Cart totals are always calculated dynamically against `variant.effective_price` from PostgreSQL, eliminating price-tampering or stale session vulnerabilities.
 
-### 2. High-Conversion Guest Checkout
-* Customers can check out seamlessly without forcing account registration first via `GuestCheckoutForm`.
+### 2. Checkout
+* Customers sign in or register before checkout. Their guest cart merges into their account, where they can choose a shipping address and apply a coupon.
 * Row-locking with `transaction.atomic()` and `select_for_update()` ensures variant stock can never be oversold even under high concurrent traffic.
 
 ### 3. Non-Blocking Order Fulfillment
