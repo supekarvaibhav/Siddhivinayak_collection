@@ -21,7 +21,7 @@ Built for high conversion, lightning-fast page loads, bulletproof inventory conc
 * **Reverse Proxy & Edge:** Nginx reverse proxy on Ubuntu 24.04 Droplet (Bangalore `BLR1`) + Cloudflare CDN (Full Strict SSL, Bot Fight Mode, Auto-Minify)
 
 ### Commerce & Third-Party Integrations
-* **Payments:** [Razorpay](https://razorpay.com/) Payment Gateway (UPI, Cards, NetBanking, Wallets) with cryptographically verified webhook handlers and resilient 3-tier callback order lookup.
+* Razorpay accepts UPI, cards, NetBanking, and wallets. The browser callback checks the payment against the Razorpay order saved for the current customer or guest session.
 * **Logistics & Delivery:** [Shiprocket API](https://www.shiprocket.in/) with dynamic parcel weight and dimension calculation (`weight_kg`, `length_cm`, `breadth_cm`, `height_cm`) and background thread order dispatch.
 * **Transactional Email:** [Brevo](https://www.brevo.com/) REST API via `django-anymail[brevo]` over HTTPS (Port 443 — immune to cloud PaaS SMTP port blocks) featuring responsive luxury HTML templates, order item thumbnail previews, tax/discount breakdowns, PDF invoice download links, and direct WhatsApp customer support.
 * **Authentication:** Custom User model, Email/Password login, Guest Checkout, and Google OAuth via `django-allauth`.
@@ -127,8 +127,8 @@ The site will be available at [http://localhost:8000/en/](http://localhost:8000/
 * Row-locking with `transaction.atomic()` and `select_for_update()` ensures variant stock can never be oversold even under high concurrent traffic.
 
 ### 3. Non-Blocking Order Fulfillment
-* Once payment is confirmed by Razorpay, the order is updated to `PAID` instantly.
-* Order confirmation emails and Shiprocket shipment dispatch are processed via background daemon threads, redirecting the customer immediately to the confirmation screen without delay.
+* The browser callback verifies the Razorpay signature and confirms that Razorpay captured the order’s expected INR amount. If the lookup is unavailable or capture is pending, the customer sees a pending screen and can retry verification.
+* A signed `payment.captured` or `order.paid` webhook can confirm the order even if the customer closes the browser. After payment confirmation, the app sends the order email and dispatches the shipment to Shiprocket in the background.
 
 ### 4. Festive Flash Sales & Dynamic Discounts
 * Schedule festive promotional sales with customizable discount percentages or flat discounts.

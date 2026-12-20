@@ -5,7 +5,8 @@ import logging
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.db import transaction
+from django.http import Http404, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_exempt
@@ -13,29 +14,39 @@ from django.views.decorators.http import require_POST
 
 from cart.cart import Cart
 from orders.models import Order
-from .services import finalize_payment, trigger_shiprocket_push_async
-from .utils import create_razorpay_order, verify_payment_signature, verify_webhook_signature
+from .services import finalize_payment
+from .utils import create_razorpay_order, fetch_razorpay_payment, verify_payment_signature, verify_webhook_signature
 
 logger = logging.getLogger(__name__)
 
-def initiate_payment(request, order_id):
-    if request.user.is_authenticated:
-        order = get_object_or_404(Order, id=order_id, user=request.user, status='pending')
-    else:
-        guest_order_id = request.session.get('guest_order_id')
-        if guest_order_id != order_id:
-            from django.http import Http404
-            raise Http404
-        order = get_object_or_404(Order, id=order_id, user__isnull=True, status='pending')
 
-    try:
-        rz_order = create_razorpay_order(order.final_amount, order.order_number)
-        order.razorpay_order_id = rz_order['id']
-        order.save(update_fields=['razorpay_order_id'])
-    except Exception as e:
-        logger.error(f'Razorpay order creation failed: {e}')
-        messages.error(request, _('Payment initialization failed. Please try again.'))
-        return redirect('orders:checkout')
+def _payment_matches_order(payment, order, payment_id):
+    return (
+        payment.get('id') == payment_id
+        and payment.get('order_id') == order.razorpay_order_id
+        and payment.get('currency') == 'INR'
+        and payment.get('amount') == int(order.final_amount * 100)
+    )
+
+
+def initiate_payment(request, order_id):
+    customer = request.user if request.user.is_authenticated else None
+    if customer is None and request.session.get('guest_order_id') != order_id:
+        raise Http404
+
+    with transaction.atomic():
+        order = get_object_or_404(
+            Order.objects.select_for_update(), pk=order_id, user=customer, status=Order.Status.PENDING
+        )
+        if not order.razorpay_order_id:
+            try:
+                rz_order = create_razorpay_order(order.final_amount, order.order_number)
+                order.razorpay_order_id = rz_order['id']
+            except Exception:
+                logger.exception('Razorpay order creation failed for order %s.', order.order_number)
+                messages.error(request, _('Payment initialization failed. Please try again.'))
+                return redirect('orders:checkout')
+            order.save(update_fields=['razorpay_order_id'])
 
     context = {
         'order': order,
@@ -47,87 +58,64 @@ def initiate_payment(request, order_id):
     }
     return render(request, 'payments/checkout.html', context)
 
-@csrf_exempt
+
+@require_POST
 def payment_callback(request):
     razorpay_order_id = (request.POST.get('razorpay_order_id') or '').strip()
     payment_id = (request.POST.get('razorpay_payment_id') or '').strip()
     signature = (request.POST.get('razorpay_signature') or '').strip()
     order_id = (request.POST.get('order_id') or '').strip()
 
-    if not payment_id:
+    if not (razorpay_order_id and payment_id and signature):
         return HttpResponseBadRequest('Missing payment parameters.')
 
-    # 3-tier safe order resolution: razorpay_order_id -> order_id -> session
-    order = None
-    if razorpay_order_id:
-        order = Order.objects.filter(razorpay_order_id=razorpay_order_id).first()
-
-    if not order and order_id:
-        order = Order.objects.filter(id=order_id).first()
-
-    if not order:
-        session_order_id = request.session.get('guest_order_id')
-        if session_order_id:
-            order = Order.objects.filter(id=session_order_id).first()
-
-    if not order:
-        logger.error(
-            f"payment_callback: No order found. razorpay_order_id='{razorpay_order_id}', "
-            f"order_id='{order_id}', session_guest_order_id='{request.session.get('guest_order_id')}'"
-        )
+    if request.user.is_authenticated:
+        orders = Order.objects.filter(user=request.user)
+    else:
+        orders = Order.objects.filter(user__isnull=True, pk=request.session.get('guest_order_id'))
+    order = get_object_or_404(orders, razorpay_order_id=razorpay_order_id)
+    if order_id and order_id != str(order.pk):
         return HttpResponseBadRequest('Invalid payment order reference.')
 
-    # Ensure razorpay_order_id is in sync
-    if not razorpay_order_id and order.razorpay_order_id:
-        razorpay_order_id = order.razorpay_order_id
-    elif razorpay_order_id and not order.razorpay_order_id:
-        order.razorpay_order_id = razorpay_order_id
-        order.save(update_fields=['razorpay_order_id'])
+    if not verify_payment_signature(order.razorpay_order_id, payment_id, signature):
+        return HttpResponseBadRequest('Payment verification failed.')
 
-    # If signature is provided, verify it
-    if signature:
-        if not verify_payment_signature(razorpay_order_id, payment_id, signature):
-            logger.warning(f'Payment signature verification failed for order {order.order_number}')
-            messages.error(request, _('Payment verification failed. Please contact support.'))
-            return redirect('orders:checkout')
+    # A signed webhook may have already recorded this capture.
+    if order.status == Order.Status.PENDING or order.razorpay_payment_id != payment_id:
+        payment = fetch_razorpay_payment(payment_id)
+        if payment is not None:
+            if not _payment_matches_order(payment, order, payment_id):
+                logger.warning('Razorpay payment details differ for order %s.', order.order_number)
+                return HttpResponseBadRequest('Payment details do not match this order.')
+            if (
+                payment.get('status') not in ('created', 'authorized', 'captured')
+                or payment.get('amount_refunded')
+                or (payment.get('status') == 'captured' and payment.get('captured') is False)
+            ):
+                return HttpResponseBadRequest('This payment cannot be used to confirm the order.')
+        if payment is None or payment['status'] != 'captured':
+            return render(request, 'payments/verification_pending.html', {
+                'order': order, 'payment_id': payment_id, 'signature': signature,
+            })
 
-    order.razorpay_payment_id = payment_id
-    if signature:
-        order.razorpay_signature = signature
-        order.save(update_fields=['razorpay_payment_id', 'razorpay_signature'])
-    else:
-        order.save(update_fields=['razorpay_payment_id'])
-
-    finalize_payment(order)
-
-    cart = Cart(request)
-    cart.clear()
-
-    # Persist order id in session so the confirmation page is always viewable
-    request.session['guest_order_id'] = order.id
-
-    # Shiprocket in background
-    trigger_shiprocket_push_async(order.id)
+    with transaction.atomic():
+        if not finalize_payment(order, payment_id):
+            return HttpResponseBadRequest('This order cannot accept the payment confirmation.')
+        # Only the first browser confirmation consumes the cart.
+        if Order.objects.filter(pk=order.pk, razorpay_signature='').update(razorpay_signature=signature):
+            Cart(request).clear()
 
     return redirect('orders:confirmation', order_id=order.id)
 
 
-def _extract_payment_references(event, payload_data):
-    """Extract (razorpay_order_id, payment_id) from supported payment webhook payloads."""
-    payment_entity = payload_data.get('payment', {}).get('entity', {})
-    order_entity = payload_data.get('order', {}).get('entity', {})
-    if event == 'order.paid':
-        razorpay_order_id = (order_entity.get('id') or payment_entity.get('order_id') or '').strip()
-    else:
-        razorpay_order_id = (payment_entity.get('order_id') or '').strip()
-    payment_id = (payment_entity.get('id') or '').strip()
-    return razorpay_order_id, payment_id
-
-
-def _handle_paid_webhook(razorpay_order_id, payment_id):
-    """Mark order paid idempotently and trigger Shiprocket push if still pending."""
-    if not razorpay_order_id:
-        logger.warning('Webhook: Paid event received without order_id.')
+def _handle_paid_webhook(payload_data):
+    """Apply the capture reported in a signed payment.captured or order.paid event."""
+    payment = payload_data.get('payment', {}).get('entity', {})
+    razorpay_order_id = payment.get('order_id')
+    payment_id = payment.get('id')
+    event_order_id = payload_data.get('order', {}).get('entity', {}).get('id')
+    if not (payment_id and razorpay_order_id) or (event_order_id and event_order_id != razorpay_order_id):
+        logger.warning('Webhook: Missing or conflicting payment references.')
         return
 
     order = Order.objects.filter(razorpay_order_id=razorpay_order_id).first()
@@ -135,16 +123,13 @@ def _handle_paid_webhook(razorpay_order_id, payment_id):
         logger.error(f'Webhook: No order found for Razorpay order {razorpay_order_id}')
         return
 
-    if payment_id and not order.razorpay_payment_id:
-        order.razorpay_payment_id = payment_id
-        order.save(update_fields=['razorpay_payment_id'])
-
-    if order.status != Order.Status.PAID:
-        finalize_payment(order)
-        logger.info(f'Webhook: Order {order.order_number} marked as paid.')
-
-    if not order.shiprocket_order_id:
-        trigger_shiprocket_push_async(order.id)
+    if (
+        payment.get('status') != 'captured' or payment.get('captured') is False
+        or payment.get('amount_refunded') or not _payment_matches_order(payment, order, payment_id)
+    ):
+        logger.warning('Webhook: Capture details differ for order %s.', order.order_number)
+        return
+    finalize_payment(order, payment_id, retry_shipping=True)
 
 
 def _handle_failed_webhook(payload_data):
@@ -187,8 +172,7 @@ def _handle_refund_webhook(payload_data):
 def _handle_webhook_event(event, payload_data):
     """Dispatch verified Razorpay webhook events uniformly."""
     if event in ('payment.captured', 'order.paid'):
-        razorpay_order_id, payment_id = _extract_payment_references(event, payload_data)
-        _handle_paid_webhook(razorpay_order_id, payment_id)
+        _handle_paid_webhook(payload_data)
     elif event == 'payment.failed':
         _handle_failed_webhook(payload_data)
     elif event == 'refund.processed':

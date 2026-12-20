@@ -8,6 +8,8 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
+from cart.models import CartItem
+from catalog.models import Category, Product, ProductVariant
 from orders.models import Order
 
 User = get_user_model()
@@ -28,6 +30,207 @@ def _sign_payload(body_str, secret=TEST_WEBHOOK_SECRET):
         body_str.encode('utf-8'),
         hashlib.sha256,
     ).hexdigest()
+
+
+@override_settings(
+    DEBUG=True,
+    STORAGES=TEST_STORAGES,
+    RAZORPAY_KEY_ID=TEST_KEY_ID,
+    RAZORPAY_KEY_SECRET=TEST_KEY_SECRET,
+    RAZORPAY_WEBHOOK_SECRET=TEST_WEBHOOK_SECRET,
+)
+class PaymentCallbackTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.customer = User.objects.create_user(username='buyer', email='buyer@example.com')
+        category = Category.objects.create(name='Shirts', slug='shirts')
+        product = Product.objects.create(
+            name='Test shirt', slug='test-shirt', category=category, base_price=Decimal('1100.25')
+        )
+        variant = ProductVariant.objects.create(
+            product=product, size='M', color='Red', sku='TEST-M', stock=3
+        )
+        cls.cart_item = CartItem.objects.create(
+            user=cls.customer, variant=variant, price=product.base_price, quantity=1
+        )
+        cls.order = Order.objects.create(
+            user=cls.customer, total_amount=product.base_price, final_amount=product.base_price,
+            razorpay_order_id='order_checkout_fixture',
+        )
+
+    def setUp(self):
+        self.client.force_login(self.customer)
+        self.url = reverse('payments:callback')
+        self.payment = {
+            'id': 'pay_checkout_fixture', 'order_id': self.order.razorpay_order_id,
+            'amount': 110025, 'currency': 'INR', 'status': 'captured', 'captured': True,
+        }
+        self.form = {
+            'order_id': str(self.order.pk),
+            'razorpay_order_id': self.order.razorpay_order_id,
+            'razorpay_payment_id': self.payment['id'],
+            'razorpay_signature': _sign_payload(
+                f"{self.order.razorpay_order_id}|{self.payment['id']}", TEST_KEY_SECRET
+            ),
+        }
+        self.fetch = self.enterContext(patch('payments.views.fetch_razorpay_payment'))
+        self.fetch.return_value = self.payment
+        self.email = self.enterContext(patch('orders.emails.send_order_confirmation_email_async'))
+        self.dispatch = self.enterContext(patch('payments.services.trigger_shiprocket_push_async'))
+
+    def post_callback(self, form=None):
+        with self.captureOnCommitCallbacks(execute=True):
+            return self.client.post(self.url, self.form if form is None else form)
+
+    def assert_order_pending(self):
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PENDING)
+        self.assertTrue(CartItem.objects.filter(pk=self.cart_item.pk).exists())
+        self.email.assert_not_called()
+        self.dispatch.assert_not_called()
+
+    @patch('payments.views.create_razorpay_order')
+    def test_reopening_checkout_reuses_the_original_gateway_order(self, create_order):
+        self.order.razorpay_order_id = ''
+        self.order.save(update_fields=['razorpay_order_id'])
+        create_order.return_value = {'id': self.payment['order_id']}
+        url = reverse('payments:initiate', args=[self.order.pk])
+        for _ in range(2):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.context['razorpay_order_id'], self.payment['order_id'])
+        create_order.assert_called_once_with(self.order.final_amount, self.order.order_number)
+
+    def test_captured_payment_and_repeated_callback_fulfill_once(self):
+        response = self.post_callback()
+        self.assertRedirects(
+            response, reverse('orders:confirmation', args=[self.order.pk]),
+            fetch_redirect_response=False,
+        )
+        self.fetch.assert_called_once_with(self.payment['id'])
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        self.assertEqual(self.order.razorpay_payment_id, self.payment['id'])
+        self.assertEqual(self.order.razorpay_signature, self.form['razorpay_signature'])
+        self.assertFalse(CartItem.objects.filter(pk=self.cart_item.pk).exists())
+        next_item = CartItem.objects.create(
+            user=self.customer, variant=self.cart_item.variant, price=self.cart_item.price
+        )
+        self.assertRedirects(
+            self.post_callback(), reverse('orders:confirmation', args=[self.order.pk]),
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(CartItem.objects.filter(pk=next_item.pk).exists())
+        self.email.assert_called_once_with(self.order.id)
+        self.dispatch.assert_called_once_with(self.order.id)
+
+    def test_webhook_first_then_callback_fulfills_once(self):
+        body = json.dumps({
+            'event': 'payment.captured', 'payload': {'payment': {'entity': self.payment}}
+        })
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(
+                '/payments/webhook/razorpay/', data=body, content_type='application/json',
+                HTTP_X_RAZORPAY_SIGNATURE=_sign_payload(body),
+            )
+        self.assertEqual(response.status_code, 200)
+        self.fetch.return_value = None
+        self.assertRedirects(
+            self.post_callback(), reverse('orders:confirmation', args=[self.order.pk]),
+            fetch_redirect_response=False,
+        )
+        self.fetch.assert_not_called()
+        self.email.assert_called_once_with(self.order.id)
+        self.dispatch.assert_called_once_with(self.order.id)
+
+    def test_late_capture_preserves_order_progress_and_cancellation(self):
+        body = json.dumps({
+            'event': 'payment.captured', 'payload': {'payment': {'entity': self.payment}}
+        })
+        for status in (Order.Status.CANCELLED, Order.Status.SHIPPED, Order.Status.REFUNDED):
+            with self.subTest(status=status), self.captureOnCommitCallbacks(execute=True):
+                self.order.status = status
+                self.order.save(update_fields=['status'])
+                self.client.post(
+                    '/payments/webhook/razorpay/', data=body, content_type='application/json',
+                    HTTP_X_RAZORPAY_SIGNATURE=_sign_payload(body),
+                )
+                self.order.refresh_from_db()
+                self.assertEqual(self.order.status, status)
+                self.assertEqual(self.order.razorpay_payment_id, self.payment['id'])
+        self.email.assert_not_called()
+        self.dispatch.assert_not_called()
+
+    def test_webhook_with_different_capture_amount_keeps_order_pending(self):
+        body = json.dumps({
+            'event': 'payment.captured',
+            'payload': {'payment': {'entity': dict(self.payment, amount=110024)}},
+        })
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(
+                '/payments/webhook/razorpay/', data=body, content_type='application/json',
+                HTTP_X_RAZORPAY_SIGNATURE=_sign_payload(body),
+            )
+        self.assert_order_pending()
+        self.assertEqual(self.order.razorpay_payment_id, '')
+
+    def test_authorization_and_temporary_provider_outage_keep_cart(self):
+        for result in (dict(self.payment, status='authorized', captured=False), None):
+            with self.subTest(result=result):
+                self.fetch.return_value = result
+                response = self.post_callback()
+                self.assertTemplateUsed(response, 'payments/verification_pending.html')
+                self.assertContains(response, self.order.order_number)
+                self.assertContains(response, 'Check payment status')
+                self.assertContains(response, f'action="{self.url}"')
+                for name, value in self.form.items():
+                    self.assertContains(response, f'name="{name}" value="{value}"')
+                self.assert_order_pending()
+
+    def test_provider_record_must_match_order_and_amount(self):
+        for fields in ({'amount': 110024}, {'currency': 'USD'}, {'order_id': 'order_other'},
+                       {'id': 'pay_other'}):
+            with self.subTest(fields=fields):
+                self.fetch.return_value = {**self.payment, **fields}
+                self.assertEqual(self.post_callback().status_code, 400)
+                self.assert_order_pending()
+                self.assertEqual(self.order.razorpay_payment_id, '')
+
+    def test_incomplete_or_unverified_checkout_data_is_rejected_locally(self):
+        for fields in ({'razorpay_signature': ''}, {'razorpay_signature': 'invalid'},
+                       {'razorpay_payment_id': ''}, {'razorpay_order_id': 'order_other'}):
+            with self.subTest(fields=fields):
+                response = self.post_callback({**self.form, **fields})
+                self.assertIn(response.status_code, (400, 404))
+                self.fetch.assert_not_called()
+                self.assert_order_pending()
+                self.assertEqual(self.order.razorpay_payment_id, '')
+                self.assertEqual(self.order.razorpay_signature, '')
+                self.assertEqual(self.order.razorpay_order_id, self.payment['order_id'])
+
+    def test_get_and_other_customers_are_rejected_before_fetch(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        other = User.objects.create_user(username='other', email='other@example.com')
+        self.client.force_login(other)
+        self.assertIn(self.post_callback().status_code, (400, 404))
+        self.fetch.assert_not_called()
+        self.assert_order_pending()
+
+    def test_guest_checkout_requires_the_original_session(self):
+        self.order.user = None
+        self.order.save(update_fields=['user'])
+        self.client.logout()
+        self.assertIn(self.post_callback().status_code, (400, 404))
+        self.fetch.assert_not_called()
+        session = self.client.session
+        session['guest_order_id'] = self.order.pk
+        session.save()
+        self.assertRedirects(
+            self.post_callback(), reverse('orders:confirmation', args=[self.order.pk]),
+            fetch_redirect_response=False,
+        )
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
 
 
 @override_settings(
@@ -86,7 +289,7 @@ class RazorpayWebhookTests(TestCase):
         )
         self.assertEqual(response.status_code, 400)
 
-    @patch('payments.views.trigger_shiprocket_push_async')
+    @patch('payments.services.trigger_shiprocket_push_async')
     @patch('orders.emails.send_order_confirmation_email_async')
     def test_payment_captured_marks_order_paid_and_triggers_shiprocket(
         self, mock_email, mock_shiprocket
@@ -99,6 +302,9 @@ class RazorpayWebhookTests(TestCase):
                         'id': 'pay_RzpTest001',
                         'order_id': 'order_RzpTest001',
                         'amount': 150000,
+                        'currency': 'INR',
+                        'status': 'captured',
+                        'captured': True,
                     }
                 }
             },
@@ -106,12 +312,13 @@ class RazorpayWebhookTests(TestCase):
         body = json.dumps(payload)
         sig = _sign_payload(body)
 
-        response = self.client.post(
-            '/payments/webhook/razorpay/',
-            data=body,
-            content_type='application/json',
-            HTTP_X_RAZORPAY_SIGNATURE=sig,
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(
+                '/payments/webhook/razorpay/',
+                data=body,
+                content_type='application/json',
+                HTTP_X_RAZORPAY_SIGNATURE=sig,
+            )
         self.assertEqual(response.status_code, 200)
 
         self.order.refresh_from_db()
@@ -119,25 +326,29 @@ class RazorpayWebhookTests(TestCase):
         self.assertEqual(self.order.razorpay_payment_id, 'pay_RzpTest001')
         mock_shiprocket.assert_called_once_with(self.order.id)
 
-    @patch('payments.views.trigger_shiprocket_push_async')
+    @patch('payments.services.trigger_shiprocket_push_async')
     @patch('orders.emails.send_order_confirmation_email_async')
     def test_root_webhook_url_handles_order_paid(self, mock_email, mock_shiprocket):
         payload = {
             'event': 'order.paid',
             'payload': {
                 'order': {'entity': {'id': 'order_RzpTest001'}},
-                'payment': {'entity': {'id': 'pay_RzpOrderPaid002'}},
+                'payment': {'entity': {
+                    'id': 'pay_RzpOrderPaid002', 'order_id': 'order_RzpTest001',
+                    'amount': 150000, 'currency': 'INR', 'status': 'captured', 'captured': True,
+                }},
             },
         }
         body = json.dumps(payload)
         sig = _sign_payload(body)
 
-        response = self.client.post(
-            '/payments/webhook/',
-            data=body,
-            content_type='application/json',
-            HTTP_X_RAZORPAY_SIGNATURE=sig,
-        )
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(
+                '/payments/webhook/',
+                data=body,
+                content_type='application/json',
+                HTTP_X_RAZORPAY_SIGNATURE=sig,
+            )
         self.assertEqual(response.status_code, 200)
 
         self.order.refresh_from_db()

@@ -2,8 +2,13 @@
 Razorpay payment utilities.
 Isolates all Razorpay SDK calls so they're easy to update/test.
 """
+import logging
+
 import razorpay
+from requests.exceptions import RequestException
 from django.conf import settings
+
+logger = logging.getLogger(__name__)
 
 
 def get_razorpay_client():
@@ -29,7 +34,18 @@ def create_razorpay_order(amount_inr, receipt):
         'receipt': receipt,
         'payment_capture': 1,  # Auto-capture
     }
-    return client.order.create(data=data)
+    return client.order.create(data=data, timeout=10)
+
+
+def fetch_razorpay_payment(payment_id):
+    """Read the payment status from Razorpay. A failed lookup can be retried."""
+    try:
+        payment = get_razorpay_client().payment.fetch(payment_id, timeout=10)
+        return payment if isinstance(payment, dict) else None
+    except (RequestException, razorpay.errors.BadRequestError, razorpay.errors.GatewayError,
+            razorpay.errors.ServerError, ValueError):
+        logger.warning('Razorpay payment lookup is unavailable.')
+        return None
 
 
 def verify_payment_signature(razorpay_order_id, payment_id, signature):
@@ -37,6 +53,8 @@ def verify_payment_signature(razorpay_order_id, payment_id, signature):
     Verify the payment signature returned by Razorpay checkout.js.
     Returns True if valid, False otherwise.
     """
+    if not settings.RAZORPAY_KEY_SECRET or not signature.isascii():
+        return False
     client = get_razorpay_client()
     params = {
         'razorpay_order_id': razorpay_order_id,

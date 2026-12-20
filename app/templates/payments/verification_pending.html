@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Payment confirmation pending" %}{% endblock %}
+
+{% block content %}
+<section class="max-w-lg mx-auto px-4 py-16 text-center">
+    <h1 class="text-3xl font-serif font-bold">{% trans "Payment confirmation pending" %}</h1>
+    <p class="my-6">{% blocktrans with number=order.order_number %}We’re waiting for Razorpay to confirm payment for order {{ number }}. You can check again here without making another payment.{% endblocktrans %}</p>
+    <form action="{% url 'payments:callback' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="order_id" value="{{ order.pk }}">
+        <input type="hidden" name="razorpay_order_id" value="{{ order.razorpay_order_id }}">
+        <input type="hidden" name="razorpay_payment_id" value="{{ payment_id }}">
+        <input type="hidden" name="razorpay_signature" value="{{ signature }}">
+        <button type="submit" class="btn bg-brand text-white">{% trans "Check payment status" %}</button>
+    </form>
+</section>
+{% endblock %}

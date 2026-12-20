@@ -22,7 +22,7 @@ This document outlines the technical architecture, design patterns, data flows, 
 * **Internationalization:** `django-modeltranslation` providing localized database columns (`name_en`, `name_mr`, `description_en`, `description_mr`) with `/en/` and `/mr/` prefix routing.
 
 ### 1.3 Commerce & Cloud Services
-* **Payment Gateway:** Razorpay API (Prepaid UPI, Credit/Debit Cards, NetBanking, Wallets) with cryptographically verified webhook handlers and 3-tier callback order lookup.
+* Razorpay processes prepaid UPI, card, NetBanking, and wallet payments. The browser callback checks capture with the Razorpay API. Signed webhooks can confirm payment independently.
 * **Logistics & Fulfillment:** Shiprocket REST API with dynamic parcel dimensions and weight calculation from `ProductVariant`.
 * **Transactional Email:** Brevo REST API via `django-anymail[brevo]` (over HTTPS port 443 — immune to cloud PaaS SMTP port blocks) with fallback to SMTP.
 * **Media & CDN:** Cloudinary via `django-cloudinary-storage` with automatic WebP conversion and responsive asset delivery.
@@ -95,10 +95,11 @@ flowchart TD
 sequenceDiagram
     autonumber
     actor Customer
-    participant Checkout as Checkout View (orders/views.py)
+    participant Checkout as Checkout and Payment Initiation
     participant DB as PostgreSQL (Neon)
     participant Razorpay as Razorpay API
     participant Callback as Payment Callback (payments/views.py)
+    participant Webhook as Payment Webhook (payments/views.py)
     participant Worker as Background Daemon Thread
     participant Shiprocket as Shiprocket API
     participant Brevo as Brevo REST API
@@ -106,20 +107,31 @@ sequenceDiagram
     Customer->>Checkout: Submit Shipping & Payment Details
     Note over Checkout,DB: Concurrency-Safe Inventory Verification
     Checkout->>DB: transaction.atomic() + select_for_update() on ProductVariant
-    Checkout->>Razorpay: Generate Razorpay Order ID (orders.create)
-    Checkout->>DB: Create Order (Status: PENDING)
+    Checkout->>DB: Reserve stock and create pending order
+    Checkout->>Razorpay: Initiate payment for the order total in INR
+    Checkout->>DB: Save Razorpay order ID
     Checkout-->>Customer: Render Payment Modal with razorpay_order_id
 
     Customer->>Razorpay: Complete Payment (UPI / Card / NetBanking)
     Razorpay-->>Customer: Return payment_id, order_id, signature
     Customer->>Callback: POST payment callback data
-    Note over Callback: 3-Tier Fallback Order Lookup & Signature Verification
-    Callback->>DB: Verify signature & lock Order row
-    Callback->>DB: Deduct variant stock & update Order to PAID
-    Callback-->>Customer: Immediate HTTP Redirect to Order Confirmation Screen
+    Callback->>DB: Match saved Razorpay order to account or guest session
+    Note over Callback: Verify callback signature with Razorpay SDK
+    Callback->>Razorpay: Fetch payment details
+    alt Captured for matching order and expected INR amount
+        Callback->>DB: Mark order as paid
+        Callback-->>Customer: Redirect to order confirmation
+    else Capture pending or lookup unavailable
+        Callback-->>Customer: Show pending screen with verification retry
+    else Order, amount, or currency mismatch
+        Callback-->>Customer: Reject payment confirmation
+    end
 
-    Note over Worker,Brevo: Asynchronous Non-Blocking Processing
-    Callback->>Worker: Spawn daemon Thread for post-purchase tasks
+    opt Independent payment.captured or order.paid webhook
+        Razorpay->>Webhook: Send signed event
+        Webhook->>DB: Confirm matching order after verifying event
+    end
+    Note over Worker,Brevo: Background fulfillment after payment confirmation
     Worker->>Shiprocket: POST Order Payload (Calculated Weight & Dimensions)
     Worker->>Brevo: POST Order Confirmation Email (HTML, Thumbnails, Invoice Link)
     Worker->>DB: Update order.shiprocket_order_id & notification_status
@@ -127,11 +139,8 @@ sequenceDiagram
 
 1. **Guest & User Checkout:** Both authenticated users and guests can check out using the unified `checkout` view. Guests complete the `GuestCheckoutForm` without forced password setup.
 2. **Row Locking (`select_for_update`):** Inside `transaction.atomic()`, all `ProductVariant` rows in the cart are locked using `select_for_update()`. If stock has been exhausted by another customer during the checkout process, the transaction cleanly rolls back and alerts the customer.
-3. **Resilient 3-Tier Order Lookup:** In `payment_callback`, the order is identified via:
-   - Primary: `order_id` in POST body.
-   - Secondary: `razorpay_order_id` lookup on `Order` model.
-   - Tertiary: Matching `PaymentTransaction` record.
-4. **Non-Blocking Post-Purchase Tasks:** External network requests to Shiprocket and Brevo are executed inside daemonized background threads (`threading.Thread(daemon=True)`). The customer's browser is immediately redirected to the confirmation page without waiting for third-party API latency.
+3. The browser callback requires the order to belong to the signed-in customer or the guest checkout session. It uses the Razorpay SDK to verify the signature against the saved Razorpay order ID, then checks the payment’s order ID, capture status, amount, and currency with Razorpay. Customers can retry a pending verification without starting another payment.
+4. Signed `payment.captured` and `order.paid` events can settle the order even if the browser callback never arrives. Confirmation email and Shiprocket dispatch run in background threads after payment confirmation.
 
 ---
 

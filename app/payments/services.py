@@ -1,5 +1,7 @@
 import logging
 import threading
+from functools import partial
+
 from django.conf import settings
 from django.db import connections, transaction
 from django.db.models import F
@@ -7,38 +9,49 @@ from django.db.models import F
 logger = logging.getLogger(__name__)
 
 
-def finalize_payment(order):
-    """
-    Atomic operation to finalize a paid order.
-    Deducts stock securely avoiding race conditions and increments coupon usage.
-    Safe to call multiple times (idempotent if status is checked before calling).
-    """
+@transaction.atomic
+def finalize_payment(order, payment_id, *, retry_shipping=False):
+    """Apply a verified capture to its stored order and start fulfillment after commit."""
+    from orders.emails import send_order_confirmation_email_async
     from orders.models import Order
 
-    with transaction.atomic():
-        # Lock the order row to prevent concurrent processing
-        order = Order.objects.select_for_update().get(id=order.id)
+    current = Order.objects.select_for_update().get(pk=order.pk)
+    if (
+        not payment_id or not order.razorpay_order_id
+        or current.razorpay_order_id != order.razorpay_order_id
+        or current.final_amount != order.final_amount
+    ):
+        return False
+    if current.razorpay_payment_id and current.razorpay_payment_id != payment_id:
+        logger.warning('Conflicting payment reference for order %s.', current.order_number)
+        return False
 
-        # If already paid, check if email was dispatched; if not, ensure it gets sent
-        if order.status == Order.Status.PAID:
-            if not getattr(order, 'confirmation_email_sent', False):
-                from orders.emails import send_order_confirmation_email_async
-                send_order_confirmation_email_async(order.id)
-            return order
+    if current.status == Order.Status.CANCELLED and not current.razorpay_payment_id:
+        # A verified late capture still needs a reference for refund reconciliation.
+        current.razorpay_payment_id = payment_id
+        current.save(update_fields=['razorpay_payment_id'])
+        logger.warning('Captured payment requires review for cancelled order %s.', current.order_number)
+        return False
+    if current.status not in (Order.Status.PENDING, Order.Status.PAID):
+        return current.razorpay_payment_id == payment_id and current.status in (
+            Order.Status.CONFIRMED, Order.Status.PROCESSING, Order.Status.SHIPPED, Order.Status.DELIVERED
+        )
 
-        # Increment coupon usage
-        if order.coupon:
-            order.coupon.times_used = F('times_used') + 1
-            order.coupon.save(update_fields=['times_used'])
+    newly_paid = current.status == Order.Status.PENDING
+    if not current.razorpay_payment_id:
+        current.razorpay_payment_id = payment_id
+        current.save(update_fields=['razorpay_payment_id'])
+    if newly_paid:
+        if current.coupon_id:
+            current.coupon.times_used = F('times_used') + 1
+            current.coupon.save(update_fields=['times_used'])
+        current.status = Order.Status.PAID
+        current.save(update_fields=['status'])
+        transaction.on_commit(partial(send_order_confirmation_email_async, current.pk), robust=True)
 
-        order.status = Order.Status.PAID
-        order.save(update_fields=['status'])
-
-    # Send confirmation email safely via dedicated orders.emails service
-    from orders.emails import send_order_confirmation_email_async
-    send_order_confirmation_email_async(order.id)
-
-    return order
+    if (newly_paid or retry_shipping) and not current.shiprocket_order_id:
+        transaction.on_commit(partial(trigger_shiprocket_push_async, current.pk), robust=True)
+    return True
 
 
 def trigger_shiprocket_push_async(order_id):
@@ -54,15 +67,19 @@ def trigger_shiprocket_push_async(order_id):
         from delivery.utils import create_shiprocket_order
 
         try:
-            _order = _Order.objects.get(id=order_id)
-            if _order.shiprocket_order_id:
-                return
-            sr_order_id, sr_shipment_id = create_shiprocket_order(_order)
-            if sr_order_id:
-                _order.shiprocket_order_id = str(sr_order_id)
-                _order.shiprocket_shipment_id = str(sr_shipment_id or '')
-                _order.save(update_fields=['shiprocket_order_id', 'shiprocket_shipment_id'])
-                logger.info(f'Shiprocket order created for {_order.order_number}: {sr_order_id}')
+            # Callback and webhook workers may overlap before Shiprocket replies.
+            with transaction.atomic():
+                _order = _Order.objects.select_for_update().get(pk=order_id)
+                if _order.shiprocket_order_id or _order.status not in (
+                    _Order.Status.PAID, _Order.Status.CONFIRMED, _Order.Status.PROCESSING
+                ):
+                    return
+                sr_order_id, sr_shipment_id = create_shiprocket_order(_order)
+                if sr_order_id:
+                    _order.shiprocket_order_id = str(sr_order_id)
+                    _order.shiprocket_shipment_id = str(sr_shipment_id or '')
+                    _order.save(update_fields=['shiprocket_order_id', 'shiprocket_shipment_id'])
+                    logger.info(f'Shiprocket order created for {_order.order_number}: {sr_order_id}')
         except Exception as e:
             logger.error(f'Shiprocket background push failed for order {order_id}: {e}')
         finally:

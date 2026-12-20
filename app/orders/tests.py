@@ -27,11 +27,11 @@ class OrderStockTests(TestCase):
 
     def test_finalize_payment_sets_status_paid(self):
         from payments.services import finalize_payment
-        order = Order.objects.create(user=self.user, total_amount=Decimal('1000.00'), final_amount=Decimal('1000.00'))
+        order = Order.objects.create(user=self.user, total_amount=Decimal('1000.00'), final_amount=Decimal('1000.00'), razorpay_order_id='order_test')
         OrderItem.objects.create(order=order, product=self.product, variant=self.variant, quantity=3, unit_price=Decimal('1000.00'), total_price=Decimal('3000.00'))
         
         # Act
-        finalize_payment(order)
+        finalize_payment(order, 'pay_test')
         
         # Assert
         order.refresh_from_db()
