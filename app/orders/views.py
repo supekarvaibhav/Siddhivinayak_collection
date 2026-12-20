@@ -6,6 +6,7 @@ from django.utils.translation import gettext_lazy as _
 from django.http import JsonResponse, Http404
 from django.db import transaction
 from cart.cart import Cart
+from catalog.models import ProductVariant
 from .models import Order, OrderItem
 from accounts.models import Address
 from accounts.forms import AddressForm, GuestCheckoutForm
@@ -95,22 +96,30 @@ def checkout(request):
                 'pincode': address.pincode,
             }
 
-        from catalog.models import ProductVariant
         cart_items = list(cart)
 
         with transaction.atomic():
+            # Lock overlapping carts in the same order and validate every line
+            # before changing stock. A redirect exits atomic() normally.
+            variant_ids = [item['variant'].pk for item in cart_items]
+            variants = ProductVariant.objects.select_for_update(of=('self',)).filter(
+                pk__in=variant_ids, product__is_active=True,
+            ).order_by('pk')
+            locked = {variant.pk: variant for variant in variants}
+            if not locked or len(locked) != len(cart_items):
+                messages.error(request, _('A product in your cart is no longer available.'))
+                return redirect('cart:detail')
+
             for item in cart_items:
-                try:
-                    variant = ProductVariant.objects.select_for_update().get(id=item['variant'].id)
-                except ProductVariant.DoesNotExist:
-                    messages.error(request, _('A product in your cart is no longer available.'))
+                variant = locked[item['variant'].pk]
+                if not 0 < item['quantity'] <= variant.stock:
+                    messages.error(request, _("Only %(stock)s unit(s) of '%(product)s' available.") % {
+                        'stock': variant.stock, 'product': item['product'].name,
+                    })
                     return redirect('cart:detail')
-                if variant.stock < item['quantity']:
-                    messages.error(request, _(f"Only {variant.stock} unit(s) of '{item['product'].name}' available."))
-                    return redirect('cart:detail')
-                
-                variant.stock = F('stock') - item['quantity']
-                variant.save(update_fields=['stock'])
+                variant.stock -= item['quantity']
+
+            ProductVariant.objects.bulk_update(locked.values(), ['stock'])
 
             order = Order.objects.create(
                 user=request.user if request.user.is_authenticated else None,
@@ -227,7 +236,6 @@ def order_history(request):
 from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.http import require_POST
 from .models import OrderReturnRequest
-from catalog.models import ProductVariant
 
 
 def order_invoice(request, order_id):
