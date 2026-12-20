@@ -1,5 +1,6 @@
 from datetime import timedelta
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -70,3 +71,13 @@ class CheckoutStockTests(TestCase):
         self.red.refresh_from_db()
         self.assertEqual(self.blue.stock, 3)
         self.assertEqual(self.red.stock, 5)
+
+    def test_order_write_failure_rolls_back_the_entire_reservation(self):
+        with patch.object(OrderItem.objects, 'create', side_effect=RuntimeError('Order write failed')):
+            with self.assertLogs('django.request', level='ERROR'), self.assertRaisesMessage(RuntimeError, 'Order write failed'):
+                self.client.post(reverse('orders:checkout'), {'address_id': self.address.pk})
+
+        self.blue.refresh_from_db()
+        self.red.refresh_from_db()
+        self.assertEqual((self.blue.stock, self.red.stock), (5, 8))
+        self.assertFalse(Order.objects.exists())

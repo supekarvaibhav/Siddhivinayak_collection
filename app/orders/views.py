@@ -6,7 +6,6 @@ from django.utils.translation import gettext_lazy as _
 from django.http import JsonResponse, Http404
 from django.db import transaction
 from cart.cart import Cart
-from catalog.models import ProductVariant
 from .models import Order, OrderItem
 from accounts.models import Address
 from accounts.forms import AddressForm, GuestCheckoutForm
@@ -96,6 +95,7 @@ def checkout(request):
                 'pincode': address.pincode,
             }
 
+        from catalog.models import ProductVariant
         cart_items = list(cart)
 
         with transaction.atomic():
@@ -236,6 +236,7 @@ def order_history(request):
 from django.contrib.admin.views.decorators import staff_member_required
 from django.views.decorators.http import require_POST
 from .models import OrderReturnRequest
+from catalog.models import ProductVariant
 
 
 def order_invoice(request, order_id):
