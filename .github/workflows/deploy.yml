@@ -1,13 +1,41 @@
 name: Deploy to DigitalOcean
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
+  test:
+    name: Build and test the storefront
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build the application image and CSS
+        run: docker build -t siddhivinayak-ci .
+      - name: Collect static assets and run Django tests
+        run: |
+          docker run --rm --network none \
+            -e DEBUG=True -e SECRET_KEY=isolated-ci-only \
+            -e DATABASE_URL=sqlite:///:memory: \
+            siddhivinayak-ci sh -ec '
+              python manage.py collectstatic --noinput --verbosity 0
+              python manage.py test --noinput
+            '
+
   deploy:
     name: Deploy to Production
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    concurrency: digitalocean-production
     runs-on: ubuntu-latest
     steps:
       - name: Deploy via SSH
@@ -17,12 +45,26 @@ jobs:
           username: ${{ secrets.DO_USER }}
           key: ${{ secrets.DO_SSH_KEY }}
           port: 22
-          script_stop: true
           script: |
+            set -eu
             echo "🚀 Starting deployment on DigitalOcean..."
             cd /app
-            git pull origin main
+            git pull --ff-only origin main
+            if [ "$(git rev-parse HEAD)" != "${{ github.sha }}" ]; then
+              echo "The server revision differs from the tested commit. Stopping deployment."
+              exit 1
+            fi
             docker compose up -d --build
-            # Prune old dangling images to keep SSD storage clean
-            docker image prune -f
-            echo "✅ Deployment successful and live!"
+            for attempt in $(seq 1 60); do
+              if response=$(docker compose exec -T web curl -fsS --max-time 3 \
+                -H 'Host: localhost' -H 'X-Forwarded-Proto: https' \
+                http://127.0.0.1:8000/health/) && [ "$response" = "OK" ]; then
+                docker image prune -f
+                echo "Deployment ready."
+                exit 0
+              fi
+              sleep 2
+            done
+            echo "The web container failed its startup check."
+            docker compose ps --all web
+            exit 1

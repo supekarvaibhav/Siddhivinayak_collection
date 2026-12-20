@@ -146,19 +146,11 @@ The platform is deployed on a **DigitalOcean Basic Droplet in Bangalore (`BLR1`)
 * **Database:** Serverless PostgreSQL on Neon.tech (with `conn_max_age=0` optimized for PgBouncer connection pooling).
 * **Startup:** `entrypoint.sh` executes migrations (`python manage.py migrate --noinput`), gathers static assets (`python manage.py collectstatic --noinput`), and launches Gunicorn with 2 workers.
 
-### Deploying Code Updates (Production):
-```bash
-# 1. Push code from local machine
-git push origin main
+### Deploying code updates
 
-# 2. SSH into DigitalOcean server
-ssh root@139.59.77.19
+Push a feature branch and open a pull request against `main` for the other developer to review and merge. GitHub Actions builds the Docker image, collects static files and runs the Django test suite on pull requests and pushes to `main`.
 
-# 3. Pull and restart container (takes ~15-20s)
-cd /app
-git pull origin main
-docker compose up -d --build
-```
+After the tests pass on `main`, the deployment job checks that the server is on the tested commit, rebuilds the web container and waits for its `/health/` endpoint to return `OK`. If startup times out, inspect the web container logs for migration, static file or Gunicorn errors.
 
 ---
 
