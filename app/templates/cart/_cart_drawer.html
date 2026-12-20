@@ -1,4 +1,5 @@
 {% load i18n %}
+{% with summary=cart.summary %}
 
 <div class="flex flex-col h-full bg-white text-[#3D2B33]">
     <!-- Drawer Header -->
@@ -14,9 +15,9 @@
     </div>
 
     <!-- Free Delivery Progress Bar -->
-    {% if cart|length > 0 %}
+    {% if summary.lines %}
     <div class="px-5 py-3.5 bg-rose/40 border-b border-rose">
-        {% if cart.total_price >= 1000 %}
+        {% if not summary.shipping %}
         <div class="flex items-center justify-between text-xs font-bold text-emerald-800 mb-1.5">
             <span class="flex items-center gap-1.5"><i class="bi bi-check-circle-fill text-emerald-600"></i> {% trans "Congratulations! You unlocked FREE Delivery" %}</span>
             <span>100%</span>
@@ -30,11 +31,11 @@
                 <i class="bi bi-truck text-brand"></i>
                 {% trans "Add more to get" %} <strong class="text-brand">{% trans "FREE Delivery" %}</strong>
             </span>
-            <span class="text-xs text-brand font-bold">₹{{ cart.total_price }} / ₹1000</span>
+            <span class="text-xs text-brand font-bold">₹{{ summary.subtotal }} / ₹1000</span>
         </div>
         <div class="w-full bg-rose rounded-full h-2 overflow-hidden">
             <div class="bg-brand h-2 rounded-full transition-all duration-500" 
-                 style="width: {% widthratio cart.total_price 1000 100 %}%;"></div>
+                 style="width: {% widthratio summary.subtotal 1000 100 %}%;"></div>
         </div>
         {% endif %}
     </div>
@@ -42,8 +43,8 @@
 
     <!-- Cart Items Scroll Area -->
     <div class="flex-grow overflow-y-auto p-4 sm:p-5 space-y-4">
-        {% if cart|length > 0 %}
-            {% for item in cart %}
+        {% if summary.lines %}
+            {% for item in summary.lines %}
             <div class="flex gap-3.5 p-3 rounded-2xl bg-surface border border-rose/80 hover:border-brand/30 transition-colors relative">
                 <!-- Thumbnail -->
                 <a href="{{ item.product.get_absolute_url }}" class="w-20 h-24 flex-shrink-0 rounded-xl overflow-hidden bg-rose border border-rose/60 block">
@@ -121,28 +122,24 @@
     </div>
 
     <!-- Drawer Footer -->
-    {% if cart|length > 0 %}
+    {% if summary.lines %}
     <div class="p-5 border-t border-rose bg-white sticky bottom-0 z-10 shadow-lg">
         <div class="space-y-2 mb-4 text-sm">
             <div class="flex justify-between text-muted">
                 <span>{% trans "Subtotal" %}</span>
-                <span class="font-bold text-[#3D2B33]">₹{{ cart.total_price }}</span>
+                <span class="font-bold text-[#3D2B33]">₹{{ summary.subtotal }}</span>
             </div>
             <div class="flex justify-between text-muted text-xs">
                 <span>{% trans "Delivery Fee" %}</span>
-                {% if cart.total_price >= 1000 %}
+                {% if not summary.shipping %}
                 <span class="text-emerald-700 font-bold uppercase">{% trans "FREE" %}</span>
                 {% else %}
-                <span class="text-[#3D2B33] font-bold">₹49</span>
+                <span class="text-[#3D2B33] font-bold">₹{{ summary.shipping }}</span>
                 {% endif %}
             </div>
             <div class="border-t border-rose my-2 pt-2 flex justify-between font-bold text-base">
                 <span>{% trans "Estimated Total" %}</span>
-                {% if cart.total_price >= 1000 %}
-                <span class="text-brand text-lg">₹{{ cart.total_price }}</span>
-                {% else %}
-                <span class="text-brand text-lg">₹{{ cart.total_price|add:"49" }}</span>
-                {% endif %}
+                <span class="text-brand text-lg">₹{{ summary.total }}</span>
             </div>
         </div>
 
@@ -163,3 +160,4 @@
     </div>
     {% endif %}
 </div>
+{% endwith %}

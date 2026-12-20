@@ -10,11 +10,12 @@
         <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-[#3D2B33]">{% trans "Your Cart" %}</h1>
     </div>
 
-    {% if cart|length > 0 %}
+    {% with summary=cart.summary %}
+    {% if summary.lines %}
     <div class="flex flex-col lg:flex-row gap-8 lg:gap-12">
         <!-- Cart Items -->
         <div class="w-full lg:w-2/3 flex flex-col gap-4">
-            {% for item in cart %}
+            {% for item in summary.lines %}
             <div class="flex flex-col sm:flex-row gap-4 p-4 bg-white rounded-2xl border border-rose shadow-sm relative hover:shadow-md transition-shadow">
                 <!-- Remove Button (Top Right) -->
                 <form action="{% url 'cart:remove' %}" method="POST" class="absolute top-4 right-4 z-10">
@@ -74,14 +75,14 @@
                 
                 <div class="flex justify-between items-center mb-4 text-muted">
                     <span>{% trans "Subtotal" %}</span>
-                    <span class="font-bold text-[#3D2B33]">₹{{ cart.total_price }}</span>
+                    <span class="font-bold text-[#3D2B33]">₹{{ summary.subtotal }}</span>
                 </div>
                 <div class="flex justify-between items-center mb-6 text-muted">
                     <span>{% trans "Shipping" %}</span>
-                    {% if cart.total_price >= 1000 %}
+                    {% if not summary.shipping %}
                     <span class="text-emerald-700 font-bold text-sm">{% trans "FREE" %}</span>
                     {% else %}
-                    <span class="font-bold text-[#3D2B33] text-sm">₹49</span>
+                    <span class="font-bold text-[#3D2B33] text-sm">₹{{ summary.shipping }}</span>
                     {% endif %}
                 </div>
                 
@@ -89,11 +90,7 @@
                 
                 <div class="flex justify-between items-center mb-8">
                     <span class="text-xl font-bold text-[#3D2B33]">{% trans "Total" %}</span>
-                    {% if cart.total_price >= 1000 %}
-                    <span class="text-2xl font-bold text-brand">₹{{ cart.total_price }}</span>
-                    {% else %}
-                    <span class="text-2xl font-bold text-brand">₹{{ cart.total_price|add:"49" }}</span>
-                    {% endif %}
+                    <span class="text-2xl font-bold text-brand">₹{{ summary.total }}</span>
                 </div>
                 
                 <a href="{% url 'orders:checkout' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl w-full btn-lg shadow-lg shadow-brand/20 hover:scale-[1.02] transition-transform">
@@ -117,5 +114,6 @@
         <a href="{% url 'catalog:home' %}" class="btn bg-brand hover:bg-brand-dark text-white border-none rounded-xl btn-lg px-8 shadow-lg shadow-brand/20 hover:scale-[1.02] transition-transform">{% trans "Continue Shopping" %}</a>
     </div>
     {% endif %}
+    {% endwith %}
 </div>
 {% endblock %}

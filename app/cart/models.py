@@ -50,4 +50,4 @@ class CartItem(models.Model):
 
     @property
     def total_price(self):
-        return self.price * self.quantity
+        return self.variant.effective_price * self.quantity

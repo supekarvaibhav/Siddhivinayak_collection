@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.utils.translation import gettext_lazy as _
 from django.http import JsonResponse, Http404
 from django.db import transaction
-from cart.cart import Cart
+from cart.cart import Cart, delivery_charge
 from .models import Order, OrderItem
 from accounts.models import Address
 from accounts.forms import AddressForm, GuestCheckoutForm
@@ -15,28 +15,28 @@ from offers.models import Coupon
 def checkout(request):
     """Checkout page: forces user to log in before proceeding."""
     cart = Cart(request)
-    if cart.is_empty:
+    summary = cart.summary
+    if not summary['lines']:
         messages.warning(request, _('Your cart is empty.'))
         return redirect('catalog:home')
 
     addresses = request.user.addresses.all() if request.user.is_authenticated else []
+    subtotal = summary['subtotal']
     coupon_discount = 0
     coupon_code = request.session.get('coupon_code')
     applied_coupon = None
 
     if coupon_code:
-        try:
-            applied_coupon = Coupon.objects.get(code=coupon_code, is_active=True)
-            if applied_coupon.is_valid(cart.total_price):
-                coupon_discount = applied_coupon.calculate_discount(cart.total_price)
-        except Coupon.DoesNotExist:
+        coupon = Coupon.objects.filter(code=coupon_code, is_active=True).first()
+        if coupon and coupon.is_valid(subtotal):
+            applied_coupon = coupon
+            coupon_discount = coupon.calculate_discount(subtotal)
+        else:
             del request.session['coupon_code']
+            coupon_code = None
 
-    # Delivery charges: Rs.49 for orders below Rs.1000, free otherwise
-    FREE_DELIVERY_THRESHOLD = 1000
-    DELIVERY_CHARGE = 49
-    subtotal_after_discount = cart.total_price - coupon_discount
-    shipping = 0 if subtotal_after_discount >= FREE_DELIVERY_THRESHOLD else DELIVERY_CHARGE
+    subtotal_after_discount = subtotal - coupon_discount
+    shipping = delivery_charge(subtotal_after_discount)
     final_total = subtotal_after_discount + shipping
 
     if request.method == 'POST':
@@ -46,7 +46,7 @@ def checkout(request):
             guest_form = GuestCheckoutForm(request.POST)
             if not guest_form.is_valid():
                 return render(request, 'orders/checkout.html', {
-                    'cart': cart, 'addresses': addresses,
+                    'cart': cart, 'summary': summary, 'addresses': addresses,
                     'address_form': AddressForm(), 'guest_form': guest_form,
                     'coupon_discount': coupon_discount,
                     'shipping': shipping, 'final_total': final_total,
@@ -96,7 +96,7 @@ def checkout(request):
             }
 
         from catalog.models import ProductVariant
-        cart_items = list(cart)
+        cart_items = summary['lines']
 
         with transaction.atomic():
             for item in cart_items:
@@ -114,7 +114,7 @@ def checkout(request):
 
             order = Order.objects.create(
                 user=request.user if request.user.is_authenticated else None,
-                total_amount=cart.total_price,
+                total_amount=subtotal,
                 discount_amount=coupon_discount,
                 shipping_amount=shipping,
                 final_amount=final_total,
@@ -140,7 +140,7 @@ def checkout(request):
         return redirect('payments:initiate', order_id=order.id)
 
     return render(request, 'orders/checkout.html', {
-        'cart': cart, 'addresses': addresses,
+        'cart': cart, 'summary': summary, 'addresses': addresses,
         'address_form': AddressForm(),
         'guest_form': GuestCheckoutForm(),
         'coupon_discount': coupon_discount, 'coupon_code': coupon_code,

@@ -17,6 +17,10 @@ from django.conf import settings
 from catalog.models import ProductVariant
 
 
+def delivery_charge(subtotal):
+    return 0 if subtotal >= 1000 else 49
+
+
 class Cart:
     """Shopping cart with transparent DB / session backend selection."""
 
@@ -100,6 +104,14 @@ class Cart:
         return self._session_total()
 
     @property
+    def summary(self):
+        """Price cart lines and delivery together for one rendering of the cart."""
+        lines = list(self)
+        subtotal = sum((line['total_price'] for line in lines), Decimal('0.00'))
+        shipping = delivery_charge(subtotal) if lines else 0
+        return {'lines': lines, 'subtotal': subtotal, 'shipping': shipping, 'total': subtotal + shipping}
+
+    @property
     def is_empty(self):
         return len(self) == 0
 
@@ -154,13 +166,15 @@ class Cart:
 
     def _db_iter(self):
         for item in self._get_db_items():
+            price = item.variant.effective_price
             yield {
                 'key': f'{item.variant.product_id}-{item.variant_id}',
                 'variant': item.variant,
                 'product': item.variant.product,
                 'quantity': item.quantity,
-                'price': item.price,
-                'total_price': item.price * item.quantity,
+                'price': price,
+                'price_at_add': item.price,
+                'total_price': price * item.quantity,
             }
 
     def _db_len(self):
@@ -173,11 +187,9 @@ class Cart:
         return result['total'] or 0
 
     def _db_total(self):
-        total = Decimal('0')
         from .models import CartItem
-        for item in CartItem.objects.filter(user=self.user):
-            total += item.price * item.quantity
-        return total
+        items = CartItem.objects.filter(user=self.user).select_related('variant__product')
+        return sum((item.total_price for item in items), Decimal('0.00'))
 
     # ==================================================================
     # SESSION backend (anonymous / guest users)
