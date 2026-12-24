@@ -1,16 +1,20 @@
 import hashlib
 import hmac
 import json
+from datetime import timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from cart.models import CartItem
 from catalog.models import Category, Product, ProductVariant
+from offers.models import Coupon
 from orders.models import Order
+from payments.services import finalize_payment
 
 User = get_user_model()
 
@@ -124,9 +128,13 @@ class PaymentCallbackTests(TestCase):
         self.email.assert_called_once_with(self.order.id)
         self.dispatch.assert_called_once_with(self.order.id)
 
-    def test_webhook_first_then_callback_fulfills_once(self):
+    def post_capture(self, event='payment.captured'):
         body = json.dumps({
-            'event': 'payment.captured', 'payload': {'payment': {'entity': self.payment}}
+            'event': event,
+            'payload': {
+                'payment': {'entity': self.payment},
+                'order': {'entity': {'id': self.payment['order_id']}},
+            },
         })
         with self.captureOnCommitCallbacks(execute=True):
             response = self.client.post(
@@ -134,6 +142,9 @@ class PaymentCallbackTests(TestCase):
                 HTTP_X_RAZORPAY_SIGNATURE=_sign_payload(body),
             )
         self.assertEqual(response.status_code, 200)
+
+    def test_webhook_first_then_callback_fulfills_once(self):
+        self.post_capture()
         self.fetch.return_value = None
         self.assertRedirects(
             self.post_callback(), reverse('orders:confirmation', args=[self.order.pk]),
@@ -143,21 +154,57 @@ class PaymentCallbackTests(TestCase):
         self.email.assert_called_once_with(self.order.id)
         self.dispatch.assert_called_once_with(self.order.id)
 
-    def test_late_capture_preserves_order_progress_and_cancellation(self):
-        body = json.dumps({
-            'event': 'payment.captured', 'payload': {'payment': {'entity': self.payment}}
-        })
-        for status in (Order.Status.CANCELLED, Order.Status.SHIPPED, Order.Status.REFUNDED):
-            with self.subTest(status=status), self.captureOnCommitCallbacks(execute=True):
-                self.order.status = status
-                self.order.save(update_fields=['status'])
-                self.client.post(
-                    '/payments/webhook/razorpay/', data=body, content_type='application/json',
-                    HTTP_X_RAZORPAY_SIGNATURE=_sign_payload(body),
+    def test_late_capture_after_cancellation_only_records_refund_reference(self):
+        Order.objects.filter(pk=self.order.pk).update(status=Order.Status.CANCELLED)
+        self.post_capture()
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.CANCELLED)
+        self.assertEqual(self.order.razorpay_payment_id, self.payment['id'])
+        self.email.assert_not_called()
+        self.dispatch.assert_not_called()
+
+    def test_repeated_capture_preserves_order_progress_and_counts_coupon_once(self):
+        now = timezone.now()
+        coupon = Coupon.objects.create(
+            code='SAVE10', discount_value=10, valid_from=now, valid_to=now + timedelta(days=1),
+        )
+        Order.objects.filter(pk=self.order.pk).update(coupon=coupon)
+        self.post_capture()
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.PAID)
+        coupon.refresh_from_db()
+        self.assertEqual(coupon.times_used, 1)
+        self.email.assert_called_once_with(self.order.pk)
+        self.dispatch.assert_called_once_with(self.order.pk)
+        self.email.reset_mock()
+        self.dispatch.reset_mock()
+
+        for status in Order.Status:
+            if status == Order.Status.PENDING:
+                continue
+            with self.subTest(status=status):
+                Order.objects.filter(pk=self.order.pk).update(
+                    status=status, shiprocket_order_id='sr_123' if status == Order.Status.PAID else '',
                 )
+                self.post_capture('order.paid')
+                self.post_capture('payment.captured')
                 self.order.refresh_from_db()
+                coupon.refresh_from_db()
                 self.assertEqual(self.order.status, status)
                 self.assertEqual(self.order.razorpay_payment_id, self.payment['id'])
+                self.assertEqual(coupon.times_used, 1)
+                self.email.assert_not_called()
+                self.dispatch.assert_not_called()
+
+    def test_finalization_rechecks_status_under_lock_after_order_changes(self):
+        # The callback loaded a pending order before another worker shipped it.
+        Order.objects.filter(pk=self.order.pk).update(
+            status=Order.Status.SHIPPED, razorpay_payment_id=self.payment['id'],
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            finalize_payment(self.order, self.payment['id'], retry_shipping=True)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, Order.Status.SHIPPED)
         self.email.assert_not_called()
         self.dispatch.assert_not_called()
 

@@ -32,24 +32,25 @@ def finalize_payment(order, payment_id, *, retry_shipping=False):
         current.save(update_fields=['razorpay_payment_id'])
         logger.warning('Captured payment requires review for cancelled order %s.', current.order_number)
         return False
-    if current.status not in (Order.Status.PENDING, Order.Status.PAID):
-        return current.razorpay_payment_id == payment_id and current.status in (
-            Order.Status.CONFIRMED, Order.Status.PROCESSING, Order.Status.SHIPPED, Order.Status.DELIVERED
+    if current.status != Order.Status.PENDING:
+        # Acknowledge an existing capture without repeating the payment transition.
+        if current.razorpay_payment_id != payment_id:
+            return False
+        if current.status == Order.Status.PAID and retry_shipping and not current.shiprocket_order_id:
+            transaction.on_commit(partial(trigger_shiprocket_push_async, current.pk), robust=True)
+        return current.status in (
+            Order.Status.PAID, Order.Status.CONFIRMED, Order.Status.PROCESSING,
+            Order.Status.SHIPPED, Order.Status.DELIVERED,
         )
 
-    newly_paid = current.status == Order.Status.PENDING
-    if not current.razorpay_payment_id:
-        current.razorpay_payment_id = payment_id
-        current.save(update_fields=['razorpay_payment_id'])
-    if newly_paid:
-        if current.coupon_id:
-            current.coupon.times_used = F('times_used') + 1
-            current.coupon.save(update_fields=['times_used'])
-        current.status = Order.Status.PAID
-        current.save(update_fields=['status'])
-        transaction.on_commit(partial(send_order_confirmation_email_async, current.pk), robust=True)
-
-    if (newly_paid or retry_shipping) and not current.shiprocket_order_id:
+    current.razorpay_payment_id = payment_id
+    current.status = Order.Status.PAID
+    current.save(update_fields=['razorpay_payment_id', 'status'])
+    if current.coupon_id:
+        current.coupon.times_used = F('times_used') + 1
+        current.coupon.save(update_fields=['times_used'])
+    transaction.on_commit(partial(send_order_confirmation_email_async, current.pk), robust=True)
+    if not current.shiprocket_order_id:
         transaction.on_commit(partial(trigger_shiprocket_push_async, current.pk), robust=True)
     return True
 
