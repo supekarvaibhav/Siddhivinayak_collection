@@ -1,0 +1,43 @@
+{% load i18n cloudinary_extras %}
+<section class="campaign" aria-label="{% trans 'Collections' %}"
+    {% if banners|length > 1 %}
+    x-data="{
+        active: 0, count: {{ banners|length }}, start: 0, timer: null,
+        paused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        init() {
+            this.timer = setInterval(() => {
+                if (!this.paused && !document.hidden) this.go(this.active + 1)
+            }, 6000)
+        },
+        destroy() { clearInterval(this.timer) },
+        go(index) { this.active = (this.count + index) % this.count }
+    }"
+    @touchstart="start = $event.changedTouches[0].screenX"
+    @touchend="if (Math.abs(start - $event.changedTouches[0].screenX) > 50) { paused = true; go(active + (start > $event.changedTouches[0].screenX ? 1 : -1)) }"
+    @keydown.left="paused = true; go(active - 1)" @keydown.right="paused = true; go(active + 1)"
+    {% endif %}>
+    <h1 class="sr-only">{% trans "Siddhivinayak Collection" %}</h1>
+    {% for banner in banners %}
+    <div class="campaign-item" {% if banners|length > 1 %}x-show="active === {{ forloop.counter0 }}" x-transition.opacity{% endif %}
+        {% if not forloop.first %}style="display: none"{% endif %}>
+        {% if banner.link_url %}<a href="{{ banner.link_url }}">{% endif %}
+        <picture>
+            {% if banner.image_mobile %}
+            <source media="(max-width: 767px)" srcset="{% cloudinary_url banner.image_mobile.url 'mobile_banner' %}">
+            {% endif %}
+            <img src="{% cloudinary_url banner.image.url 'banner' %}" alt="{{ banner.title|default:'Siddhivinayak Collection' }}"
+                 {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+        </picture>
+        {% if banner.title %}<h2>{{ banner.title }}</h2>{% endif %}
+        {% if banner.link_url %}</a>{% endif %}
+    </div>
+    {% endfor %}
+    {% if banners|length > 1 %}
+    <div class="campaign-controls">
+        <button type="button" @click="paused = true; go(active - 1)" aria-label="{% trans 'Previous slide' %}"><i class="bi bi-chevron-left"></i></button>
+        <span x-text="(active + 1) + ' / ' + count">1 / {{ banners|length }}</span>
+        <button type="button" @click="paused = true; go(active + 1)" aria-label="{% trans 'Next slide' %}"><i class="bi bi-chevron-right"></i></button>
+        <button type="button" @click="paused = !paused" :aria-pressed="paused" aria-label="{% trans 'Pause slideshow' %}"><i class="bi" :class="paused ? 'bi-play-fill' : 'bi-pause-fill'"></i></button>
+    </div>
+    {% endif %}
+</section>

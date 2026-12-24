@@ -1,0 +1,158 @@
+/* The storefront uses the existing brand typefaces and rose palette. */
+body.bg-surface { background: #fffafb; }
+body > .navbar { justify-content: space-between; box-shadow: none; }
+.navbar .store-wordmark { display: block; }
+body > footer { margin-top: 0; }
+.storefront { --berry: #ab315f; --ink: #402432; color: var(--ink); }
+.storefront :is(h1, h2) { font: 700 clamp(2rem,3.4vw,3rem)/1.06 'Cormorant Garamond', Georgia, serif; }
+.home-wrap, .season-inner { width: min(90%, 1280px); margin-inline: auto; }
+.season {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(108deg, #fff2f2 0%, #fce3ea 47%, #f6c7d7 100%);
+    border-bottom: 1px solid #f4cbd7;
+}
+.season::before, .season::after {
+    content: "";
+    position: absolute;
+    width: min(42vw, 630px);
+    aspect-ratio: 1;
+    background: url('../images/home/rosette.svg') center / contain no-repeat;
+    opacity: .24;
+}
+.season::before { top: -49%; left: -31%; opacity: .17; }
+.season::after { right: -20%; bottom: -26%; }
+.season-inner { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+.season-copy { padding: clamp(44px,5vw,80px) 0 5vw 6%; }
+.season-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: clamp(10px,.86vw,13px);
+    font-weight: 700;
+    letter-spacing: .21em;
+    text-transform: uppercase;
+    color: var(--berry);
+}
+.season-label::before { content: ""; width: 42px; height: 1px; background: #d4638f; }
+.season h1 { font-size: clamp(3.5rem,6.5vw,6.25rem); line-height: .98; letter-spacing: -.035em; margin: 20px 0; }
+.season h1 em { display: block; font-weight: 600; color: var(--berry); }
+.season-intro { font-size: clamp(15px,1.22vw,18px); line-height: 1.6; color: #694653; max-width: 37ch; }
+.season-links { display: flex; gap: 30px; align-items: center; margin-top: 28px; }
+.shop-action, .shop-link { display: inline-flex; align-items: center; white-space: nowrap; font-weight: 600; font-size: 15px; }
+.shop-action { gap: 18px; padding: 15px 26px; background: var(--berry); color: white; border-radius: 999px; }
+.shop-action:hover { background: #8a204a; }
+.shop-link { gap: 10px; padding: 4px 0; border-bottom: 1px solid #d4638f; }
+.shop-link:hover { color: var(--berry); }
+.season-portraits { position: relative; width: 95%; aspect-ratio: 1.1; align-self: end; }
+/* Two windows into the same responsive image. The browser fetches it once. */
+.season-portrait {
+    position: absolute;
+    bottom: 0;
+    left: 2%;
+    width: 58%;
+    height: 90%;
+    border-radius: 50% 50% 0 0 / 36% 36% 0 0;
+    outline: 1px solid #c28c64;
+    outline-offset: 7px;
+    overflow: hidden;
+    background: #f4c6d2;
+}
+.season-portrait img { position: absolute; max-width: none; width: 215%; height: auto; top: -1%; left: 0; }
+.season-portrait + .season-portrait {
+    width: 41%;
+    height: 72%;
+    left: auto;
+    right: 1%;
+    border-radius: 50% 50% 0 0 / 32% 32% 0 0;
+    box-shadow: 0 0 0 8px #f9d4df;
+}
+.season-portrait + .season-portrait img { left: auto; right: 0; width: 195%; }
+.season-portraits::before, .season-portraits::after {
+    content: "";
+    position: absolute;
+    background: #b97a50;
+    width: 6%;
+    aspect-ratio: .77;
+    clip-path: polygon(50% 0,61% 37%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 37%);
+}
+.season-portraits::before { top: 10%; right: 19%; }
+.season-portraits::after { top: 8%; right: 15%; width: 3%; }
+.campaign { position: relative; aspect-ratio: 1920/900; max-height: 85vh; overflow: hidden; background: #f9e8ef; }
+.campaign-item { position: absolute; inset: 0; }
+.campaign-item img, .campaign-item a, .campaign-item picture { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.campaign-item h2 { position: absolute; inset: auto 0 0; padding: 8% 6% 84px; color: white; background: linear-gradient(transparent,#27111ac9); }
+.campaign-controls { position: absolute; bottom: 18px; left: 6%; background: #351825da; color: white; border-radius: 30px; display: flex; align-items: center; font-size: 14px; }
+.campaign-controls button { width: 44px; height: 44px; }
+.departments, .home-collection { padding-block: clamp(36px,4vw,64px); }
+.departments h2 { display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 30px; }
+.departments h2::before, .departments h2::after {
+    content: "";
+    width: min(9vw,90px);
+    height: 9px;
+    background: linear-gradient(90deg,transparent,#ce8b99) left center / 90% 1px no-repeat, radial-gradient(circle,#d4638f 38%, transparent 42%) right center / 9px 9px no-repeat;
+}
+.departments h2::after { transform: rotate(180deg); }
+.department-list, .collection-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: clamp(12px,1.5vw,24px); }
+.department-list a { position: relative; aspect-ratio: 4/5; border-radius: 14px; overflow: hidden; background: #f9e8ef; }
+.department-list img { width: 100%; height: 100%; object-fit: cover; }
+.department-list span {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: absolute;
+    inset: auto 0 0;
+    padding: 25% 8% 8%;
+    background: linear-gradient(transparent, #210d17da);
+    color: white;
+    font: 700 clamp(18px,1.85vw,27px)/1.1 'Cormorant Garamond', Georgia, serif;
+}
+.department-list i { font-size: 16px; }
+.home-collection:nth-of-type(odd) { background: #fcecf1; }
+.collection-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.collection-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+.collection-grid > .group { min-width: 0; box-shadow: none; }
+.collection-grid dialog:not([open]) { display: none; }
+.collection-grid img[data-src] { visibility: hidden; }
+.collection-grid figure { flex-grow: 0; }
+.collection-grid a.btn { background: var(--berry); box-shadow: none; }
+.shop-benefits { background: #f9e1e9; display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; padding: 36px 5%; }
+.shop-benefits li { text-align: center; font-size: 14px; font-weight: 600; }
+.shop-benefits i { display: block; margin-bottom: 6px; color: var(--berry); font-size: 26px; }
+@media (prefers-reduced-motion: no-preference) {
+    .department-list img { transition: transform .4s ease; }
+    .department-list a:hover img { transform: scale(1.04); }
+}
+@media (max-width: 960px) {
+    .season-copy { padding-left: 0; }
+    .season-links { gap: 18px; }
+    .shop-action { padding: 13px 19px; gap: 12px; }
+    .department-list { grid-template-columns: repeat(5,minmax(125px,1fr)); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; }
+    .department-list a { scroll-snap-align: start; }
+    .collection-grid, .shop-benefits { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 767px) {
+    .campaign { aspect-ratio: 1; }
+    .season-inner { display: block; }
+    .season-copy { padding: 34px 0 0; text-align: center; }
+    .season-label { justify-content: center; gap: 10px; }
+    .season-label::before, .season-label::after { content: ""; width: 22px; height: 1px; background: #d4638f; }
+    .season h1 { font-size: clamp(46px,13vw,64px); margin: 14px 0; }
+    .season-intro { font-size: 14px; margin-inline: auto; max-width: 33ch; }
+    .season-links { justify-content: center; margin-top: 18px; gap: 24px; }
+    .shop-link, .shop-action { font-size: 14px; }
+    .season-portraits { width: min(92%,380px); margin: 6px auto 0; }
+    .season::before { width: 80vw; left: -57%; top: -15%; }
+    .season::after { width: 90vw; bottom: -12%; right: -56%; }
+    .departments h2 { gap: 10px; margin-bottom: 20px; font-size: clamp(24px,7.6vw,32px); }
+    .department-list { grid-template-columns: repeat(5,minmax(37vw,1fr)); }
+    .collection-grid > .group > div { padding: 12px; }
+    .collection-grid a.btn { padding-inline: 4px; }
+    .collection-heading h2 { font-size: clamp(24px,6.8vw,32px); }
+    .shop-benefits { gap: 16px; padding-inline: 12px; }
+}
+@media (max-width: 360px) {
+    .season-links { gap: 16px; }
+    .shop-action { padding-inline: 14px; }
+    .collection-grid .btn { font-size: 12px; }
+}

@@ -1,61 +1,65 @@
-from django.shortcuts import render, get_object_or_404
-from django.db.models import Q, Min, Max
-from django.core.paginator import Paginator
-from django.utils.translation import gettext_lazy as _
-from .models import Category, Product, Brand, ProductVariant
-from offers.models import Banner, InstagramPost
-
-
 from django.core.cache import cache
+from django.core.paginator import Paginator
+from django.db.models import Avg, Count, Q, Min, Max
+from django.shortcuts import render, get_object_or_404
+from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
+from .models import Category, Product, Brand, ProductVariant, ProductReview
+from offers.models import Banner
+
+
+HOME_CATEGORIES = (
+    (_("Women's"), "womens", ("womens",)),
+    (_("Men's"), "mens", ("mens",)),
+    (_("Kids"), "kids", ("kids",)),
+    (_("Sarees"), "saree", ("saree", "sarees", "womens-sarees")),
+    (_("Shirting & Suiting"), "shirting_suiting", ("shirting-suiting",)),
+)
+
+
+def _home_categories():
+    # Some catalogues list sarees under women's wear instead of a root category.
+    slugs = {slug for _, _, aliases in HOME_CATEGORIES for slug in aliases}
+    active = set(Category.objects.filter(is_active=True, slug__in=slugs).values_list('slug', flat=True))
+    for label, image, aliases in HOME_CATEGORIES:
+        slug = next((s for s in aliases if s in active), None)
+        url = reverse('catalog:category', args=[slug]) if slug else reverse('catalog:shop')
+        yield label, f'images/home/{image}.webp', url
+
+
+def _home_products(key, **filters):
+    products = cache.get(key)
+    if products is None:
+        products = list(Product.objects.filter(
+            is_active=True, **filters
+        ).select_related('category', 'brand').prefetch_related('images')[:8])
+        cache.set(key, products, 300)
+    return products
+
 
 def home(request):
-    """Homepage: banners, featured products, new arrivals, category highlights."""
     banners = cache.get('home_banners')
     if banners is None:
         banners = list(Banner.objects.active())
         cache.set('home_banners', banners, 300)
 
-    featured = cache.get('home_featured')
-    if featured is None:
-        featured = list(Product.objects.filter(
-            is_active=True, is_featured=True
-        ).select_related('category').prefetch_related('images', 'variants')[:8])
-        cache.set('home_featured', featured, 300)
-
-    new_arrivals = cache.get('home_new_arrivals')
-    if new_arrivals is None:
-        new_arrivals = list(Product.objects.filter(
-            is_active=True, is_new_arrival=True
-        ).select_related('category').prefetch_related('images', 'variants')[:8])
-        cache.set('home_new_arrivals', new_arrivals, 300)
-
-    instagram_posts = cache.get('home_instagram_posts')
-    if instagram_posts is None:
-        instagram_posts = list(InstagramPost.objects.filter(is_active=True).order_by('display_order', '-created_at')[:6])
-        cache.set('home_instagram_posts', instagram_posts, 300)
-
-    # Category-specific product picks for homepage sections
-    mens_products = cache.get('home_mens')
-    if mens_products is None:
-        mens_products = list(Product.objects.filter(
-            is_active=True, category__slug='mens'
-        ).select_related('category').prefetch_related('images', 'variants')[:8])
-        cache.set('home_mens', mens_products, 300)
-
-    womens_products = cache.get('home_womens')
-    if womens_products is None:
-        womens_products = list(Product.objects.filter(
-            is_active=True, category__slug='womens'
-        ).select_related('category').prefetch_related('images', 'variants')[:8])
-        cache.set('home_womens', womens_products, 300)
+    collections = {
+        'new_arrivals': _home_products('home_new_arrivals', is_new_arrival=True),
+        'mens_products': _home_products('home_mens', category__slug='mens'),
+        'womens_products': _home_products('home_womens', category__slug='womens'),
+        'featured_products': _home_products('home_featured', is_featured=True),
+    }
+    # One live review summary query for all cards and their quick views.
+    products = [product for items in collections.values() for product in items]
+    reviews = ProductReview.objects.filter(
+        product_id__in={p.pk for p in products}, is_approved=True,
+    ).values('product_id').annotate(review_count=Count('pk'), average_rating=Avg('rating'))
+    ratings = {row['product_id']: row for row in reviews}
+    for product in products:
+        product.home_rating = ratings.get(product.pk, {'review_count': 0})
 
     return render(request, 'home.html', {
-        'banners': banners,
-        'featured_products': featured,
-        'new_arrivals': new_arrivals,
-        'instagram_posts': instagram_posts,
-        'mens_products': mens_products,
-        'womens_products': womens_products,
+        'banners': banners, 'home_categories': list(_home_categories()), **collections,
     })
 
 
@@ -236,7 +240,6 @@ def product_detail(request, slug):
 
 from django.views.decorators.http import require_POST
 from django.contrib import messages
-from .models import ProductReview
 
 @require_POST
 def add_review(request, product_id):
@@ -312,6 +315,8 @@ def search_view(request):
         else:
             base_products = Product.objects.filter(is_active=True)
             
+    if request.GET.get('featured') == 'true':
+        base_products = base_products.filter(is_featured=True)
     products = base_products.select_related('category').prefetch_related('images', 'variants')
     products, sort = apply_filters(request, products)
 

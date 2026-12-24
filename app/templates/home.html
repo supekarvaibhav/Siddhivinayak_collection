@@ -1,417 +1,98 @@
 {% extends 'base.html' %}
-{% load static i18n humanize cloudinary_extras %}
+{% load static i18n %}
 
-{% block title %}{% trans "Home" %}{% endblock %}
-
-{% block content %}
-
-<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     HERO â€” Cinematic crossfade + Ken Burns slider
-     Recommended banner size: 1920 × 900 px (JPG/WebP)
-     Mobile banner size:       800 × 800 px (optional)
-     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
-<style>
-/* Zoom-out effect — starts zoomed in and reveals full image */
-@keyframes zoomOut {
-    0%   { transform: scale(1.15); }
-    100% { transform: scale(1.0); }
-}
-/* Crossfade + subtle upward drift for overlay text */
-@keyframes heroFadeIn {
-    0%   { opacity: 0; transform: translateY(12px); }
-    100% { opacity: 1; transform: translateY(0); }
-}
-/* Slide base */
-.hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s cubic-bezier(.4,0,.2,1); pointer-events: none; }
-.hero-slide.active { opacity: 1; pointer-events: auto; }
-.hero-slide.active .hero-img { animation: zoomOut 5.5s ease-out forwards; }
-.hero-slide .hero-overlay-text { animation: heroFadeIn 1s ease-out both 0.3s; }
-/* Hover zoom-out — pauses Ken Burns and adds a smooth darken effect */
-.hero-section:hover .hero-slide.active .hero-img {
-    animation-play-state: paused;
-    filter: brightness(0.85);
-}
-.hero-img {
-    transition: filter 0.4s ease;
-}
-/* Arrow controls */
-.hero-arrow { transition: transform 0.25s, background 0.25s, box-shadow 0.25s; }
-.hero-arrow:hover { transform: scale(1.12); box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
-/* Progress bar on dots */
-@keyframes progressBar { from { width: 0%; } to { width: 100%; } }
-.hero-progress-bar { animation: progressBar 5s linear forwards; }
-/* Section divider gradient — soft purple fade between sections */
-.section-divider {
-    height: 4px;
-    background: linear-gradient(90deg, transparent 5%, #D4638F 30%, #7B2D8B 50%, #D4638F 70%, transparent 95%);
-    opacity: 0.25;
-}
-/* Mobile responsiveness for hero */
-@media (max-width: 767px) {
-    .hero-overlay-text h2 { font-size: 1.5rem !important; line-height: 1.2 !important; }
-    .hero-overlay-text p  { font-size: 0.65rem !important; }
-}
-</style>
-
-{% if banners %}
-<section
-    class="hero-section relative w-full overflow-hidden bg-[#1a1008] h-[55vh] md:h-[85vh] max-h-[900px]"
-    
-    x-data="{
-        active: 0,
-        total: {{ banners|length }},
-        timer: null,
-        progressKey: 0,
-        touchStartX: 0,
-        touchEndX: 0,
-        go(idx) {
-            this.active = (idx + this.total) % this.total;
-            this.progressKey++;
-            clearInterval(this.timer);
-            this.timer = setInterval(() => { this.active = (this.active + 1) % this.total; this.progressKey++; }, 5000);
-        },
-        next() { this.go(this.active + 1); },
-        prev() { this.go(this.active - 1); },
-        handleSwipe() {
-            if (this.touchEndX < this.touchStartX - 50) this.next();
-            if (this.touchEndX > this.touchStartX + 50) this.prev();
-        }
-    }"
-    x-init="timer = setInterval(() => { active = (active + 1) % total; progressKey++; }, 5000)"
-    @touchstart="touchStartX = $event.changedTouches[0].screenX"
-    @touchend="touchEndX = $event.changedTouches[0].screenX; handleSwipe()"
->
-    <!-- â”€â”€ Slides â”€â”€ -->
-    {% for banner in banners %}
-    <div class="hero-slide" :class="{ 'active': active === {{ forloop.counter0 }} }">
-        {% if banner.link_url %}<a href="{{ banner.link_url }}" class="block w-full h-full">{% endif %}
-            <!-- Mobile image (if supplied), else same image -->
-            <picture>
-                {% if banner.image_mobile %}
-                <source media="(max-width: 767px)" srcset="{% cloudinary_url banner.image_mobile.url 'mobile_banner' %}">
-                {% endif %}
-                <img
-                    src="{% cloudinary_url banner.image.url 'banner' %}"
-                    alt="{{ banner.title }}"
-                    class="hero-img w-full h-full object-cover object-top"
-                    draggable="false"
-                >
-            </picture>
-            <!-- Gradient shading overlays — visible on both web and mobile -->
-            <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent"></div>
-            <div class="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-transparent"></div>
-            <div class="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-transparent"></div>
-        {% if banner.link_url %}</a>{% endif %}
-
-        {% if banner.title %}
-        <!-- Optional overlay text (admin title) -->
-        <div class="hero-overlay-text absolute bottom-14 md:bottom-20 left-4 md:left-16 right-4 md:right-auto text-white select-none">
-            <p class="text-[10px] md:text-sm font-bold tracking-[0.25em] uppercase text-white/70 mb-1 md:mb-2">{% trans "New Collection" %}</p>
-            <h2 class="text-xl md:text-5xl lg:text-6xl font-serif font-bold leading-tight drop-shadow-lg max-w-xl">{{ banner.title }}</h2>
-        </div>
-        {% endif %}
-    </div>
-    {% endfor %}
-
-    <!-- â”€â”€ Left / Right Arrow Controls â”€â”€ -->
-    {% if banners|length > 1 %}
-    <button @click="prev()" aria-label="Previous"
-        class="hero-arrow absolute left-3 md:left-8 top-1/2 -translate-y-1/2 z-20
-               hidden md:flex w-12 h-12 rounded-full
-               bg-white/20 hover:bg-white/90 border border-white/30
-               items-center justify-center
-               shadow-lg backdrop-blur-md text-white hover:text-[#3D2B33]">
-        <i class="bi bi-chevron-left text-lg"></i>
-    </button>
-    <button @click="next()" aria-label="Next"
-        class="hero-arrow absolute right-3 md:right-8 top-1/2 -translate-y-1/2 z-20
-               hidden md:flex w-12 h-12 rounded-full
-               bg-white/20 hover:bg-white/90 border border-white/30
-               items-center justify-center
-               shadow-lg backdrop-blur-md text-white hover:text-[#3D2B33]">
-        <i class="bi bi-chevron-right text-lg"></i>
-    </button>
-
-    <!-- â”€â”€ Dot indicators + progress bar â”€â”€ -->
-    <div class="absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 md:gap-3">
-        {% for banner in banners %}
-        <button
-            @click="go({{ forloop.counter0 }})"
-            class="relative w-5 md:w-7 h-1 md:h-1.5 rounded-full overflow-hidden transition-all duration-500"
-            :class="active === {{ forloop.counter0 }} ? 'bg-white/30 w-8 md:w-10' : 'bg-white/40'"
-            aria-label="Go to slide {{ forloop.counter }}"
-        >
-            <!-- animated progress fill for active dot -->
-            <span
-                x-show="active === {{ forloop.counter0 }}"
-                :key="progressKey"
-                class="hero-progress-bar absolute inset-y-0 left-0 bg-white rounded-full"
-            ></span>
-        </button>
-        {% endfor %}
-    </div>
-    {% endif %}
-</section>
-
-{% else %}
-<!-- â”€â”€ Fallback Hero (no banners uploaded yet) â”€â”€ -->
-<!-- Upload banners at: /admin/ â†’ Offers â†’ Banners  |  Recommended: 1920 × 900 px JPG/WebP -->
-<section class="relative w-full flex items-center justify-center overflow-hidden"
-    style="height: clamp(320px, 75vh, 760px); background: linear-gradient(135deg, #F8F0FC 0%, #F2E4F7 40%, #EDD5F4 70%, #E8CCF0 100%);">
-    <!-- Subtle decorative circles in logo hues -->
-    <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full opacity-20" style="background: radial-gradient(circle, #C8168A, transparent)"></div>
-    <div class="absolute -top-20 -left-20 w-72 h-72 rounded-full opacity-15" style="background: radial-gradient(circle, #7B2D8B, transparent)"></div>
-    <div class="relative text-center px-6 z-10">
-        <p class="text-xs font-bold tracking-[0.3em] uppercase text-brand mb-4">{% trans "New Season 2026" %}</p>
-        <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif font-bold text-[#3D2B33] leading-[1.05] mb-6">
-            {% trans "Siddhivinayak" %}<br>
-            <em class="not-italic text-brand">{% trans "Collection" %}</em>
-        </h1>
-        <p class="text-base md:text-lg text-muted max-w-sm mx-auto mb-10 leading-relaxed">
-            {% trans "One Stop Family Shop â€” Curated fashion for everyone." %}
-        </p>
-        <a href="{% url 'catalog:search' %}"
-            class="inline-flex items-center gap-3 bg-[#3D2B33] hover:bg-brand text-white px-10 py-4 rounded-full font-bold text-base tracking-wide transition-all duration-300 shadow-xl hover:shadow-brand/30 hover:scale-105">
-            {% trans "Explore Now" %} <i class="bi bi-arrow-right text-lg"></i>
-        </a>
-    </div>
-</section>
-{% endif %}
-
-<!-- ═══ Festive Flash Sale Spotlight Banner ═══ -->
-{% include 'offers/_flash_sale_hero_card.html' %}
-
-
-<div class="section-divider"></div>
-
-
-<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     SHOP BY CATEGORY â€” Clean image grid
-     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
-<section style="background-color:#FBF6FD;" class="py-14 md:py-20">
-    <div class="max-w-7xl mx-auto px-4">
-        <div class="text-center mb-10 md:mb-14">
-            <h2 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33]">{% trans "Shop by Category" %}</h2>
-            <div class="w-12 h-0.5 bg-brand mx-auto mt-3"></div>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-5">
-            <!-- Men's -->
-            <a href="{% url 'catalog:category' slug='mens' %}" class="group relative aspect-[3/4] rounded-2xl overflow-hidden">
-                <img src="{% static 'images/cat_mens.jpg' %}" alt="Men's" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                <div class="absolute bottom-0 left-0 p-5">
-                    <h3 class="text-lg font-serif font-bold text-white">{% trans "Men's" %}</h3>
-                    <span class="text-xs text-white/80 flex items-center gap-1 group-hover:gap-2 transition-all mt-1">{% trans "Explore" %} <i class="bi bi-arrow-right text-xs"></i></span>
-                </div>
-            </a>
-            <!-- Women's -->
-            <a href="{% url 'catalog:category' slug='womens' %}" class="group relative aspect-[3/4] rounded-2xl overflow-hidden">
-                <img src="{% static 'images/cat_womens.jpg' %}" alt="Women's" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                <div class="absolute bottom-0 left-0 p-5">
-                    <h3 class="text-lg font-serif font-bold text-white">{% trans "Women's" %}</h3>
-                    <span class="text-xs text-white/80 flex items-center gap-1 group-hover:gap-2 transition-all mt-1">{% trans "Explore" %} <i class="bi bi-arrow-right text-xs"></i></span>
-                </div>
-            </a>
-            <!-- Kids -->
-            <a href="{% url 'catalog:category' slug='kids' %}" class="group relative aspect-[3/4] rounded-2xl overflow-hidden">
-                <img src="{% static 'images/cat_kids.jpg' %}" alt="Kids" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                <div class="absolute bottom-0 left-0 p-5">
-                    <h3 class="text-lg font-serif font-bold text-white">{% trans "Kids" %}</h3>
-                    <span class="text-xs text-white/80 flex items-center gap-1 group-hover:gap-2 transition-all mt-1">{% trans "Explore" %} <i class="bi bi-arrow-right text-xs"></i></span>
-                </div>
-            </a>
-            <!-- Saree -->
-            <a href="{% url 'catalog:category' slug='saree' %}" class="group relative aspect-[3/4] rounded-2xl overflow-hidden">
-                <img src="{% static 'images/cat_saree.jpg' %}" alt="Saree" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                <div class="absolute bottom-0 left-0 p-5">
-                    <h3 class="text-lg font-serif font-bold text-white">{% trans "Sarees" %}</h3>
-                    <span class="text-xs text-white/80 flex items-center gap-1 group-hover:gap-2 transition-all mt-1">{% trans "Explore" %} <i class="bi bi-arrow-right text-xs"></i></span>
-                </div>
-            </a>
-            <!-- Shirting & Suiting -->
-            <a href="{% url 'catalog:category' slug='shirting-suiting' %}" class="group relative aspect-[3/4] rounded-2xl overflow-hidden col-span-2 md:col-span-1">
-                <img src="{% static 'images/cat_shirting_suiting.jpg' %}" alt="Shirting & Suiting" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-                <div class="absolute bottom-0 left-0 p-5">
-                    <h3 class="text-lg font-serif font-bold text-white">{% trans "Shirting & Suiting" %}</h3>
-                    <span class="text-xs text-white/80 flex items-center gap-1 group-hover:gap-2 transition-all mt-1">{% trans "Explore" %} <i class="bi bi-arrow-right text-xs"></i></span>
-                </div>
-            </a>
-        </div>
-    </div>
-</section>
-
-<div class="section-divider"></div>
-
-
-<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     NEW ARRIVALS
-     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
-{% if new_arrivals %}
-<section style="background-color:#F4EDF9;" class="py-14 md:py-20">
-    <div class="max-w-7xl mx-auto px-4">
-        <div class="flex justify-between items-end mb-10">
-            <div>
-                <span class="text-xs font-bold text-brand tracking-[0.2em] uppercase">{% trans "Just In" %}</span>
-                <h2 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33] mt-1">{% trans "New Arrivals" %}</h2>
-            </div>
-            <a href="{% url 'catalog:search' %}?sort=-created_at" class="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">{% trans "View All" %} <i class="bi bi-arrow-right"></i></a>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-            {% for product in new_arrivals %}
-                {% include 'catalog/_product_card.html' with product=product %}
-            {% endfor %}
-        </div>
-
-        <div class="mt-8 text-center sm:hidden">
-            <a href="{% url 'catalog:search' %}?sort=-created_at" class="inline-flex items-center gap-2 bg-brand hover:bg-brand-dark text-white px-8 py-3 rounded-full font-semibold transition-colors w-full justify-center">{% trans "Shop New Arrivals" %}</a>
-        </div>
-    </div>
-</section>
-{% endif %}
-
-<div class="section-divider"></div>
-
-
-<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     MEN'S COLLECTION
-     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
-{% if mens_products %}
-<section style="background-color:#FBF6FD;" class="py-14 md:py-20">
-    <div class="max-w-7xl mx-auto px-4">
-        <div class="flex justify-between items-end mb-10">
-            <div>
-                <span class="text-xs font-bold text-[#3D2B33]/50 tracking-[0.2em] uppercase">{% trans "For Him" %}</span>
-                <h2 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33] mt-1">{% trans "Men's Collection" %}</h2>
-            </div>
-            <a href="{% url 'catalog:category' slug='mens' %}" class="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">{% trans "View All" %} <i class="bi bi-arrow-right"></i></a>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-            {% for product in mens_products %}
-                {% include 'catalog/_product_card.html' with product=product %}
-            {% endfor %}
-        </div>
-
-        <div class="mt-8 text-center sm:hidden">
-            <a href="{% url 'catalog:category' slug='mens' %}" class="inline-flex items-center gap-2 bg-[#3D2B33] hover:bg-brand text-white px-8 py-3 rounded-full font-semibold transition-colors w-full justify-center">{% trans "Shop Men's" %}</a>
-        </div>
-    </div>
-</section>
-{% endif %}
-
-<div class="section-divider"></div>
-
-
-<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     WOMEN'S COLLECTION
-     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
-{% if womens_products %}
-<section style="background-color:#F4EDF9;" class="py-14 md:py-20">
-    <div class="max-w-7xl mx-auto px-4">
-        <div class="flex justify-between items-end mb-10">
-            <div>
-                <span class="text-xs font-bold text-brand tracking-[0.2em] uppercase">{% trans "For Her" %}</span>
-                <h2 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33] mt-1">{% trans "Women's Collection" %}</h2>
-            </div>
-            <a href="{% url 'catalog:category' slug='womens' %}" class="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">{% trans "View All" %} <i class="bi bi-arrow-right"></i></a>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-            {% for product in womens_products %}
-                {% include 'catalog/_product_card.html' with product=product %}
-            {% endfor %}
-        </div>
-
-        <div class="mt-8 text-center sm:hidden">
-            <a href="{% url 'catalog:category' slug='womens' %}" class="inline-flex items-center gap-2 bg-brand hover:bg-brand-dark text-white px-8 py-3 rounded-full font-semibold transition-colors w-full justify-center">{% trans "Shop Women's" %}</a>
-        </div>
-    </div>
-</section>
-{% endif %}
-
-<div class="section-divider"></div>
-
-
-<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     FEATURED PRODUCTS
-     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
-{% if featured_products %}
-<section style="background-color:#FBF6FD;" class="py-14 md:py-20">
-    <div class="max-w-7xl mx-auto px-4">
-        <div class="flex justify-between items-end mb-10">
-            <div>
-                <span class="text-xs font-bold text-brand tracking-[0.2em] uppercase">{% trans "Handpicked" %}</span>
-                <h2 class="text-3xl md:text-4xl font-serif font-bold text-[#3D2B33] mt-1">{% trans "Featured Products" %}</h2>
-            </div>
-            <a href="{% url 'catalog:search' %}?featured=true" class="hidden sm:inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">{% trans "View All" %} <i class="bi bi-arrow-right"></i></a>
-        </div>
-
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-            {% for product in featured_products %}
-                {% include 'catalog/_product_card.html' with product=product %}
-            {% endfor %}
-        </div>
-
-        <div class="mt-8 text-center sm:hidden">
-            <a href="{% url 'catalog:search' %}?featured=true" class="inline-flex items-center gap-2 bg-brand hover:bg-brand-dark text-white px-8 py-3 rounded-full font-semibold transition-colors w-full justify-center">{% trans "View All Featured" %}</a>
-        </div>
-    </div>
-</section>
-{% endif %}
-
-<div class="section-divider"></div>
-
-
-<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-     TRUST BAR + NEWSLETTER â€” Compact footer section
-     â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
-<section class="py-12 text-white" style="background: linear-gradient(135deg, #4A1A5C 0%, #7B2D8B 50%, #9B2080 100%);">
-    <div class="max-w-7xl mx-auto px-4">
-        <!-- Trust indicators -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8 mb-12">
-            <div class="text-center">
-                <i class="bi bi-truck text-2xl text-brand mb-2 block"></i>
-                <div class="font-semibold text-sm">{% trans "Free Shipping" %}</div>
-                <div class="text-xs text-white/60 mt-0.5">{% trans "Orders above" %} &#8377;999</div>
-            </div>
-            <div class="text-center">
-                <i class="bi bi-shield-check text-2xl text-brand mb-2 block"></i>
-                <div class="font-semibold text-sm">{% trans "100% Genuine" %}</div>
-                <div class="text-xs text-white/60 mt-0.5">{% trans "Authentic products" %}</div>
-            </div>
-            <div class="text-center">
-                <i class="bi bi-arrow-counterclockwise text-2xl text-brand mb-2 block"></i>
-                <div class="font-semibold text-sm">{% trans "Easy Returns" %}</div>
-                <div class="text-xs text-white/60 mt-0.5">{% trans "7 day hassle-free" %}</div>
-            </div>
-            <div class="text-center">
-                <i class="bi bi-credit-card text-2xl text-brand mb-2 block"></i>
-                <div class="font-semibold text-sm">{% trans "Secure Payment" %}</div>
-                <div class="text-xs text-white/60 mt-0.5">{% trans "Razorpay encrypted" %}</div>
-            </div>
-        </div>
-
-        <!-- Newsletter -->
-        <div class="border-t border-white/10 pt-10 text-center max-w-xl mx-auto">
-            <h3 class="text-xl md:text-2xl font-serif font-bold mb-2">{% trans "Stay in the Loop" %}</h3>
-            <p class="text-sm text-white/60 mb-6">{% trans "Subscribe for early access to new collections and exclusive offers." %}</p>
-            <form class="flex gap-2 max-w-md mx-auto">
-                <input type="email" placeholder="{% trans 'Your email address' %}" class="flex-grow px-4 py-2.5 rounded-full bg-white/10 border border-white/20 text-white placeholder-white/40 focus:outline-none focus:border-brand text-sm">
-                <button type="button" class="px-6 py-2.5 rounded-full bg-brand hover:bg-brand-dark text-white font-semibold text-sm transition-colors whitespace-nowrap">
-                    {% trans "Subscribe" %}
-                </button>
-            </form>
-        </div>
-    </div>
-</section>
-
-<div class="section-divider"></div>
-
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+<noscript><style>.collection-grid img[data-src] { display: none; }</style></noscript>
 {% endblock %}
 
+{% block content %}
+<div class="storefront">
+    {% if banners %}
+        {% include 'catalog/_home_banners.html' %}
+    {% else %}
+        <section class="season">
+            <div class="season-inner">
+                <div class="season-copy">
+                    <p class="season-label">{% trans "Siddhivinayak Collection" %}</p>
+                    <h1>{% trans "Tradition in" %} <em>{% trans "every thread" %}</em></h1>
+                    <p class="season-intro">{% trans "Discover sarees, kurtas and festive favourites for the whole family." %}</p>
+                    <div class="season-links">
+                        <a class="shop-action" href="{% url 'catalog:shop' %}?sort=newest">{% trans "Shop new arrivals" %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                        <a class="shop-link" href="{% url 'catalog:shop' %}">{% trans "Shop all" %}</a>
+                    </div>
+                </div>
+                <div class="season-portraits">
+                    {% static 'images/home/rose.webp' as rose %}
+                    {% static 'images/home/rose-small.webp' as rose_small %}
+                    <div class="season-portrait">
+                        <img src="{{ rose }}" srcset="{{ rose_small }} 600w, {{ rose }} 940w" sizes="(max-width: 680px) 96vw, 48vw"
+                             alt="{% trans 'Detail of a pink embroidered kurta' %}" fetchpriority="high" width="940" height="1253">
+                    </div>
+                    <div class="season-portrait">
+                        <img src="{{ rose }}" srcset="{{ rose_small }} 600w, {{ rose }} 940w" sizes="(max-width: 680px) 96vw, 48vw"
+                             alt="{% trans 'Pink kurta with matching dupatta and trousers' %}" width="940" height="1253">
+                    </div>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    {% include 'offers/_flash_sale_hero_card.html' %}
+
+    <section class="home-wrap departments">
+        <h2>{% trans "Shop by Category" %}</h2>
+        <div class="department-list">
+            {% for label, image, url in home_categories %}
+                <a href="{{ url }}">
+                    <img src="{% static image %}" alt="" width="480" height="643" loading="lazy" decoding="async">
+                    <span>{{ label }} <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+                </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% url 'catalog:shop' as shop %}
+    {% url 'catalog:category' slug='mens' as mens %}
+    {% url 'catalog:category' slug='womens' as womens %}
+    {% trans "New Arrivals" as arrivals_title %}
+    {% trans "Men's Collection" as mens_title %}
+    {% trans "Women's Collection" as womens_title %}
+    {% trans "Featured Products" as featured_title %}
+    {% include 'catalog/_home_collection.html' with products=new_arrivals heading=arrivals_title link=shop|add:"?sort=newest" section="arrivals" %}
+    {% include 'catalog/_home_collection.html' with products=mens_products heading=mens_title link=mens section="mens" %}
+    {% include 'catalog/_home_collection.html' with products=womens_products heading=womens_title link=womens section="womens" %}
+    {% include 'catalog/_home_collection.html' with products=featured_products heading=featured_title link=shop|add:"?featured=true" section="featured" %}
+
+    <script>
+    // Start loading the next row as it approaches the screen, even on long catalogues.
+    (() => {
+        const images = document.querySelectorAll('.collection-grid img[data-src]');
+        function load(image) {
+            image.src = image.dataset.src;
+            image.removeAttribute('data-src');
+        }
+        if (!('IntersectionObserver' in window)) {
+            images.forEach(load);
+            return;
+        }
+        const observer = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    load(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            }
+        }, {rootMargin: '320px 0px'});
+        images.forEach(image => observer.observe(image));
+    })();
+    </script>
+
+    <ul class="shop-benefits">
+        <li><i class="bi bi-truck" aria-hidden="true"></i>{% trans "Free shipping above ₹999" %}</li>
+        <li><i class="bi bi-shield-check" aria-hidden="true"></i>{% trans "Authentic products" %}</li>
+        <li><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>{% trans "Easy returns" %}</li>
+        <li><i class="bi bi-credit-card" aria-hidden="true"></i>{% trans "Secure payment" %}</li>
+    </ul>
+</div>
+{% endblock %}
