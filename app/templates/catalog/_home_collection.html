@@ -1,0 +1,16 @@
+{% load i18n %}
+{% if products %}
+<section class="home-collection" id="{{ section }}">
+    <div class="home-wrap">
+        <div class="collection-heading">
+            <h2>{{ heading }}</h2>
+            <a class="shop-link" href="{{ link }}">{% trans "View all" %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="collection-grid">
+            {% for product in products %}
+                {% include 'catalog/_product_card.html' with card_section=section %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}

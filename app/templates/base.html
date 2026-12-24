@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Siddhivinayak Collection</title>
-    <link rel="icon" type="image/jpeg" href="{% static 'images/main_logo.jpg' %}">
+    <link rel="icon" type="image/webp" href="{% static 'images/home/symbol.webp' %}">
     <meta name="description" content="{% block meta_description %}{% trans 'Shop the latest fashion for Kids, Mens & Womens at Siddhivinayak Collection. Quality clothing at best prices with home delivery across India.' %}{% endblock %}">
 
     {% block og_tags %}
@@ -117,8 +117,8 @@
         <div class="navbar-start w-full lg:w-1/4 justify-between lg:justify-start">
             <div class="flex items-center gap-2">
                 <a href="{% url 'catalog:home' %}" class="flex items-center gap-3">
-                    <img src="{% static 'images/main_logo.jpg' %}?v=2" alt="Logo" class="h-16 md:h-20 w-auto mix-blend-multiply hover:scale-105 transition-transform">
-                    <img src="{% static 'images/name_logo.png' %}?v=2" alt="Siddhivinayak Collection" class="h-12 md:h-16 w-auto hidden sm:block mix-blend-multiply">
+                    <img src="{% static 'images/home/symbol.webp' %}?v=2" width="192" height="192" alt="Logo" class="h-16 md:h-20 w-auto mix-blend-multiply hover:scale-105 transition-transform">
+                    <img src="{% static 'images/home/wordmark.webp' %}?v=2" width="320" height="159" alt="Siddhivinayak Collection" class="store-wordmark h-12 md:h-16 w-auto hidden sm:block mix-blend-multiply">
                 </a>
             </div>
             
@@ -400,7 +400,7 @@
         <div class="footer p-10 lg:p-20 max-w-7xl mx-auto">
             <aside class="max-w-xs">
                 <a href="{% url 'catalog:home' %}" class="inline-block bg-white p-3 rounded-2xl mb-5 shadow-lg">
-                    <img src="{% static 'images/main_logo.jpg' %}?v=2" alt="Siddhivinayak Collection" class="h-20 w-auto">
+                    <img src="{% static 'images/home/symbol.webp' %}?v=2" width="192" height="192" loading="lazy" alt="Siddhivinayak Collection" class="h-20 w-auto">
                 </a>
                 <p class="text-sm opacity-70 mb-4 leading-relaxed">{% trans "Your one-stop destination for quality fashion. Kids, Mens, and Womens wear at the best prices." %}</p>
                 <div class="flex gap-3">

@@ -1,10 +1,16 @@
 {% load i18n cloudinary_extras %}
+{% with rating=product.home_rating|default:product %}
 <div class="group h-full flex flex-col bg-white rounded-2xl overflow-hidden border border-rose hover:border-brand/30 shadow-sm hover:shadow-xl transition-all duration-400" x-data="{ wishlistHover: false }">
     <!-- Image Section -->
     <figure class="relative {% if magazine_layout %}h-full min-h-[400px]{% else %}aspect-[3/4]{% endif %} bg-rose overflow-hidden flex-grow">
         <a href="{{ product.get_absolute_url }}" class="block w-full h-full">
             {% if product.primary_image %}
-                <img src="{% cloudinary_url product.primary_image.image.url 'thumbnail' %}" alt="{{ product.primary_image.alt_text|default:product.name }}" class="object-cover w-full h-full group-hover:scale-108 transition-transform duration-700 ease-out">
+                {% cloudinary_url product.primary_image.image.url 'thumbnail' as thumbnail %}
+                <img {% if card_section %}data-src="{{ thumbnail }}" decoding="async"{% else %}src="{{ thumbnail }}"{% endif %}
+                     alt="{{ product.primary_image.alt_text|default:product.name }}" class="object-cover w-full h-full group-hover:scale-108 transition-transform duration-700 ease-out">
+                {% if card_section %}
+                <noscript><img src="{{ thumbnail }}" alt="{{ product.name }}" class="object-cover w-full h-full"></noscript>
+                {% endif %}
             {% else %}
                 <div class="w-full h-full flex items-center justify-center bg-rose text-brand/20">
                     <i class="bi bi-image text-5xl"></i>
@@ -38,7 +44,7 @@
 
         <!-- Quick View Overlay -->
         <div class="absolute bottom-0 left-0 w-full p-3 translate-y-full group-hover:translate-y-0 transition-transform duration-400 ease-out">
-            <button class="btn btn-sm w-full bg-white/90 hover:bg-brand hover:text-white border-none backdrop-blur-sm rounded-xl shadow-lg font-semibold" onclick="document.getElementById('quick-view-modal-{{ product.id }}').showModal()">
+            <button class="btn btn-sm w-full bg-white/90 hover:bg-brand hover:text-white border-none backdrop-blur-sm rounded-xl shadow-lg font-semibold" onclick="document.getElementById('quick-view-modal-{% if card_section %}{{ card_section }}-{% endif %}{{ product.id }}').showModal()">
                 <i class="bi bi-eye mr-1"></i> {% trans "Quick View" %}
             </button>
         </div>
@@ -50,11 +56,11 @@
             <a href="{{ product.category.get_absolute_url }}" class="text-[11px] font-bold text-brand tracking-[0.12em] uppercase hover:underline truncate">
                 {% if product.brand %}{{ product.brand.name }}{% else %}{{ product.category.name }}{% endif %}
             </a>
-            {% if product.review_count > 0 %}
+            {% if rating.review_count > 0 %}
             <div class="flex items-center gap-1 text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md shrink-0">
                 <i class="bi bi-star-fill text-[11px] text-amber-500"></i>
-                <span>{{ product.average_rating|floatformat:1 }}</span>
-                <span class="text-gray-400 font-normal text-[10px]">({{ product.review_count }})</span>
+                <span>{{ rating.average_rating|floatformat:1 }}</span>
+                <span class="text-gray-400 font-normal text-[10px]">({{ rating.review_count }})</span>
             </div>
             {% endif %}
         </div>
@@ -76,7 +82,7 @@
 </div>
 
 <!-- Quick View Modal -->
-<dialog id="quick-view-modal-{{ product.id }}" class="modal modal-bottom sm:modal-middle">
+<dialog id="quick-view-modal-{% if card_section %}{{ card_section }}-{% endif %}{{ product.id }}" class="modal modal-bottom sm:modal-middle">
     <div class="modal-box w-11/12 max-w-4xl p-0 overflow-hidden rounded-3xl border border-rose">
         <form method="dialog">
             <button class="btn btn-sm btn-circle bg-rose hover:bg-brand hover:text-white border-none absolute right-3 top-3 z-10 shadow-sm"><i class="bi bi-x-lg"></i></button>
@@ -84,17 +90,17 @@
         <div class="flex flex-col sm:flex-row h-full max-h-[80vh]">
             <div class="w-full sm:w-1/2 bg-rose">
                 {% if product.primary_image %}
-                    <img src="{% cloudinary_url product.primary_image.image.url 'full' %}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                    <img loading="lazy" decoding="async" src="{% cloudinary_url product.primary_image.image.url 'full' %}" alt="{{ product.name }}" class="w-full h-full object-cover">
                 {% endif %}
             </div>
             <div class="w-full sm:w-1/2 p-6 sm:p-8 flex flex-col overflow-y-auto">
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <div class="text-sm font-bold text-brand uppercase tracking-wider">{% if product.brand %}{{ product.brand.name }}{% else %}{{ product.category.name }}{% endif %}</div>
-                    {% if product.review_count > 0 %}
+                    {% if rating.review_count > 0 %}
                     <div class="flex items-center gap-1 text-xs font-semibold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-md">
                         <i class="bi bi-star-fill text-amber-500 text-xs"></i>
-                        <span>{{ product.average_rating|floatformat:1 }}</span>
-                        <span class="text-gray-400 font-normal">({{ product.review_count }})</span>
+                        <span>{{ rating.average_rating|floatformat:1 }}</span>
+                        <span class="text-gray-400 font-normal">({{ rating.review_count }})</span>
                     </div>
                     {% endif %}
                 </div>
@@ -117,3 +123,4 @@
     </div>
     <form method="dialog" class="modal-backdrop"><button>close</button></form>
 </dialog>
+{% endwith %}
