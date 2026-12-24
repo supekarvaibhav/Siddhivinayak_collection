@@ -98,6 +98,19 @@ class DeliveryPincodeTests(TestCase):
 
 
 class ShopRouteTests(TestCase):
+    def test_guest_can_share_product_with_special_characters_in_name(self):
+        product = Product.objects.create(
+            name='Silk "Gold" & Rose',
+            slug='silk-gold-rose',
+            category=Category.objects.create(name='Sarees', slug='sarees'),
+            base_price=Decimal('2500.00'),
+            is_active=True,
+        )
+        response = self.client.get(product.get_absolute_url())
+        self.assertContains(response, 'data-title="Silk &quot;Gold&quot; &amp; Rose"')
+        self.assertContains(response, '@click="shareProduct($el.dataset.title)"', count=1)
+        self.assertContains(response, 'Link copied')
+
     def test_shop_url_resolves_and_renders(self):
         client = Client()
         response = client.get('/en/shop/')

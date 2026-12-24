@@ -39,7 +39,7 @@ app/
 ├── accounts/    # User identity, address management, auth & wishlists
 ├── catalog/     # Products, hierarchical categories, variants, inventory & images
 ├── cart/        # Hybrid shopping cart (DB-backed for users, session for guests)
-├── orders/      # Orders, order items, guest checkout & email templates
+├── orders/      # Checkout, orders, order items & email templates
 ├── payments/    # Razorpay integration, callbacks, webhook verification
 ├── delivery/    # Shiprocket integration & shipment dispatch
 ├── offers/      # Coupons, promotional banners & festive flash sales
@@ -54,7 +54,7 @@ app/
 | `catalog` | Product catalog, MPTT hierarchy, variant specifications, and packaging dimensions. | `Category` (MPTT hierarchy), `Product` (with `is_returnable`, `is_exchangeable`, sale start/end), `ProductVariant` (`weight_kg`, `length_cm`, `breadth_cm`, `height_cm`, stock, SKU, price override), `ProductImage` |
 | `cart` | Cart business logic with database persistence for users and sessions for guests. | `CartItem` (persisted user cart), `Cart` helper class with dynamic price resolution |
 | `offers` | Discount coupons, scheduled banners, and real-time festive flash sales. | `Coupon` (percentage/flat discount, min spend, usage limits), `Banner` (scheduling & display order), `FlashSale` (discount %, countdown window, active banner) |
-| `orders` | Order creation, guest checkout forms, order line items, status tracking, and notification logs. | `Order` (6-char random hex order number, guest details, pricing breakdown, Shiprocket IDs, notification status), `OrderItem` |
+| `orders` | Checkout, order creation, line items, status tracking, and notification logs. | `Order` (order number, customer details, pricing breakdown, Shiprocket IDs, notification status), `OrderItem` |
 | `payments` | Razorpay order generation, signature verification, and transaction audit trails. | `PaymentTransaction` (Razorpay order ID, payment ID, signature, payload audit) |
 | `delivery` | Shiprocket authentication, payload generation, parcel dimensions, and tracking. | `Fulfillment` (AWB tracking, status, courier partner) |
 | `pages` | Static informational and compliance pages. | `Page` (dynamic policy pages, About Us, Shipping & Return policy) |
@@ -137,7 +137,7 @@ sequenceDiagram
     Worker->>DB: Update order.shiprocket_order_id & notification_status
 ```
 
-1. **Guest & User Checkout:** Both authenticated users and guests can check out using the unified `checkout` view. Guests complete the `GuestCheckoutForm` without forced password setup.
+1. The `checkout`, `apply_coupon` and `remove_coupon` views require authentication. A guest visiting checkout is redirected to sign in. On login the cart merge signal transfers their session items into the account cart.
 2. **Row Locking (`select_for_update`):** Inside `transaction.atomic()`, all `ProductVariant` rows in the cart are locked using `select_for_update()`. If stock has been exhausted by another customer during the checkout process, the transaction cleanly rolls back and alerts the customer.
 3. The browser callback requires the order to belong to the signed-in customer or the guest checkout session. It uses the Razorpay SDK to verify the signature against the saved Razorpay order ID, then checks the payment’s order ID, capture status, amount, and currency with Razorpay. Customers can retry a pending verification without starting another payment.
 4. Signed `payment.captured` and `order.paid` events can settle the order even if the browser callback never arrives. Confirmation email and Shiprocket dispatch run in background threads after payment confirmation.
